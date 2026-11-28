@@ -1,6 +1,7 @@
 import { loadAll, store, findTool, CATEGORY_LABELS, CATEGORY_ORDER, MODERN_GROUP_LABELS, driverForPath } from './data.js';
-import { buildTokens, renderText, layoutLines, quote, parseCommand, explain, emptyState, fieldHidden, SHELLS } from './command.js';
+import { buildTokens, renderText, layoutLines, quote, quoteToken, parseCommand, explain, emptyState, fieldHidden, SHELLS } from './command.js';
 import { loadCrs, attachCombobox, crsItems, driverItems, driverOptions, kvKeyItems } from './pickers.js';
+import { toolHref, toolBySlug, railHTML, homeHTML, toolHeadHTML, examplesHTML, progName } from './views.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -55,31 +56,44 @@ async function boot() {
   bindChrome();
   renderRail();
   route();
-  window.addEventListener('hashchange', route);
 }
 
-function toolHref(tool, cmd) {
-  const base = tool.catalog === 'modern' ? `#/${tool.program.join('/')}` : `#/tool/${encodeURIComponent(tool.id)}`;
-  return cmd ? `${base}?cmd=${encodeURIComponent(cmd)}` : base;
+const abs = (rel) => new URL(rel, document.baseURI).href;
+const SITE_PATH = new URL(document.baseURI).pathname; // ends with '/'
+
+/** Path of this page relative to the site root, without trailing slash: '' | 'gdalwarp' | 'how-to/x' */
+function currentRel() {
+  let p = decodeURIComponent(location.pathname);
+  if (p.startsWith(SITE_PATH)) p = p.slice(SITE_PATH.length);
+  return p.replace(/index\.html$/, '').replace(/\/+$/, '');
 }
 
-let lastRouteHash = null;
+/** Links from the old #/tool/x?cmd=… URLs keep working. */
+function legacyRedirect() {
+  const m = /^#\/(tool\/([^?]+)|gdal\/([^?]+))(\?.*)?$/.exec(location.hash);
+  if (!m) return false;
+  const tool = m[2] ? findTool('classic', decodeURIComponent(m[2])) : findTool('modern', `gdal ${decodeURIComponent(m[3]).split('/').join(' ')}`);
+  if (!tool) return false;
+  const cmd = new URLSearchParams(m[4] || '').get('cmd');
+  location.replace(abs(toolHref(tool, cmd)));
+  return true;
+}
+
 function route() {
-  if (location.hash === lastRouteHash) return;
-  lastRouteHash = location.hash;
-  const [path, query = ''] = location.hash.replace(/^#/, '').split('?');
-  const params = new URLSearchParams(query);
-  const parts = path.split('/').filter(Boolean).map(decodeURIComponent);
-  let tool = null;
-  if (parts[0] === 'tool') tool = findTool('classic', parts[1]);
-  else if (parts[0] === 'gdal') tool = findTool('modern', parts.join(' '));
-
-  if (!tool) {
-    ui.tool = null;
+  if (legacyRedirect()) return;
+  const rel = currentRel();
+  const params = new URLSearchParams(location.search);
+  if (!rel) {
     renderHome();
     return;
   }
-  let state = ui.states.get(tool.id) || emptyState();
+  const tool = toolBySlug(rel);
+  if (!tool) {
+    // how-to guides, the tools index and 404 are static articles: keep their content, wire up the chrome
+    openArticle();
+    return;
+  }
+  let state = emptyState();
   ui.parsed = null;
   if (params.get('cmd')) {
     const r = parseCommand(params.get('cmd'));
@@ -92,11 +106,22 @@ function route() {
   openTool(tool, state);
 }
 
-function go(hash) {
-  if (location.hash === hash) {
-    lastRouteHash = null;
-    route();
-  } else location.hash = hash;
+/** Static article pages: if the page names a command (how-to guides), show it in the command panel. */
+function openArticle() {
+  document.body.dataset.view = 'article';
+  ui.article = true;
+  const cmd = document.body.dataset.cmd;
+  const r = cmd ? parseCommand(cmd) : null;
+  if (r && !r.error) {
+    ui.tool = r.tool;
+    ui.state = r.state;
+    if (ui.catalog !== r.tool.catalog) setCatalog(r.tool.catalog);
+    renderDock();
+    updateCommand();
+  } else {
+    renderDockEmpty();
+  }
+  renderRail();
 }
 
 /* =========================================================
@@ -140,7 +165,12 @@ function bindChrome() {
   });
 
   const dlg = $('.paste-dialog');
-  $('[data-action=paste]').addEventListener('click', () => openPaste());
+  for (const b of $$('[data-action=paste]'))
+    b.addEventListener('click', () => {
+      openRail(false);
+      openPaste();
+    });
+  $('.rail-backdrop')?.addEventListener('click', () => openRail(false));
   dlg.addEventListener('close', () => {
     if (dlg.returnValue !== 'open') return;
   });
@@ -169,16 +199,15 @@ function openPaste(prefill = '') {
 }
 
 function openParsed(r, text) {
-  ui.states.set(r.tool.id, r.state);
   const singleLine = renderText(buildTokens(r.tool, r.state), 'bash', false);
-  lastRouteHash = null;
-  ui.pendingParsed = r;
-  location.hash = toolHref(r.tool, singleLine || text);
+  location.href = abs(toolHref(r.tool, singleLine || text));
 }
 
 function openRail(open) {
   document.body.classList.toggle('rail-open', open);
   $('.rail-toggle').setAttribute('aria-expanded', open);
+  const bd = $('.rail-backdrop');
+  if (bd) bd.hidden = !open;
 }
 
 function setCatalog(c) {
@@ -189,41 +218,7 @@ function setCatalog(c) {
 }
 
 function renderRail() {
-  const q = $('.rail-search input').value.trim().toLowerCase();
-  const list = $('.rail-list');
-  const matches = (t) => !q || q.split(/\s+/).every((w) => t.search.includes(w));
-  const groups = [];
-  if (q) {
-    const a = store.classic.filter(matches);
-    const b = store.modern.filter(matches);
-    if (a.length) groups.push(['Classic tools', a]);
-    if (b.length) groups.push(['New gdal CLI', b]);
-  } else if (ui.catalog === 'classic') {
-    for (const cat of [...CATEGORY_ORDER, ...new Set(store.classic.map((t) => t.category))]) {
-      const items = store.classic.filter((t) => t.category === cat);
-      if (items.length && !groups.some((g) => g[0] === (CATEGORY_LABELS[cat] || cat))) groups.push([CATEGORY_LABELS[cat] || cat, items]);
-    }
-  } else {
-    for (const [g, label] of Object.entries(MODERN_GROUP_LABELS)) {
-      const items = store.modern.filter((t) => t.category === g);
-      if (items.length) groups.push([label, items]);
-    }
-  }
-  if (!groups.length) {
-    list.innerHTML = `<p class="rail-empty">No tool matches “${esc(q)}”. Try a task word like <em>reproject</em>, <em>clip</em> or <em>contour</em>.</p>`;
-    return;
-  }
-  list.innerHTML = groups
-    .map(
-      ([title, items]) => `<section><h2>${esc(title)}</h2><ul>${items
-        .map((t) => {
-          const name = t.catalog === 'modern' ? t.program.slice(1).join(' ') : t.id;
-          const current = ui.tool === t ? ' aria-current="page"' : '';
-          return `<li><a href="${toolHref(t)}"${current}><span class="rail-title">${esc(t.title)}</span><code>${esc(name)}</code></a></li>`;
-        })
-        .join('')}</ul></section>`,
-    )
-    .join('');
+  $('.rail-list').innerHTML = railHTML({ catalog: ui.catalog, query: $('.rail-search input').value, current: ui.tool });
 }
 
 /* =========================================================
@@ -237,62 +232,7 @@ function renderHome() {
   const main = $('#main');
   const recipes = store.recipes;
   const cats = [...new Set(recipes.map((r) => r.category))];
-  main.innerHTML = `
-    <section class="hero">
-      <h1>Build GDAL commands you can read.</h1>
-      <p class="lede">Pick a tool, fill in a form, and watch the command write itself, with every flag explained in plain English. Nothing is uploaded and nothing runs here: copy the command and run it on your own machine.</p>
-      <figure class="anatomy" aria-label="An example command, labelled">
-        <div class="anatomy-row">
-          <span class="part" style="--d:0"><code class="tok tok-program">gdalwarp</code><span class="callout">the tool</span></span>
-          <span class="part" style="--d:1"><code><span class="tok tok-flag">-t_srs</span> <span class="tok tok-value">EPSG:3857</span></code><span class="callout">reproject to web-map coordinates</span></span>
-          <span class="part" style="--d:2"><code><span class="tok tok-flag">-r</span> <span class="tok tok-value">bilinear</span></code><span class="callout">smooth the pixels as they move</span></span>
-          <span class="part" style="--d:3"><code class="tok tok-input">dem.tif</code><span class="callout">read this</span></span>
-          <span class="part" style="--d:4"><code class="tok tok-output">dem_3857.tif</code><span class="callout">write this</span></span>
-        </div>
-      </figure>
-      <div class="hero-actions">
-        <a class="solid-btn" href="#/tool/gdalwarp?cmd=${encodeURIComponent('gdalwarp -t_srs EPSG:3857 -r bilinear dem.tif dem_3857.tif')}">Open this example</a>
-        <button class="text-btn" type="button" data-action="paste-hero">Read a command you already have</button>
-      </div>
-    </section>
-
-    <section class="recipes" aria-labelledby="recipes-h">
-      <div class="section-head">
-        <h2 id="recipes-h">Start from a common job</h2>
-        <label class="filter"><span class="sr-only">Filter jobs</span><input type="search" placeholder="Filter jobs, e.g. clip or shapefile" autocomplete="off"></label>
-      </div>
-      <div class="recipe-cats">
-        ${cats
-          .map(
-            (c) => `<section class="recipe-cat"><h3>${esc(c)}</h3><ul>${recipes
-              .filter((r) => r.category === c)
-              .map((r) => recipeItem(r))
-              .join('')}</ul></section>`,
-          )
-          .join('')}
-      </div>
-    </section>
-
-    <section class="catalogs" aria-labelledby="cat-h">
-      <h2 id="cat-h">Two ways to call GDAL</h2>
-      <div class="catalog-cols">
-        <div>
-          <h3>Classic tools</h3>
-          <p><code>gdal_translate</code>, <code>gdalwarp</code>, <code>ogr2ogr</code> and the rest. These are in every tutorial and every GDAL install. Each one here is documented option by option in plain English.</p>
-          <button class="text-btn" type="button" data-show="classic">Browse ${store.classic.length} classic tools</button>
-        </div>
-        <div>
-          <h3>New <code>gdal</code> command line</h3>
-          <p>GDAL 3.11 added one program with consistent subcommands, such as <code>gdal raster reproject</code> and <code>gdal vector clip</code>. This catalog is generated from GDAL ${esc(store.gdalVersion)} itself, so it lists every option exactly as GDAL defines it.</p>
-          <button class="text-btn" type="button" data-show="modern">Browse ${store.modern.length} gdal commands</button>
-        </div>
-      </div>
-    </section>
-
-    <footer class="site-foot">
-      <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" target="_blank" rel="noopener">GDAL</a> is the work of its many contributors.</p>
-      <p><a href="https://github.com/capitalcodersinc/gdal-command-studio" target="_blank" rel="noopener">Source and issues on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Improve an explanation</a></p>
-    </footer>`;
+  main.innerHTML = homeHTML();
   renderDockEmpty();
 
   $('[data-action=paste-hero]', main).addEventListener('click', () => openPaste());
@@ -308,20 +248,6 @@ function renderHome() {
     for (const li of $$('.recipe', main)) li.hidden = q && !li.dataset.search.includes(q);
     for (const sec of $$('.recipe-cat', main)) sec.hidden = !$$('.recipe:not([hidden])', sec).length;
   });
-  main.focus({ preventScroll: true });
-  window.scrollTo(0, 0);
-}
-
-function recipeItem(r) {
-  const parsed = parseCommand(r.cmd);
-  if (parsed.error) return '';
-  const tokens = buildTokens(parsed.tool, parsed.state);
-  const preview = tokens.map((t) => `<span class="tok tok-${t.role}">${esc(quote(t.text, 'bash'))}</span>`).join(' ');
-  const search = `${r.title} ${r.why || ''} ${r.cmd}`.toLowerCase();
-  return `<li class="recipe" data-search="${esc(search)}"><a href="${toolHref(parsed.tool, r.cmd)}">
-    <span class="recipe-title">${esc(r.title)}</span>
-    ${r.why ? `<span class="recipe-why">${esc(r.why)}</span>` : ''}
-    <code class="recipe-cmd">${preview}</code></a></li>`;
 }
 
 /* =========================================================
@@ -331,19 +257,11 @@ function recipeItem(r) {
 function openTool(tool, state) {
   ui.tool = tool;
   ui.state = state;
-  ui.states.set(tool.id, state);
-  if (ui.pendingParsed?.tool === tool) {
-    ui.parsed = ui.pendingParsed;
-    ui.pendingParsed = null;
-  }
   document.body.dataset.view = 'tool';
-  document.title = `${tool.title} · ${tool.catalog === 'modern' ? tool.program.join(' ') : tool.id} — GDAL Command Studio`;
   renderRail();
   renderToolForm();
   renderDock();
   updateCommand();
-  $('#main').focus({ preventScroll: true });
-  window.scrollTo(0, 0);
   $('.rail-list [aria-current]')?.scrollIntoView({ block: 'nearest' });
 }
 
@@ -351,29 +269,24 @@ function renderToolForm() {
   const { tool } = ui;
   const main = $('#main');
   main.innerHTML = '';
-  const progName = tool.catalog === 'modern' ? tool.program.join(' ') : tool.id;
-  const counterpart =
-    tool.counterpart &&
-    (tool.catalog === 'classic' ? findTool('modern', tool.counterpart) : findTool('classic', tool.counterpart) || findTool('classic', `${tool.counterpart}.py`));
-
-  const head = h(
-    'header.tool-head',
-    h('p.tool-kind', tool.catalog === 'modern' ? `New gdal CLI · ${MODERN_GROUP_LABELS[tool.category] || tool.category}` : CATEGORY_LABELS[tool.category] || tool.category),
-    h('h1', tool.title),
-    h('p.tool-prog', h('code', progName), tool.python ? h('span.badge', { title: 'Installed with GDAL’s Python bindings' }, 'Python script') : null, tool.since ? h('span.badge', `GDAL ${tool.since}+`) : null),
-    h('p.tool-summary', tool.summary),
-    tool.about
-      ? h('details.tool-about', h('summary', 'When to use it'), ...tool.about.split(/\n\n+/).map((p) => h('p', p)))
-      : null,
-    h(
-      'p.tool-links',
-      tool.docs ? h('a', { href: tool.docs, target: '_blank', rel: 'noopener' }, 'GDAL documentation') : null,
-      counterpart
-        ? h('a', { href: toolHref(counterpart) }, tool.catalog === 'classic' ? `Same job in the new CLI: ${counterpart.program.join(' ')}` : `Classic equivalent: ${counterpart.id}`)
-        : null,
-    ),
-  );
-  main.append(head);
+  main.insertAdjacentHTML('beforeend', toolHeadHTML(tool));
+  main.insertAdjacentHTML('beforeend', examplesHTML(tool));
+  const exBox = $('.examples', main);
+  if (exBox) {
+    exBox.open = !Object.keys(ui.state.values).length;
+    exBox.addEventListener('click', (e) => {
+      const a = e.target.closest('a[data-example]');
+      if (!a) return;
+      e.preventDefault();
+      const parsed = parseCommand(a.dataset.example);
+      ui.parsed = parsed;
+      ui.state = parsed.state;
+      renderToolForm();
+      updateCommand();
+      toast(`Loaded “${a.querySelector('.example-title').textContent}”`);
+      if (matchMedia('(max-width: 1180px)').matches) $('.dock')?.classList.add('is-open');
+    });
+  }
 
   if (ui.parsed?.unknown?.length) {
     main.append(
@@ -384,7 +297,7 @@ function renderToolForm() {
     );
   }
 
-  const finder = h('input', { type: 'search', placeholder: `Find an option in ${progName}`, autocomplete: 'off', spellcheck: false });
+  const finder = h('input', { type: 'search', placeholder: `Find an option in ${progName(tool)}`, autocomplete: 'off', spellcheck: false });
   main.append(h('label.option-finder', h('span.sr-only', 'Find an option'), finder));
   finder.addEventListener('input', () => filterOptions(finder.value));
 
@@ -756,6 +669,7 @@ function renderDock() {
   dock.innerHTML = `<div class="dock-inner">
     <div class="dock-bar">
       <h2 class="dock-title">Your command</h2>
+      <button class="icon-btn dock-copy-mini" type="button" data-act="copy" title="Copy command"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="sr-only">Copy command</span></button>
       <button class="icon-btn dock-expand" type="button" aria-expanded="false" title="Show explanation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg><span class="sr-only">Show explanation</span></button>
     </div>
     <div class="dock-controls">
@@ -790,10 +704,11 @@ function renderDock() {
     localStorage.setItem('gcs-multiline', ui.multiline);
     updateCommand();
   });
-  $('[data-act=copy]', dock).addEventListener('click', async () => {
-    await copy(renderText(buildTokens(ui.tool, ui.state), ui.shell, ui.multiline));
-    toast('Command copied');
-  });
+  for (const b of $$('[data-act=copy]', dock))
+    b.addEventListener('click', async () => {
+      await copy(renderText(buildTokens(ui.tool, ui.state), ui.shell, ui.multiline));
+      toast('Command copied');
+    });
   $('[data-act=link]', dock).addEventListener('click', async () => {
     await copy(location.href);
     toast('Link copied. It opens this form filled in.');
@@ -801,17 +716,20 @@ function renderDock() {
   $('[data-act=edit]', dock).addEventListener('click', () => openPaste(renderText(buildTokens(ui.tool, ui.state), ui.shell, true)));
   $('[data-act=reset]', dock).addEventListener('click', () => {
     ui.state = emptyState();
-    ui.states.set(ui.tool.id, ui.state);
     ui.parsed = null;
-    renderToolForm();
+    if (!ui.article) renderToolForm();
     updateCommand();
     toast('Form cleared');
   });
   const expand = $('.dock-expand', dock);
-  expand.addEventListener('click', () => {
+  const toggle = () => {
     const open = !dock.classList.contains('is-open');
     dock.classList.toggle('is-open', open);
     expand.setAttribute('aria-expanded', open);
+  };
+  expand.addEventListener('click', toggle);
+  $('.dock-title', dock).addEventListener('click', () => {
+    if (matchMedia('(max-width: 1180px)').matches) toggle();
   });
 
   // linking tokens <-> fields
@@ -862,7 +780,7 @@ function updateCommand() {
   const tokens = buildTokens(tool, state);
   const pre = $('.dock .cmd');
   if (!pre) return;
-  const span = (t) => `<span class="tok tok-${t.role}"${t.key ? ` data-key="${esc(t.key)}"` : ''}>${esc(quote(t.text, ui.shell))}</span>`;
+  const span = (t) => `<span class="tok tok-${t.role}"${t.key ? ` data-key="${esc(t.key)}"` : ''}>${esc(quoteToken(t, ui.shell))}</span>`;
   if (ui.multiline) {
     const lines = layoutLines(tokens);
     const cont = SHELLS[ui.shell].cont.trim();
@@ -906,15 +824,13 @@ function updateCommand() {
     .join('');
   $('.dock .explain').hidden = rows.length <= 1;
 
-  // keep the URL shareable
+  // keep the URL shareable (tool pages only; guides keep their own URL)
+  if (ui.article) return;
   clearTimeout(urlTimer);
   urlTimer = setTimeout(() => {
     const cmd = renderText(tokens, 'bash', false);
-    const hash = toolHref(tool, tokens.length > tool.program.length ? cmd : '');
-    if (location.hash !== hash) {
-      history.replaceState(null, '', hash);
-      lastRouteHash = location.hash;
-    }
+    const href = abs(toolHref(tool, tokens.length > tool.program.length ? cmd : ''));
+    if (location.href !== href) history.replaceState(null, '', href);
   }, 250);
 }
 

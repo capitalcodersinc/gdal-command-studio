@@ -238,5 +238,32 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Clean up a black collar",
+      "why": "Turns the not-quite-black pixels around the edge of a scanned or JPEG-compressed image into pure black, so they can be set as nodata.",
+      "cmd": "nearblack -o ortho_clean.tif ortho.tif"
+    },
+    {
+      "title": "Make the collar transparent",
+      "why": "Adds an alpha band so the black edge becomes transparent when you mosaic or display the image.",
+      "cmd": "nearblack -setalpha -o ortho_alpha.tif ortho.tif"
+    },
+    {
+      "title": "Clean a white border with more tolerance",
+      "why": "Looks for a white border instead of black and accepts values up to 10 away from pure white.",
+      "cmd": "nearblack -white -near 10 -o ortho_clean.tif ortho.tif"
+    },
+    {
+      "title": "Mask both black and white edges",
+      "why": "Treats both black and white edge pixels as collar, allows a few bright speckles, and stores the result as a mask in a compressed file.",
+      "cmd": "nearblack -color 0,0,0 -color 255,255,255 -nb 5 -setmask -co COMPRESS=DEFLATE -o ortho_masked.tif ortho.tif"
+    },
+    {
+      "title": "Follow an irregular collar",
+      "why": "Uses the flood-fill method, which follows concave or ragged edges better than scanning row by row.",
+      "cmd": "nearblack -alg floodfill -setalpha -o ortho_alpha.tif ortho.tif"
+    }
   ]
 }

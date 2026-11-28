@@ -216,5 +216,32 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Turn a classified raster into polygons",
+      "why": "Traces each patch of same-valued pixels into a polygon so you can query, edit or measure it as vector data.",
+      "cmd": "gdal_polygonize.py landcover.tif landcover.gpkg"
+    },
+    {
+      "title": "Choose the layer and field names",
+      "why": "Gives the output layer a clear name and stores each pixel value in a field called class.",
+      "cmd": "gdal_polygonize.py -f GPKG landcover.tif landcover.gpkg landcover class"
+    },
+    {
+      "title": "Join diagonal pixels into the same polygon",
+      "why": "8-connectedness merges pixels that only touch at corners, giving fewer, larger polygons.",
+      "cmd": "gdal_polygonize.py -8 landcover.tif landcover_polygons.shp landcover class"
+    },
+    {
+      "title": "Replace a layer that already exists",
+      "why": "-overwrite rebuilds the old layer from scratch instead of adding a second copy of every polygon to it.",
+      "cmd": "gdal_polygonize.py -overwrite landcover.tif landcover.gpkg landcover class"
+    },
+    {
+      "title": "Polygonize only inside a study area",
+      "why": "Pixels where the mask raster is 0 are skipped, so you only get polygons inside your area of interest.",
+      "cmd": "gdal_polygonize.py -mask study_area.tif landcover.tif landcover_study.gpkg landcover class"
+    }
   ]
 }

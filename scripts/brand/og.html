@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500&family=Martian+Mono:wdth,wght@87.5,400..600&display=block">
+<style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+body{background:#0f181c;color:#dde7e3;font-family:Barlow;position:relative}
+.c{position:absolute;right:-60px;top:-40px;width:620px;height:420px;opacity:.55}
+.w{position:absolute;left:72px;top:64px;display:flex;align-items:center;gap:14px;font:600 34px/1 'Barlow Condensed';letter-spacing:.01em}
+.w b{font-weight:700}
+h1{position:absolute;left:72px;top:140px;margin:0;font:600 104px/.94 'Barlow Condensed';letter-spacing:-.01em;width:820px}
+.sheet{position:absolute;left:72px;right:72px;bottom:64px;border:2px solid #dde7e3;outline:1px solid rgba(221,231,227,.25);outline-offset:6px;padding:24px 30px;font:400 27px/1.2 'Martian Mono';font-variation-settings:'wdth' 87.5;white-space:nowrap}
+.p{font-weight:600}.f{color:#e2a56f}.v{color:#7db6e2}.i{color:#8fc98a}.o{color:#c5a3ea}
+</style></head><body>
+<svg class="c" viewBox="0 0 520 340" fill="none" stroke="#e2a56f" stroke-opacity=".3"><path d="M380 170c0-40 40-70 80-60s60 60 30 90-110 10-110-30z"/><path d="M340 170c-6-70 60-110 120-100s90 80 50 130-164 40-170-30z"/><path d="M300 175c-12-100 80-150 160-140s125 110 70 170-218 70-230-30z"/><path d="M258 182c-18-128 98-188 200-178s162 140 92 214-274 92-292-36z"/><path d="M214 190c-24-156 118-226 240-216s200 170 112 258-328 114-352-42z"/><path d="M170 200c-30-184 136-264 280-252s236 200 132 300-382 136-412-48z"/></svg>
+<div class="w"><svg width="40" height="40" viewBox="0 0 32 32" fill="none" stroke="#e2a56f" stroke-width="1.8" stroke-linecap="round"><path d="M4 22c4-6 8-2 12-8s9-4 12-8"/><path d="M4 27c5-5 9-1 13-6s8-3 11-6"/><path d="M4 17c3-5 7-3 10-8s7-4 10-5"/></svg><span>GDAL <b>Command Studio</b></span></div>
+<h1>Build GDAL commands you can read.</h1>
+<div class="sheet"><span class="p">gdalwarp</span> <span class="f">-t_srs</span> <span class="v">EPSG:3857</span> <span class="f">-r</span> <span class="v">bilinear</span> <span class="i">dem.tif</span> <span class="o">dem_3857.tif</span></div>
+</body></html>

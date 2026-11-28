@@ -1,0 +1,15 @@
+{
+  "name": "GDAL Command Studio",
+  "short_name": "GDAL Studio",
+  "description": "Build GDAL and OGR commands with every option explained.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f181c",
+  "theme_color": "#15252d",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

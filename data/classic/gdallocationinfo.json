@@ -285,5 +285,32 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Read the value at a pixel",
+      "why": "Reports the value of every band at a given column and row of the image, counted from the top-left corner.",
+      "cmd": "gdallocationinfo dem.tif 100 50"
+    },
+    {
+      "title": "Read the value at map coordinates",
+      "why": "Prints just the value at a point given in the raster's own coordinate system, such as UTM metres.",
+      "cmd": "gdallocationinfo -geoloc -valonly dem.tif 501000 4799000"
+    },
+    {
+      "title": "Read the value at a longitude and latitude",
+      "why": "Looks up a value using GPS-style coordinates, whatever projection the raster is in.",
+      "cmd": "gdallocationinfo -wgs84 -valonly dem.tif -80.99 43.34"
+    },
+    {
+      "title": "Interpolate a smooth value between pixels",
+      "why": "Blends the neighbouring pixels instead of taking the nearest one, giving a smoother elevation at an exact point.",
+      "cmd": "gdallocationinfo -l_srs EPSG:4326 -r bilinear -valonly dem.tif -80.99 43.34"
+    },
+    {
+      "title": "Get one band's value as XML",
+      "why": "Reads only the band you ask for and returns structured XML that is easy to parse in a script.",
+      "cmd": "gdallocationinfo -b 2 -xml ortho.tif 200 200"
+    }
   ]
 }

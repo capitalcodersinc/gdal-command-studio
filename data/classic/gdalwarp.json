@@ -1140,5 +1140,37 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Reproject to Web Mercator",
+      "why": "Puts a raster into the coordinate system used by web maps such as OpenStreetMap and Google Maps.",
+      "cmd": "gdalwarp -t_srs EPSG:3857 -r bilinear dem.tif dem_3857.tif"
+    },
+    {
+      "title": "Change the pixel size",
+      "why": "Resamples a 10 m DEM to 30 m pixels, averaging values and snapping the grid to round coordinates.",
+      "cmd": "gdalwarp -tr 30 30 -tap -r average dem.tif dem_30m.tif"
+    },
+    {
+      "title": "Clip a raster to a polygon",
+      "why": "Keeps only the pixels inside a boundary polygon, trims the extent to it and marks everything outside as nodata.",
+      "cmd": "gdalwarp -cutline boundary.gpkg -crop_to_cutline -dstnodata -9999 dem.tif dem_clipped.tif"
+    },
+    {
+      "title": "Clip to a box given in longitude and latitude",
+      "why": "Cuts out a rectangle described in degrees, even though the raster itself is in UTM metres.",
+      "cmd": "gdalwarp -te -80.995 43.338 -80.98 43.35 -te_srs EPSG:4326 dem.tif dem_box.tif"
+    },
+    {
+      "title": "Mosaic and reproject tiles in one step",
+      "why": "Stitches several adjacent tiles together, reprojects them to latitude/longitude and writes one compressed file.",
+      "cmd": "gdalwarp -t_srs EPSG:4326 -r bilinear -srcnodata -9999 -dstnodata -9999 -co COMPRESS=DEFLATE tiles/*.tif mosaic_4326.tif"
+    },
+    {
+      "title": "Reproject a large image fast with transparent edges",
+      "why": "Uses all CPU cores and extra memory to speed things up, and adds an alpha band so the empty corners are transparent.",
+      "cmd": "gdalwarp -t_srs EPSG:3857 -r cubic -multi -wo NUM_THREADS=ALL_CPUS -wm 1024 -dstalpha -co COMPRESS=DEFLATE -co TILED=YES -overwrite ortho.tif ortho_3857.tif"
+    }
   ]
 }

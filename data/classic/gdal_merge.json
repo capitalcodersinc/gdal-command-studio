@@ -351,5 +351,27 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Merge tiles into one file",
+      "why": "Copies several adjacent rasters into a single GeoTIFF.",
+      "cmd": "gdal_merge.py -o mosaic.tif tiles/*.tif"
+    },
+    {
+      "title": "Stack bands into one multi-band file",
+      "why": "Puts each input file into its own band, for example to build an RGB image from separate band files.",
+      "cmd": "gdal_merge.py -separate -o stack.tif red.tif green.tif blue.tif"
+    },
+    {
+      "title": "Merge tiles while respecting nodata",
+      "why": "Skips -9999 pixels in the inputs so they don't overwrite real data, marks -9999 as nodata in the output and compresses it.",
+      "cmd": "gdal_merge.py -n -9999 -a_nodata -9999 -co COMPRESS=DEFLATE -o mosaic.tif tiles/*.tif"
+    },
+    {
+      "title": "Merge part of the area at a new pixel size",
+      "why": "Writes only the chosen extent at 20 m pixels, starting from an empty -9999 grid.",
+      "cmd": "gdal_merge.py -ps 20 20 -ul_lr 500000 4800000 501600 4798400 -init -9999 -a_nodata -9999 -ot Float32 -o mosaic_20m.tif tiles/*.tif"
+    }
   ]
 }

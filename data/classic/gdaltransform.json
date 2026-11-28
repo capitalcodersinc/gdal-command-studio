@@ -355,5 +355,32 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Convert longitude and latitude to UTM",
+      "why": "Converts points you type (one 'x y' pair per line, longitude first) from WGS84 into UTM metres.",
+      "cmd": "gdaltransform -s_srs EPSG:4326 -t_srs EPSG:32617"
+    },
+    {
+      "title": "Convert UTM to longitude and latitude, without heights",
+      "why": "Turns projected coordinates back into longitude and latitude and prints only x and y.",
+      "cmd": "gdaltransform -s_srs EPSG:32617 -t_srs EPSG:4326 -output_xy"
+    },
+    {
+      "title": "Find the map position of a pixel",
+      "why": "Converts a column and row in the image into map coordinates using the raster's georeferencing.",
+      "cmd": "gdaltransform dem.tif"
+    },
+    {
+      "title": "Find the pixel under a map coordinate",
+      "why": "Works the other way round, turning a map coordinate into the column and row of the image.",
+      "cmd": "gdaltransform -i dem.tif"
+    },
+    {
+      "title": "Convert points and keep the originals as CSV",
+      "why": "Prints each input point next to its converted coordinates, separated by commas, ready to paste into a spreadsheet.",
+      "cmd": "gdaltransform -s_srs EPSG:4326 -t_srs EPSG:3857 -E -field_sep \",\""
+    }
   ]
 }

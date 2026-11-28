@@ -231,5 +231,22 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Index a folder of vector tiles",
+      "why": "Creates one outline per file with its path, so you can see at a glance which file covers which area.",
+      "cmd": "ogrtindex tile_index.shp tiles/*.shp"
+    },
+    {
+      "title": "Write the index to a GeoPackage with a custom path field",
+      "why": "Stores the file paths in a field called path inside a single GeoPackage instead of a shapefile.",
+      "cmd": "ogrtindex -of GPKG -tileindex path tile_index.gpkg tiles/*.shp"
+    },
+    {
+      "title": "Store full paths and a common coordinate system",
+      "why": "Absolute paths keep the index working when it's opened from another folder, and reprojecting lets tiles in different systems share one index.",
+      "cmd": "ogrtindex -write_absolute_path -t_srs EPSG:4326 -src_srs_name src_srs tile_index.gpkg tiles/*.shp"
+    }
   ]
 }

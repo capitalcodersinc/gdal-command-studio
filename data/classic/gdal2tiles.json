@@ -681,5 +681,32 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Make map tiles with a web viewer",
+      "why": "Turns an image into a folder of PNG map tiles plus ready-made HTML pages for viewing them.",
+      "cmd": "gdal2tiles.py ortho.tif map_tiles"
+    },
+    {
+      "title": "Make XYZ tiles for Leaflet",
+      "why": "Uses the XYZ numbering most web maps expect, limits the zoom levels and writes only a Leaflet viewer page.",
+      "cmd": "gdal2tiles.py --xyz -z 13-17 -w leaflet ortho.tif map_tiles"
+    },
+    {
+      "title": "Make smaller WebP tiles in parallel",
+      "why": "Writes compact WebP tiles using four processes at once, which is much faster for big images.",
+      "cmd": "gdal2tiles.py --xyz -z 13-17 --tiledriver WEBP --webp-quality 80 --processes 4 ortho.tif map_tiles"
+    },
+    {
+      "title": "Make transparent tiles with a titled viewer",
+      "why": "Treats black (0) pixels as transparent and puts a title and copyright notice on the viewer page.",
+      "cmd": "gdal2tiles.py --xyz -z 13-17 -a 0 -t \"Survey ortho\" -c \"Example City\" -w openlayers ortho.tif map_tiles"
+    },
+    {
+      "title": "Tile a photo or scan with no coordinates",
+      "why": "Makes zoomable tiles of an ordinary image using its pixel grid, for deep-zoom viewing of a scan or photo.",
+      "cmd": "gdal2tiles.py -p raster -z 0-2 -w none scan.tif scan_tiles"
+    }
   ]
 }

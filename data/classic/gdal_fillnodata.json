@@ -222,5 +222,27 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Fill holes in a DEM",
+      "why": "Patches small gaps of missing elevation by blending in the values around them.",
+      "cmd": "gdal_fillnodata.py dem_gaps.tif dem_filled.tif"
+    },
+    {
+      "title": "Fill bigger gaps and smooth the patches",
+      "why": "Searches farther for valid pixels and smooths the result so filled areas don't show as flat blobs.",
+      "cmd": "gdal_fillnodata.py -md 50 -si 2 dem_gaps.tif dem_filled.tif"
+    },
+    {
+      "title": "Fill gaps in a land-cover map",
+      "why": "Nearest-neighbour filling copies real class codes into the holes instead of inventing in-between values.",
+      "cmd": "gdal_fillnodata.py -interp nearest landcover_gaps.tif landcover_filled.tif"
+    },
+    {
+      "title": "Fill gaps and write a compressed, tiled file",
+      "why": "Keeps the repaired DEM small on disk and quick to read in GIS software.",
+      "cmd": "gdal_fillnodata.py -md 30 -co COMPRESS=DEFLATE -co TILED=YES dem_gaps.tif dem_filled.tif"
+    }
   ]
 }

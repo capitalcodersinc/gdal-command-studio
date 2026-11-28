@@ -363,5 +363,27 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Clip roads to a study area",
+      "why": "Keeps only the parts of the roads that fall inside the boundary polygon.",
+      "cmd": "ogr_layer_algebra.py Clip -input_ds roads.shp -method_ds boundary.shp -output_ds roads_clipped.shp"
+    },
+    {
+      "title": "Find the parts of parcels inside a flood zone",
+      "why": "Intersection cuts parcels where they overlap the flood zone and keeps chosen attributes from both layers (-nlt POLYGON tells the shapefile what it will hold).",
+      "cmd": "ogr_layer_algebra.py Intersection -input_ds parcels.shp -method_ds floodzone.shp -output_ds parcels_flooded.shp -nlt POLYGON -input_fields pin,owner -method_fields zone,risk"
+    },
+    {
+      "title": "Remove flood-zone areas from parcels",
+      "why": "Erase subtracts the flood zone from every parcel, leaving only the land outside it.",
+      "cmd": "ogr_layer_algebra.py Erase -input_ds parcels.shp -method_ds floodzone.shp -output_ds parcels_dry.shp"
+    },
+    {
+      "title": "Overlay parcels and flood zones into a GeoPackage",
+      "why": "Union keeps every piece of both layers, split where they overlap, saved as a named layer in which every shape is a multipolygon.",
+      "cmd": "ogr_layer_algebra.py Union -input_ds parcels.shp -method_ds floodzone.shp -output_ds analysis.gpkg -output_lyr parcels_flood -f GPKG -nlt MULTIPOLYGON -opt PROMOTE_TO_MULTI=YES"
+    }
   ]
 }

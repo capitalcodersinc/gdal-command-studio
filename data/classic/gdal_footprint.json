@@ -456,5 +456,27 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Outline where a raster has data",
+      "why": "Draws a polygon around all valid pixels, ignoring nodata, and saves it to a GeoPackage.",
+      "cmd": "gdal_footprint dem.tif footprint.gpkg"
+    },
+    {
+      "title": "Make a GeoJSON footprint in longitude and latitude",
+      "why": "Reprojects the outline to WGS84 and writes GeoJSON, ready for a web map.",
+      "cmd": "gdal_footprint -t_srs EPSG:4326 -of GeoJSON dem.tif footprint.geojson"
+    },
+    {
+      "title": "Trace an image that has no nodata set",
+      "why": "Treats black (0) pixels as empty and simplifies the outline to 5 map units so it has fewer vertices.",
+      "cmd": "gdal_footprint -srcnodata 0 -simplify 5 ortho.tif footprint.gpkg"
+    },
+    {
+      "title": "Get a simple convex outline in a named layer",
+      "why": "Wraps all non-black pixels in one convex polygon, writes it to a layer called 'outline' and replaces any earlier output.",
+      "cmd": "gdal_footprint -srcnodata 0 -convex_hull -lyr_name outline -overwrite ortho.tif footprint.gpkg"
+    }
   ]
 }

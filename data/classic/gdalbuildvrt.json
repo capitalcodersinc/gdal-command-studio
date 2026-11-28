@@ -579,5 +579,32 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Make a virtual mosaic of tiles",
+      "why": "Creates a tiny .vrt file that acts as one seamless raster over all the tiles, without copying any pixels.",
+      "cmd": "gdalbuildvrt mosaic.vrt tiles/*.tif"
+    },
+    {
+      "title": "Stack separate bands into one image",
+      "why": "Combines single-band red, green and blue files into a three-band virtual image, one input per band.",
+      "cmd": "gdalbuildvrt -separate rgb.vrt red.tif green.tif blue.tif"
+    },
+    {
+      "title": "Build a mosaic from a list of files",
+      "why": "Reads the input file names from a text file, one per line, which avoids command-line length limits with thousands of tiles.",
+      "cmd": "gdalbuildvrt -input_file_list tiles.txt mosaic.vrt"
+    },
+    {
+      "title": "Mosaic at a coarser resolution with nodata",
+      "why": "Builds the mosaic at 20 m pixels, ignoring -9999 in the inputs so empty areas don't cover real data.",
+      "cmd": "gdalbuildvrt -tr 20 20 -r average -srcnodata -9999 -vrtnodata -9999 mosaic_20m.vrt tiles/*.tif"
+    },
+    {
+      "title": "Mosaic only an area of interest",
+      "why": "Limits the virtual mosaic to a bounding box and adds an alpha band so areas without data are transparent.",
+      "cmd": "gdalbuildvrt -te 500500 4798500 501500 4799500 -addalpha subset.vrt tiles/*.tif"
+    }
   ]
 }

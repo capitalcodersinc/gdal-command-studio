@@ -408,5 +408,27 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "See what is visible from a point",
+      "why": "Marks every pixel a person standing at this spot (eyes 2 m up) could see, given the hills in the way.",
+      "cmd": "gdal_viewshed -ox 503000 -oy 4796000 -oz 2 dem.tif viewshed.tif"
+    },
+    {
+      "title": "Map coverage from a tower within 5 km",
+      "why": "Shows what a 30 m tower or antenna can see, ignoring anything farther than 5 km.",
+      "cmd": "gdal_viewshed -ox 505500 -oy 4795500 -oz 30 -md 5000 dem.tif tower_view.tif"
+    },
+    {
+      "title": "Find where a tall structure could be seen from",
+      "why": "Treats every pixel as holding a 20 m tall object and marks whether a viewer at the lookout could see it.",
+      "cmd": "gdal_viewshed -ox 502500 -oy 4797500 -oz 2 -tz 20 dem.tif turbine_visibility.tif"
+    },
+    {
+      "title": "Show how much higher things must be to be seen",
+      "why": "Instead of yes/no, gives for each hidden pixel the extra height it would need to come into view.",
+      "cmd": "gdal_viewshed -om GROUND -ox 503000 -oy 4796000 -oz 2 dem.tif height_needed.tif"
+    }
   ]
 }

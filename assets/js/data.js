@@ -179,6 +179,7 @@ function normaliseClassic(t) {
     category: t.category || 'raster',
     python: !!t.python,
     since: t.since,
+    examples: t.examples || [],
     positionals,
     groups,
   });
@@ -310,6 +311,7 @@ function normaliseModern(c, notes) {
     about: cmdNotes.about || '',
     docs: c.docs,
     counterpart: cmdNotes.classic || null,
+    examples: cmdNotes.examples || [],
     category: c.group,
     usage: c.usage,
     positionals,

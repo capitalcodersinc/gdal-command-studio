@@ -547,5 +547,47 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Shade relief from a DEM",
+      "why": "Makes a grey 3D-looking hillshade that you can lay under other map layers to show the shape of the land.",
+      "cmd": "gdaldem hillshade dem.tif hillshade.tif"
+    },
+    {
+      "title": "Make a softer hillshade lit from several directions",
+      "why": "Lighting from several angles avoids the harsh black shadows of a single sun and keeps detail on every side of a hill.",
+      "cmd": "gdaldem hillshade -multidirectional -z 1.5 -compute_edges dem.tif hillshade_multi.tif"
+    },
+    {
+      "title": "Measure slope as a percentage",
+      "why": "Gives the steepness of every pixel as percent rise, the way engineers and planners usually talk about grades.",
+      "cmd": "gdaldem slope -p dem.tif slope_percent.tif"
+    },
+    {
+      "title": "Find which way slopes face",
+      "why": "Gives the compass direction each slope faces (0 = north, 90 = east), useful for sun exposure or snow studies.",
+      "cmd": "gdaldem aspect -zero_for_flat dem.tif aspect.tif"
+    },
+    {
+      "title": "Colour a DEM by elevation",
+      "why": "Paints heights with the colours from a text file so low ground and peaks are easy to tell apart, with no-data made transparent.",
+      "cmd": "gdaldem color-relief -alpha dem.tif colors.txt dem_colored.tif"
+    },
+    {
+      "title": "Map terrain ruggedness (TRI)",
+      "why": "Shows how much each pixel's height differs from its neighbours, picking out rough, broken ground.",
+      "cmd": "gdaldem TRI -alg Riley dem.tif tri.tif"
+    },
+    {
+      "title": "Find ridges and valleys (TPI)",
+      "why": "Positive values mark spots higher than their surroundings (ridges) and negative values mark hollows and valleys.",
+      "cmd": "gdaldem TPI dem.tif tpi.tif"
+    },
+    {
+      "title": "Map surface roughness as a compressed file",
+      "why": "Gives the biggest height difference around each pixel, a quick way to flag cliffs and rocky areas, saved smaller with compression.",
+      "cmd": "gdaldem roughness -compute_edges -co COMPRESS=DEFLATE dem.tif roughness.tif"
+    }
   ]
 }

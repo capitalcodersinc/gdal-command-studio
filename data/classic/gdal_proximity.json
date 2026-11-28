@@ -302,5 +302,27 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Measure distance to the nearest road",
+      "why": "Every pixel gets its distance, in pixels, to the closest non-zero pixel of the roads raster.",
+      "cmd": "gdal_proximity.py roads.tif road_distance.tif"
+    },
+    {
+      "title": "Measure distance to water in metres",
+      "why": "Uses only land-cover class 1 (water) as the target and reports real-world distance instead of pixel counts.",
+      "cmd": "gdal_proximity.py -values 1 -distunits GEO landcover.tif water_distance.tif"
+    },
+    {
+      "title": "Limit distances to 1 km from roads",
+      "why": "Stops measuring after 1000 m and marks farther pixels as no-data, which keeps the output focused and smaller.",
+      "cmd": "gdal_proximity.py -distunits GEO -maxdist 1000 -nodata 65535 -ot UInt16 roads.tif road_distance_1km.tif"
+    },
+    {
+      "title": "Make a 300 m buffer zone around water",
+      "why": "Instead of distances, writes a fixed value of 1 everywhere within 300 m of water, giving a simple buffer mask.",
+      "cmd": "gdal_proximity.py -values 1 -distunits GEO -maxdist 300 -fixed-buf-val 1 -nodata 0 -ot Byte landcover.tif water_buffer.tif"
+    }
   ]
 }

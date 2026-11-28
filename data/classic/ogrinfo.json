@@ -568,5 +568,32 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "List the layers in a file",
+      "why": "A quick first look at what a GeoPackage or other vector file contains.",
+      "cmd": "ogrinfo roads.gpkg"
+    },
+    {
+      "title": "Summarize every layer",
+      "why": "Shows feature count, extent, coordinate system and field list without printing every feature.",
+      "cmd": "ogrinfo -so -al parcels.shp"
+    },
+    {
+      "title": "Show attributes of features matching a filter",
+      "why": "Prints only parcels zoned R1, without their geometry, to check attribute values.",
+      "cmd": "ogrinfo -where \"zoning = 'R1'\" -geom NO parcels.shp parcels"
+    },
+    {
+      "title": "List the distinct values of a field",
+      "why": "An OGR SQL query that shows every zoning code used in the layer, a quick way to learn what's in a column.",
+      "cmd": "ogrinfo -sql \"SELECT DISTINCT zoning FROM parcels\" parcels.shp"
+    },
+    {
+      "title": "Total road length by type with spatial SQL",
+      "why": "The SQLite dialect adds spatial functions like ST_Length, so you can measure geometry right from the command line.",
+      "cmd": "ogrinfo -dialect SQLite -sql \"SELECT type, SUM(ST_Length(geom)) AS length_m FROM roads GROUP BY type\" roads.gpkg"
+    }
   ]
 }

@@ -318,5 +318,27 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Create a blank image",
+      "why": "Makes an empty 1000 by 1000 single-band raster filled with zeros, for testing or as a canvas.",
+      "cmd": "gdal_create -outsize 1000 1000 -bands 1 -burn 0 blank.tif"
+    },
+    {
+      "title": "Create an empty georeferenced grid",
+      "why": "Builds a Float32 grid in UTM with a known extent and nodata value, ready to be filled by other tools.",
+      "cmd": "gdal_create -outsize 200 200 -bands 1 -ot Float32 -a_srs EPSG:32617 -a_ullr 500000 4800000 502000 4798000 -burn -9999 -a_nodata -9999 grid.tif"
+    },
+    {
+      "title": "Create an empty copy of an existing raster",
+      "why": "Copies the size, coordinate system and extent of another raster without its pixel values.",
+      "cmd": "gdal_create -if dem.tif -burn 0 empty_like_dem.tif"
+    },
+    {
+      "title": "Create a white RGB canvas with metadata",
+      "why": "Makes a three-band white image covering an area in longitude and latitude, compressed and labelled with a note.",
+      "cmd": "gdal_create -outsize 400 400 -bands 3 -burn 255 -burn 255 -burn 255 -a_srs EPSG:4326 -a_ullr -81 43.35 -80.97 43.33 -co COMPRESS=DEFLATE -mo \"PURPOSE=Background canvas\" white.tif"
+    }
   ]
 }

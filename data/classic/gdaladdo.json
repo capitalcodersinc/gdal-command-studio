@@ -293,5 +293,27 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Add overviews with automatic levels",
+      "why": "Builds lower-resolution copies inside the file so it draws quickly when zoomed out in QGIS or a web map.",
+      "cmd": "gdaladdo ortho.tif"
+    },
+    {
+      "title": "Add averaged overviews at chosen levels",
+      "why": "Uses averaging, which suits continuous data like elevation, and builds 1/2, 1/4, 1/8 and 1/16 size levels.",
+      "cmd": "gdaladdo -r average dem.tif 2 4 8 16"
+    },
+    {
+      "title": "Build compressed overviews in a separate file",
+      "why": "Writes the overviews to a .ovr file next to the image without touching the original, compressing them to save space.",
+      "cmd": "gdaladdo -ro -r average --config COMPRESS_OVERVIEW=DEFLATE ortho.tif 2 4 8"
+    },
+    {
+      "title": "Remove all overviews",
+      "why": "Deletes existing overviews, for example before rebuilding them with a different resampling method.",
+      "cmd": "gdaladdo -clean ortho.tif"
+    }
   ]
 }

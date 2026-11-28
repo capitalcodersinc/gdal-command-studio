@@ -116,5 +116,32 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Look up a coordinate system by EPSG code",
+      "why": "Shows the full definition of an EPSG code so you can confirm it is the projection you expect.",
+      "cmd": "gdalsrsinfo EPSG:32617"
+    },
+    {
+      "title": "Find the EPSG code of a file's coordinate system",
+      "why": "Tells you which EPSG code matches a raster's coordinate system, handy when another tool asks for a code.",
+      "cmd": "gdalsrsinfo -e dem.tif"
+    },
+    {
+      "title": "Get a PROJ string on one line",
+      "why": "Prints a file's coordinate system as a compact PROJ string you can paste into scripts or other software.",
+      "cmd": "gdalsrsinfo -o proj4 --single-line dem.tif"
+    },
+    {
+      "title": "Write a .prj definition for ArcGIS",
+      "why": "Prints the coordinate system in Esri's WKT dialect, which is what ArcGIS expects in a .prj file.",
+      "cmd": "gdalsrsinfo -o wkt_esri boundary.gpkg"
+    },
+    {
+      "title": "Check a WKT definition is valid",
+      "why": "Validates a coordinate system definition and prints it as modern WKT2, useful when a file's projection looks broken.",
+      "cmd": "gdalsrsinfo -V -o wkt2 dem.tif"
+    }
   ]
 }

@@ -1578,5 +1578,47 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Convert a shapefile to GeoPackage",
+      "why": "GeoPackage is a single modern file with no 10-character field-name limit, so it's a good home for old shapefiles.",
+      "cmd": "ogr2ogr -f GPKG rivers.gpkg rivers.shp"
+    },
+    {
+      "title": "Reproject to WGS84 GeoJSON for the web",
+      "why": "Web maps expect longitude/latitude (EPSG:4326), and GeoJSON is the format they read most easily.",
+      "cmd": "ogr2ogr -f GeoJSON -t_srs EPSG:4326 roads.geojson roads.gpkg"
+    },
+    {
+      "title": "Keep only some features and fields",
+      "why": "Copies just the commercial parcels, and only the three columns you need, into a new file.",
+      "cmd": "ogr2ogr -where \"zoning = 'C'\" -select pin,owner,value commercial_parcels.gpkg parcels.shp"
+    },
+    {
+      "title": "Dissolve parcels by zoning with SQL",
+      "why": "Merges all parcels with the same zoning into one shape each, using the SQLite dialect's ST_Union function.",
+      "cmd": "ogr2ogr -dialect SQLite -sql \"SELECT zoning, ST_Union(geometry) AS geometry FROM parcels GROUP BY zoning\" -nln zoning zoning.gpkg parcels.shp"
+    },
+    {
+      "title": "Clip roads to a boundary",
+      "why": "Cuts the road lines at the edge of the study area polygon so only the parts inside are kept.",
+      "cmd": "ogr2ogr -clipsrc boundary.shp roads_clipped.gpkg roads.gpkg"
+    },
+    {
+      "title": "Split multi-part shapes into single parts",
+      "why": "Some tools and edits need one shape per feature, so each part of a multipolygon becomes its own feature.",
+      "cmd": "ogr2ogr -explodecollections zones_single.gpkg zones.geojson"
+    },
+    {
+      "title": "Append new features into a GeoPackage layer",
+      "why": "Adds the features from new_roads.shp to the existing roads layer in city.gpkg instead of creating a new file.",
+      "cmd": "ogr2ogr -append -nln roads city.gpkg new_roads.shp"
+    },
+    {
+      "title": "Load a shapefile into PostGIS",
+      "why": "Puts the data in a PostgreSQL database; PROMOTE_TO_MULTI stops errors when a shapefile mixes polygons and multipolygons.",
+      "cmd": "ogr2ogr -f PostgreSQL -nln parcels -nlt PROMOTE_TO_MULTI -lco GEOMETRY_NAME=geom PG:\"host=localhost dbname=gis user=postgres password=secret\" parcels.shp"
+    }
   ]
 }

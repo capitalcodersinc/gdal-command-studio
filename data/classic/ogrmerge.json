@@ -404,5 +404,27 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Merge several files into one layer",
+      "why": "Combines the north and south parcel shapefiles into a single parcels layer in one GeoPackage.",
+      "cmd": "ogrmerge.py -single -nln parcels -o parcels_all.gpkg parcels_north.shp parcels_south.shp"
+    },
+    {
+      "title": "Collect several files into one GeoPackage",
+      "why": "Keeps each input as its own layer but bundles them all into a single file that's easy to share.",
+      "cmd": "ogrmerge.py -o project.gpkg roads.shp rivers.shp floodzone.shp"
+    },
+    {
+      "title": "Record which file each feature came from",
+      "why": "Adds a source field holding the original layer name, so you can still tell the inputs apart after merging.",
+      "cmd": "ogrmerge.py -single -nln parcels -src_layer_field_name source -o parcels_all.gpkg parcels_north.shp parcels_south.shp"
+    },
+    {
+      "title": "Merge many tiles into one reprojected GeoJSON",
+      "why": "Joins every shapefile in a folder into one layer in longitude/latitude, ready for a web map.",
+      "cmd": "ogrmerge.py -single -f GeoJSON -t_srs EPSG:4326 -o parcels_all.geojson tiles/*.shp"
+    }
   ]
 }

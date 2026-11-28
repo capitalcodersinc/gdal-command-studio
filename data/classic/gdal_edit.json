@@ -530,5 +530,32 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Set the coordinate system of a file",
+      "why": "Fixes a raster whose coordinate system is missing or wrong, editing the file in place without copying the pixels.",
+      "cmd": "gdal_edit.py -a_srs EPSG:32617 dem.tif"
+    },
+    {
+      "title": "Set which value means no data",
+      "why": "Tells GIS software to treat -9999 as empty, so those pixels are transparent and left out of statistics.",
+      "cmd": "gdal_edit.py -a_nodata -9999 dem.tif"
+    },
+    {
+      "title": "Georeference an image in place from its corners",
+      "why": "Gives a scanned image a location by setting its corner coordinates and coordinate system directly in the file.",
+      "cmd": "gdal_edit.py -a_srs EPSG:32617 -a_ullr 500200 4799800 501200 4798800 scan.tif"
+    },
+    {
+      "title": "Add descriptive metadata",
+      "why": "Stores notes such as the author and survey date inside the file so they travel with the data.",
+      "cmd": "gdal_edit.py -mo \"AUTHOR=Survey team\" -mo DATE=2024-06-01 dem.tif"
+    },
+    {
+      "title": "Store fresh statistics in the file",
+      "why": "Calculates the min, max, mean and standard deviation and saves them, so viewers can pick a good colour stretch straight away.",
+      "cmd": "gdal_edit.py -stats dem.tif"
+    }
   ]
 }

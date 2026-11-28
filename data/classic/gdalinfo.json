@@ -354,5 +354,32 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "See what's in a raster",
+      "why": "Run this first on any new file to learn its size, coordinate system, extent, bands and nodata value.",
+      "cmd": "gdalinfo dem.tif"
+    },
+    {
+      "title": "Get the real value range of each band",
+      "why": "Reads every pixel to report the true minimum, maximum, mean and standard deviation, for example to check elevations look sensible.",
+      "cmd": "gdalinfo -stats dem.tif"
+    },
+    {
+      "title": "Get quick approximate statistics for a big image",
+      "why": "Estimates statistics from overviews or a sample of pixels, which is much faster on large images, and skips the long metadata listing.",
+      "cmd": "gdalinfo -approx_stats -nomd ortho.tif"
+    },
+    {
+      "title": "See how values are distributed",
+      "why": "Prints a histogram for each band so you can see where most of the values fall before choosing a colour stretch or classification.",
+      "cmd": "gdalinfo -hist dem.tif"
+    },
+    {
+      "title": "Get the report as JSON for a script",
+      "why": "Machine-readable output that a Python or JavaScript script can parse, including a checksum to tell whether two files hold the same pixels.",
+      "cmd": "gdalinfo -json -checksum dem.tif"
+    }
   ]
 }

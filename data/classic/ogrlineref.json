@@ -528,5 +528,27 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Build a linear reference from kilometre posts",
+      "why": "Cuts the route into 1 km pieces calibrated against marker points, so you can later work in 'km along the road'.",
+      "cmd": "ogrlineref -create -l route.shp -p markers.shp -pm km -s 1 -o route_ref.shp"
+    },
+    {
+      "title": "Find the kilometre at a map location",
+      "why": "Tells you how far along the route a given x/y point is, for example where an incident was reported.",
+      "cmd": "ogrlineref -get_pos -r route_ref.shp -x 505000 -y 4794000"
+    },
+    {
+      "title": "Find the map location of a kilometre",
+      "why": "Gives the x/y coordinate of a distance along the route, such as km 7.5.",
+      "cmd": "ogrlineref -get_coord -r route_ref.shp -m 7.5"
+    },
+    {
+      "title": "Cut out the stretch between two kilometres",
+      "why": "Saves the piece of the route from km 2 to km 6 as a new line, for example a section under construction.",
+      "cmd": "ogrlineref -get_subline -r route_ref.shp -mb 2 -me 6 -o section.shp"
+    }
   ]
 }

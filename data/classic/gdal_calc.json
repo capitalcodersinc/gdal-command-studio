@@ -579,5 +579,32 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Convert elevations from metres to feet",
+      "why": "Does simple maths on every pixel, here multiplying each height by 3.28084.",
+      "cmd": "gdal_calc.py -A dem.tif --outfile=dem_feet.tif --calc=\"A*3.28084\""
+    },
+    {
+      "title": "Make a mask of high ground",
+      "why": "Turns elevation into a yes/no raster: 1 where the ground is above 500 m, 0 elsewhere.",
+      "cmd": "gdal_calc.py -A dem.tif --outfile=high_ground.tif --calc=\"A>500\" --type=Byte"
+    },
+    {
+      "title": "Calculate NDVI from red and near-infrared files",
+      "why": "NDVI measures how green and healthy vegetation is, from -1 to 1, using two separate band files.",
+      "cmd": "gdal_calc.py -A nir.tif -B red.tif --outfile=ndvi.tif --calc=\"(A.astype(float)-B)/(A.astype(float)+B)\" --type=Float32 --NoDataValue=-9999"
+    },
+    {
+      "title": "Calculate NDVI from bands of one image",
+      "why": "Most satellite images keep all bands in one file, so you point A and B at the same file and pick the band numbers.",
+      "cmd": "gdal_calc.py -A image.tif --A_band=4 -B image.tif --B_band=3 --outfile=ndvi.tif --calc=\"(A.astype(float)-B)/(A.astype(float)+B)\" --type=Float32 --NoDataValue=-9999"
+    },
+    {
+      "title": "Keep elevation only where the land is forest",
+      "why": "Combines two rasters: copies the DEM height where land cover is class 2 (forest) and sets everything else to no-data.",
+      "cmd": "gdal_calc.py -A dem.tif -B landcover.tif --outfile=forest_elevation.tif --calc=\"numpy.where(B==2, A, -9999)\" --NoDataValue=-9999 --type=Float32"
+    }
   ]
 }

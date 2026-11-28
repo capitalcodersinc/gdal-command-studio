@@ -1608,6 +1608,23 @@
       "classic": null,
       "essential": [
         "quiet"
+      ],
+      "examples": [
+        {
+          "title": "Check a raster for read errors",
+          "why": "Reads every pixel so you find out about a damaged or truncated file before you rely on it.",
+          "cmd": "gdal dataset check dem.tif"
+        },
+        {
+          "title": "Check every feature in a GeoPackage",
+          "why": "Reads every feature and geometry, which is a quick way to test a download that may be corrupt.",
+          "cmd": "gdal dataset check roads.gpkg"
+        },
+        {
+          "title": "Check a file quietly in a script",
+          "why": "Hides the progress bar so only real problems are printed, which suits batch scripts.",
+          "cmd": "gdal dataset check --quiet dem_cog.tif"
+        }
       ]
     },
     "gdal dataset copy": {
@@ -1618,6 +1635,23 @@
         "source",
         "destination",
         "overwrite"
+      ],
+      "examples": [
+        {
+          "title": "Copy a GeoTIFF to a backup folder",
+          "why": "Copies the file together with any sidecar files (like .aux.xml) that belong to it.",
+          "cmd": "gdal dataset copy dem.tif backup/dem.tif"
+        },
+        {
+          "title": "Copy a shapefile with all its parts",
+          "why": "A shapefile is several files (.shp, .shx, .dbf, .prj); this copies them all in one go.",
+          "cmd": "gdal dataset copy roads.shp backup/roads.shp"
+        },
+        {
+          "title": "Copy a raster that has external overviews",
+          "why": "Brings the .ovr overview file along, which a plain file copy would leave behind.",
+          "cmd": "gdal dataset copy --format GTiff dem_ext.tif backup/dem_ext.tif"
+        }
       ]
     },
     "gdal dataset delete": {
@@ -1627,6 +1661,23 @@
       "essential": [
         "filename",
         "format"
+      ],
+      "examples": [
+        {
+          "title": "Delete a temporary raster",
+          "why": "Removes a file you no longer need, including its sidecar files.",
+          "cmd": "gdal dataset delete scratch.tif"
+        },
+        {
+          "title": "Delete a shapefile and its sidecar files",
+          "why": "Removes .shp, .shx, .dbf and .prj together so no orphaned parts are left behind.",
+          "cmd": "gdal dataset delete parcels.shp"
+        },
+        {
+          "title": "Delete a raster and its external overviews",
+          "why": "Also removes the .ovr file that holds the overviews for this raster.",
+          "cmd": "gdal dataset delete --format GTiff dem_ext.tif"
+        }
       ]
     },
     "gdal dataset identify": {
@@ -1639,6 +1690,28 @@
         "detailed",
         "report-failures",
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "Find out which format a file is",
+          "why": "Tells you which GDAL driver can open a file when the extension is missing or misleading.",
+          "cmd": "gdal dataset identify dem.tif"
+        },
+        {
+          "title": "List the formats of everything in a folder",
+          "why": "Scans a project folder and names the format of each file GDAL can read.",
+          "cmd": "gdal dataset identify --recursive project"
+        },
+        {
+          "title": "Get a detailed report on a folder",
+          "why": "Also says whether each file is georeferenced or cloud optimized, and lists files GDAL cannot read.",
+          "cmd": "gdal dataset identify --recursive --detailed --report-failures project"
+        },
+        {
+          "title": "Save a file inventory as a spreadsheet",
+          "why": "Writes the results to a CSV table you can open in a spreadsheet or share.",
+          "cmd": "gdal dataset identify --recursive --detailed --output-format CSV --output inventory.csv project"
+        }
       ]
     },
     "gdal dataset rename": {
@@ -1649,6 +1722,23 @@
         "source",
         "destination",
         "overwrite"
+      ],
+      "examples": [
+        {
+          "title": "Rename a GeoTIFF",
+          "why": "Gives a raster a clearer name while keeping any sidecar files matched to it.",
+          "cmd": "gdal dataset rename dem.tif elevation.tif"
+        },
+        {
+          "title": "Rename a shapefile and all its parts",
+          "why": "Renames .shp, .shx, .dbf and .prj together so the shapefile still opens.",
+          "cmd": "gdal dataset rename roads.shp streets.shp"
+        },
+        {
+          "title": "Move a raster and its overviews into a folder",
+          "why": "Moves the raster and its .ovr file at the same time so the overviews keep working.",
+          "cmd": "gdal dataset rename dem_ext.tif backup/dem_archive.tif"
+        }
       ]
     },
     "gdal driver cog validate": {
@@ -1657,13 +1747,32 @@
       "classic": "validate_cloud_optimized_geotiff.py",
       "essential": [
         "full-check"
+      ],
+      "examples": [
+        {
+          "title": "Check that a file is a valid Cloud Optimized GeoTIFF",
+          "why": "Confirms the internal layout is right before you upload the file for streaming from the web.",
+          "cmd": "gdal driver cog validate dem_cog.tif"
+        },
+        {
+          "title": "Run the full COG check",
+          "why": "Also checks the byte layout of every tile, which is slower but catches subtle problems.",
+          "cmd": "gdal driver cog validate --full-check yes dem_cog.tif"
+        }
       ]
     },
     "gdal driver gpkg repack": {
       "title": "Compact a GeoPackage",
       "about": "Rebuilds a GeoPackage file to reclaim the space left behind by deleted features or tables (SQLite VACUUM). The file is changed in place and becomes smaller; the data is unchanged.",
       "classic": null,
-      "essential": []
+      "essential": [],
+      "examples": [
+        {
+          "title": "Shrink a GeoPackage after deleting data",
+          "why": "Reclaims the space left behind by deleted features so the file gets smaller.",
+          "cmd": "gdal driver gpkg repack parcels.gpkg"
+        }
+      ]
     },
     "gdal driver gpkg validate": {
       "title": "Check a GeoPackage against the standard",
@@ -1672,6 +1781,18 @@
       "essential": [
         "full-check",
         "verbose"
+      ],
+      "examples": [
+        {
+          "title": "Check a GeoPackage against the standard",
+          "why": "Finds structural problems that could stop other software from opening the file.",
+          "cmd": "gdal driver gpkg validate roads.gpkg"
+        },
+        {
+          "title": "Run a thorough check with details",
+          "why": "Checks every table more deeply and explains what it is doing.",
+          "cmd": "gdal driver gpkg validate --full-check --verbose city.gpkg"
+        }
       ]
     },
     "gdal driver gti create": {
@@ -1698,13 +1819,37 @@
         "mask": {
           "help": "Declare that the mosaic has a mask band marking valid pixels."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Index a folder of raster tiles",
+          "why": "Builds a tile index that GDAL can open as one big raster without merging the files.",
+          "cmd": "gdal driver gti create tiles dem_tiles.gti.gpkg"
+        },
+        {
+          "title": "Index only matching files and set the resolution",
+          "why": "Picks up just the .tif files and records the pixel size so GDAL does not have to work it out.",
+          "cmd": "gdal driver gti create --recursive --filename-filter \"*.tif\" --resolution 30,30 tiles dem_tiles.gti.gpkg"
+        },
+        {
+          "title": "Index tiles with band and nodata details",
+          "why": "Stores the data type, band count and nodata value so the index opens instantly.",
+          "cmd": "gdal driver gti create --output-data-type Float32 --band-count 1 --nodata -9999 --output-layer dem_tiles tiles dem_tiles.gti.gpkg"
+        }
+      ]
     },
     "gdal driver openfilegdb repack": {
       "title": "Compact a File Geodatabase",
       "about": "Rebuilds the tables of an Esri File Geodatabase (.gdb) to reclaim space left by deleted or edited features. The geodatabase is changed in place.",
       "classic": null,
-      "essential": []
+      "essential": [],
+      "examples": [
+        {
+          "title": "Compact a File Geodatabase",
+          "why": "Removes the space left by deleted or edited features so the geodatabase is smaller and faster.",
+          "cmd": "gdal driver openfilegdb repack city.gdb"
+        }
+      ]
     },
     "gdal driver parquet create-metadata-file": {
       "title": "Create a Parquet _metadata file",
@@ -1712,6 +1857,13 @@
       "classic": null,
       "essential": [
         "overwrite"
+      ],
+      "examples": [
+        {
+          "title": "Create a _metadata file for a Parquet dataset",
+          "why": "Lets readers learn the schema and row groups of many Parquet files without opening each one.",
+          "cmd": "gdal driver parquet create-metadata-file buildings_parquet/part1.parquet buildings_parquet/part2.parquet buildings_parquet/_metadata"
+        }
       ]
     },
     "gdal driver pdf list-layers": {
@@ -1720,6 +1872,18 @@
       "classic": "gdalinfo",
       "essential": [
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "List the layers in a geospatial PDF",
+          "why": "Shows the layer names so you can choose which ones to turn on or off when converting the PDF.",
+          "cmd": "gdal driver pdf list-layers map.pdf"
+        },
+        {
+          "title": "List PDF layers as plain text",
+          "why": "Prints one layer name per line, which is easier to read than JSON.",
+          "cmd": "gdal driver pdf list-layers --output-format text map.pdf"
+        }
       ]
     },
     "gdal driver rpftoc create": {
@@ -1735,7 +1899,19 @@
         "scale": {
           "help": "The map scale as its reciprocal, e.g. 250000 for 1:250,000."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Build a table of contents for CADRG frames",
+          "why": "Creates the A.TOC file that lets GDAL open a folder of CADRG map frames as one dataset.",
+          "cmd": "gdal driver rpftoc create --scale 250000 maps/RPF"
+        },
+        {
+          "title": "Build a table of contents with producer details",
+          "why": "Records who produced the maps and their classification in the A.TOC file.",
+          "cmd": "gdal driver rpftoc create --scale 250000 --producer-name \"Example Mapping Agency\" --classification U maps/RPF maps/RPF/A.TOC"
+        }
+      ]
     },
     "gdal mdim convert": {
       "title": "Convert a multidimensional dataset",
@@ -1762,7 +1938,29 @@
         "scale-axes": {
           "help": "Keep only every Nth value along a dimension, written as dim(N), e.g. time(2)."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Convert a netCDF file to Zarr",
+          "why": "Zarr stores the same multidimensional data in chunks that work well in cloud storage.",
+          "cmd": "gdal mdim convert climate.nc climate.zarr"
+        },
+        {
+          "title": "Extract one variable to a new file",
+          "why": "Keeps only the variable you need, which makes a much smaller file.",
+          "cmd": "gdal mdim convert --array temperature climate.nc temperature.nc"
+        },
+        {
+          "title": "Cut out a region and a time range",
+          "why": "Keeps only part of the latitude and time dimensions, like a clip for multidimensional data.",
+          "cmd": "gdal mdim convert --array temperature --subset \"lat(43.5,44.5)\" --subset \"time(0,5)\" climate.nc temperature_subset.nc"
+        },
+        {
+          "title": "Make a coarser copy for previewing",
+          "why": "Keeps every second value along latitude and longitude to make a quick lightweight copy.",
+          "cmd": "gdal mdim convert --array temperature --scale-axes \"lat(2),lon(2)\" climate.nc temperature_coarse.nc"
+        }
+      ]
     },
     "gdal mdim info": {
       "title": "Inspect a multidimensional dataset",
@@ -1787,7 +1985,29 @@
         "summary": {
           "help": "List only groups and arrays, without attributes or dimensions."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Show what is inside a netCDF file",
+          "why": "Lists the dimensions, variables and attributes of a multidimensional file.",
+          "cmd": "gdal mdim info climate.nc"
+        },
+        {
+          "title": "List only the variable names",
+          "why": "Gives a short overview when a file holds many variables.",
+          "cmd": "gdal mdim info --summary climate.nc"
+        },
+        {
+          "title": "Show statistics for one variable",
+          "why": "Reports the minimum, maximum and mean of a single variable such as temperature.",
+          "cmd": "gdal mdim info --array temperature --stats climate.nc"
+        },
+        {
+          "title": "Show variable values in detail",
+          "why": "Prints the actual values of small arrays (like the time steps), cut off after a few items.",
+          "cmd": "gdal mdim info --detailed --limit 5 climate.nc"
+        }
+      ]
     },
     "gdal mdim mosaic": {
       "title": "Mosaic multidimensional datasets",
@@ -1802,7 +2022,19 @@
         "array": {
           "help": "Only mosaic the named array(s). By default all arrays are mosaicked."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Join monthly files along the time axis",
+          "why": "Combines January and February files into one virtual dataset without copying the data.",
+          "cmd": "gdal mdim mosaic climate_jan.nc climate_feb.nc climate_jan_feb.vrt"
+        },
+        {
+          "title": "Join one variable into a real netCDF file",
+          "why": "Writes a new netCDF file holding just the temperature for both months.",
+          "cmd": "gdal mdim mosaic --array temperature --output-format netCDF climate_jan.nc climate_feb.nc temperature_jan_feb.nc"
+        }
+      ]
     },
     "gdal pipeline": {
       "title": "Run a processing pipeline",
@@ -1842,7 +2074,19 @@
         "band": {
           "help": "Which band values to include as attributes. Default: all bands."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Turn every pixel into a polygon",
+          "why": "Creates one square per pixel, useful for joining raster values with vector tools.",
+          "cmd": "gdal raster as-features landcover.tif pixels.gpkg"
+        },
+        {
+          "title": "Turn pixels into points with coordinates",
+          "why": "Writes a point at each pixel centre with its X/Y, skipping nodata pixels.",
+          "cmd": "gdal raster as-features --geometry-type point --include-xy --skip-nodata dem.tif dem_points.gpkg"
+        }
+      ]
     },
     "gdal raster aspect": {
       "title": "Make an aspect map",
@@ -1864,7 +2108,24 @@
             "trigonometric-angle": "Math convention: 0 is east, increasing counter-clockwise."
           }
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Calculate aspect",
+          "why": "Shows which way each slope faces as a compass angle (0 = north, 90 = east).",
+          "cmd": "gdal raster aspect dem.tif aspect.tif"
+        },
+        {
+          "title": "Give flat areas an aspect of 0",
+          "why": "Flat ground has no direction; this writes 0 there instead of nodata.",
+          "cmd": "gdal raster aspect --zero-for-flat dem.tif aspect.tif"
+        },
+        {
+          "title": "Calculate aspect as a math angle",
+          "why": "Trigonometric angles start at east and go counter-clockwise, as many formulas expect.",
+          "cmd": "gdal raster aspect --convention trigonometric-angle --gradient-alg ZevenbergenThorne dem.tif aspect_trig.tif"
+        }
+      ]
     },
     "gdal raster blend": {
       "title": "Blend two rasters together",
@@ -1875,6 +2136,18 @@
         "operator",
         "opacity",
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "Blend a colour map with a hillshade",
+          "why": "Combines colour and shaded relief for a classic terrain map look.",
+          "cmd": "gdal raster blend rgb.tif hillshade.tif terrain.tif"
+        },
+        {
+          "title": "Multiply a hillshade over imagery at half strength",
+          "why": "The multiply mode darkens shadows while the opacity keeps the image readable.",
+          "cmd": "gdal raster blend --operator multiply --opacity 50 rgb.tif hillshade.tif terrain_multiply.tif"
+        }
       ]
     },
     "gdal raster calc": {
@@ -1905,7 +2178,29 @@
             "builtin": "Single named functions applied across bands, such as sum, mean, min or max. Works in builds without muparser."
           }
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Convert elevation from feet to metres",
+          "why": "Multiplies every pixel by a number, here the length of a foot in metres.",
+          "cmd": "gdal raster calc --calc \"A * 0.3048\" A=dem_feet.tif dem_metres.tif"
+        },
+        {
+          "title": "Calculate NDVI from red and near-infrared bands",
+          "why": "NDVI measures how green the vegetation is, from -1 (water) to +1 (dense plants).",
+          "cmd": "gdal raster calc --calc \"(nir - red) / (nir + red)\" --output-data-type Float32 red=red.tif nir=nir.tif ndvi.tif"
+        },
+        {
+          "title": "Average two surveys with a built-in function",
+          "why": "The builtin dialect runs ready-made functions such as mean, sum, min and max over all inputs.",
+          "cmd": "gdal raster calc --dialect builtin --calc mean --propagate-nodata dem_2019.tif dem_2024.tif dem_mean.tif"
+        },
+        {
+          "title": "Calculate NDVI with a built-in function",
+          "why": "norm_diff works out (first - second) / (first + second), which is NDVI when the inputs are near-infrared then red.",
+          "cmd": "gdal raster calc --dialect builtin --calc norm_diff --output-data-type Float32 nir.tif red.tif ndvi.tif"
+        }
+      ]
     },
     "gdal raster clean-collar": {
       "title": "Clean scanned or compressed image borders",
@@ -1936,7 +2231,24 @@
             "twopasses": "The classic row-by-row and column-by-column scan used by older nearblack."
           }
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Remove the black border from a scanned map",
+          "why": "Turns the dark collar around a scan into nodata so mosaics have no black seams.",
+          "cmd": "gdal raster clean-collar scan.tif scan_clean.tif"
+        },
+        {
+          "title": "Make the collar transparent",
+          "why": "Adds an alpha band so the border is see-through, allowing for slight colour noise.",
+          "cmd": "gdal raster clean-collar --add-alpha --color-threshold 15 scan.tif scan_clean.tif"
+        },
+        {
+          "title": "Clean a white collar in place",
+          "why": "Edits the file directly and treats near-white pixels as the border.",
+          "cmd": "gdal raster clean-collar --update --color 255,255,255 --color-threshold 10 scan.tif"
+        }
+      ]
     },
     "gdal raster clip": {
       "title": "Clip a raster",
@@ -1961,7 +2273,29 @@
         "add-alpha": {
           "help": "Add an alpha band so pixels outside the clip polygon are transparent, for rasters without a nodata value."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Clip to a bounding box",
+          "why": "Cuts out a rectangle given in the raster's own coordinates.",
+          "cmd": "gdal raster clip --bbox 501000,4801000,504000,4804000 dem.tif dem_clip.tif"
+        },
+        {
+          "title": "Clip to a box given in latitude/longitude",
+          "why": "Lets you type the corners in degrees even though the raster is in UTM.",
+          "cmd": "gdal raster clip --bbox -80.99,43.36,-80.95,43.39 --bbox-crs EPSG:4326 dem.tif dem_clip.tif"
+        },
+        {
+          "title": "Clip to a study area polygon",
+          "why": "Keeps only the pixels inside the boundary and sets the rest to nodata.",
+          "cmd": "gdal raster clip --like boundary.gpkg dem.tif dem_study_area.tif"
+        },
+        {
+          "title": "Clip imagery to one county with transparent edges",
+          "why": "Selects one polygon by attribute and adds an alpha band so the area outside it is see-through.",
+          "cmd": "gdal raster clip --like counties.gpkg --like-where \"name = 'County 5'\" --add-alpha rgb.tif rgb_county5.tif"
+        }
+      ]
     },
     "gdal raster color-map": {
       "title": "Colourize a single-band raster",
@@ -1978,7 +2312,24 @@
         "color-map": {
           "tip": "Example file: '0 0 97 71', '500 16 122 47', '1500 232 215 125', '3000 161 67 0', 'nv 0 0 0 0'. Values in between are blended."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Colour a DEM with a colour ramp",
+          "why": "Turns elevation values into a colour image using a text file of value-colour pairs.",
+          "cmd": "gdal raster color-map --color-map ramp.txt dem.tif dem_color.tif"
+        },
+        {
+          "title": "Colour a DEM with transparent nodata",
+          "why": "Adds an alpha band so nodata pixels are transparent on a web map.",
+          "cmd": "gdal raster color-map --color-map ramp.txt --add-alpha dem.tif dem_color.tif"
+        },
+        {
+          "title": "Use exact colours for classes",
+          "why": "Matches each class value exactly instead of blending between colours.",
+          "cmd": "gdal raster color-map --color-map classes.txt --color-selection exact --output-format PNG landcover.tif landcover.png"
+        }
+      ]
     },
     "gdal raster compare": {
       "title": "Compare two rasters",
@@ -1989,6 +2340,18 @@
         "skip-metadata",
         "skip-binary",
         "skip-all-optional"
+      ],
+      "examples": [
+        {
+          "title": "Check that a copy matches the original",
+          "why": "Reports any differences in pixels, size, CRS or metadata, and finishes quietly when the files match.",
+          "cmd": "gdal raster compare dem.tif dem_backup.tif"
+        },
+        {
+          "title": "Compare only the pixel values",
+          "why": "Skips metadata and file layout checks so only real data differences are reported.",
+          "cmd": "gdal raster compare --skip-all-optional dem.tif dem_cog.tif"
+        }
       ]
     },
     "gdal raster contour": {
@@ -2016,7 +2379,29 @@
         "input-nodata": {
           "help": "Treat this input value as nodata so no contours are traced around it."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Make 10 m contour lines",
+          "why": "Draws lines joining points of equal height, like on a topographic map.",
+          "cmd": "gdal raster contour --interval 10 dem.tif contours.gpkg"
+        },
+        {
+          "title": "Store the height of each contour line",
+          "why": "Writes each line's elevation into a field so you can label the lines.",
+          "cmd": "gdal raster contour --interval 20 --elevation-name elev --output-layer contours dem.tif contours.gpkg"
+        },
+        {
+          "title": "Draw contours at chosen heights only",
+          "why": "Use a list of levels when you only care about a few specific elevations.",
+          "cmd": "gdal raster contour --levels 250,300,350,400 --elevation-name elev dem.tif contours.shp"
+        },
+        {
+          "title": "Make elevation band polygons",
+          "why": "Creates filled polygons between contour levels, with the lower and upper height as fields.",
+          "cmd": "gdal raster contour --interval 50 --polygonize --min-name elev_min --max-name elev_max dem.tif elevation_bands.gpkg"
+        }
+      ]
     },
     "gdal raster convert": {
       "title": "Convert a raster to another format",
@@ -2031,7 +2416,29 @@
         "output-format": {
           "tip": "COG writes a Cloud Optimized GeoTIFF with overviews, which web tools can stream efficiently."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Convert a GeoTIFF to PNG",
+          "why": "Makes a picture you can open in any image viewer or put on a web page.",
+          "cmd": "gdal raster convert rgb.tif rgb.png"
+        },
+        {
+          "title": "Save a compressed, tiled GeoTIFF",
+          "why": "Compression makes the file much smaller without losing any data.",
+          "cmd": "gdal raster convert --creation-option COMPRESS=DEFLATE --creation-option PREDICTOR=3 --creation-option TILED=YES dem.tif dem_compressed.tif"
+        },
+        {
+          "title": "Make a Cloud Optimized GeoTIFF",
+          "why": "A COG can be streamed from a web server, so apps only download the part of the map they show.",
+          "cmd": "gdal raster convert --output-format COG --creation-option COMPRESS=ZSTD dem.tif elevation_cog.tif"
+        },
+        {
+          "title": "Add a raster to an existing GeoPackage",
+          "why": "Stores the imagery as a new table next to the vector layers already in the GeoPackage.",
+          "cmd": "gdal raster convert --append --creation-option APPEND_SUBDATASET=YES --creation-option RASTER_TABLE=imagery rgb.tif city.gpkg"
+        }
+      ]
     },
     "gdal raster create": {
       "title": "Create a new raster",
@@ -2065,7 +2472,24 @@
         "nodata": {
           "help": "Nodata value for the bands: a number, 'nan', 'inf', '-inf' or 'none'."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Create an empty raster",
+          "why": "Makes a blank grid you can later fill with values or burn vectors into.",
+          "cmd": "gdal raster create --size 200,200 --output-data-type UInt8 blank.tif"
+        },
+        {
+          "title": "Create a georeferenced raster filled with a value",
+          "why": "Sets the CRS and extent so the new grid lines up with your other data.",
+          "cmd": "gdal raster create --size 600,600 --band-count 1 --output-data-type Float32 --crs EPSG:32617 --bbox 500000,4800000,506000,4806000 --burn 0 --nodata -9999 grid.tif"
+        },
+        {
+          "title": "Create a raster with the same grid as another",
+          "why": "Copies size, CRS and extent from an existing raster so the two match exactly.",
+          "cmd": "gdal raster create --like dem.tif --burn 0 empty_like_dem.tif"
+        }
+      ]
     },
     "gdal raster edit": {
       "title": "Edit raster properties in place",
@@ -2100,7 +2524,29 @@
         "color-map": {
           "help": "Attach a colour table from a colour map file to the band."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Assign a coordinate system to a raster",
+          "why": "Labels a raster with its correct CRS without changing any pixels.",
+          "cmd": "gdal raster edit --crs EPSG:32617 dem_nocrs.tif"
+        },
+        {
+          "title": "Set the nodata value",
+          "why": "Tells software which value means \"no data\" so it is hidden on maps and skipped in statistics.",
+          "cmd": "gdal raster edit --nodata -9999 dem_nocrs.tif"
+        },
+        {
+          "title": "Add metadata and compute statistics",
+          "why": "Stores a description and saves statistics so programs open the file faster.",
+          "cmd": "gdal raster edit --metadata \"SOURCE=Field survey 2024\" --metadata AUTHOR=GIS_Team --stats dem.tif"
+        },
+        {
+          "title": "Apply a colour table to a classified raster",
+          "why": "Gives each class a fixed colour that GIS software shows automatically.",
+          "cmd": "gdal raster edit --color-map classes.txt landcover.tif"
+        }
+      ]
     },
     "gdal raster fill-nodata": {
       "title": "Fill nodata holes",
@@ -2128,7 +2574,29 @@
         "mask": {
           "help": "A raster whose first band marks pixels that may not be used as a source: 0 means invalid, anything else valid."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Fill holes in a DEM",
+          "why": "Fills small gaps by interpolating from the pixels around them.",
+          "cmd": "gdal raster fill-nodata dem_gaps.tif dem_filled.tif"
+        },
+        {
+          "title": "Fill only small gaps",
+          "why": "Limits how far GDAL looks for values, so large empty areas stay empty.",
+          "cmd": "gdal raster fill-nodata --max-distance 10 dem_gaps.tif dem_filled.tif"
+        },
+        {
+          "title": "Fill gaps and smooth the result",
+          "why": "Smoothing passes soften the edges of filled areas.",
+          "cmd": "gdal raster fill-nodata --max-distance 50 --smoothing-iterations 2 dem_gaps.tif dem_filled.tif"
+        },
+        {
+          "title": "Fill gaps with the nearest value",
+          "why": "The nearest strategy copies the closest valid pixel, which keeps class values intact.",
+          "cmd": "gdal raster fill-nodata --strategy nearest --max-distance 20 dem_gaps.tif dem_filled_nearest.tif"
+        }
+      ]
     },
     "gdal raster footprint": {
       "title": "Outline the data area of a raster",
@@ -2155,7 +2623,24 @@
         "input-nodata": {
           "help": "Treat this value as nodata when deciding which pixels are inside the footprint."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Outline the valid data area of a raster",
+          "why": "Draws a polygon around the pixels that hold data, ignoring nodata.",
+          "cmd": "gdal raster footprint ortho.tif footprint.gpkg"
+        },
+        {
+          "title": "Outline in latitude/longitude, simplified",
+          "why": "Writes a lighter polygon in EPSG:4326, handy for a catalogue or web map.",
+          "cmd": "gdal raster footprint --output-crs EPSG:4326 --simplify-tolerance 0.0005 --output-format GeoJSON ortho.tif footprint.geojson"
+        },
+        {
+          "title": "Outline many tiles into one layer",
+          "why": "Makes one footprint per tile and stores each file name in a field, to show coverage.",
+          "cmd": "gdal raster footprint --location-field tile tiles/dem_0_0.tif tiles/dem_0_1.tif tiles/dem_1_0.tif tiles/dem_1_1.tif coverage.gpkg"
+        }
+      ]
     },
     "gdal raster hillshade": {
       "title": "Make a shaded relief (hillshade)",
@@ -2173,7 +2658,29 @@
         "xscale": {
           "tip": "If your DEM is in EPSG:4326 (degrees) with heights in metres, set 111120, or reproject to a metric CRS first; otherwise the shading is almost flat."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Make a hillshade from a DEM",
+          "why": "Shaded relief makes hills and valleys easy to see on a map.",
+          "cmd": "gdal raster hillshade dem.tif dem_hillshade.tif"
+        },
+        {
+          "title": "Exaggerate relief and light from the west",
+          "why": "Increases the shading on gentle terrain and moves the sun to the west-northwest.",
+          "cmd": "gdal raster hillshade --zfactor 2 --azimuth 300 --altitude 35 dem.tif dem_hillshade.tif"
+        },
+        {
+          "title": "Make a multidirectional hillshade",
+          "why": "Lights the terrain from several directions so slopes facing any way show detail.",
+          "cmd": "gdal raster hillshade --variant multidirectional dem.tif dem_hillshade_multi.tif"
+        },
+        {
+          "title": "Make a compressed combined hillshade",
+          "why": "The combined variant mixes slope and shading for a softer look, saved as a compact COG.",
+          "cmd": "gdal raster hillshade --variant combined --zfactor 1.5 --output-format COG --creation-option COMPRESS=DEFLATE dem.tif dem_hillshade_cog.tif"
+        }
+      ]
     },
     "gdal raster index": {
       "title": "Create an index of raster files",
@@ -2190,7 +2697,24 @@
         "output-crs": {
           "help": "Reproject all footprints into this CRS, so files in different coordinate systems can share one index."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Make a tile index of rasters",
+          "why": "Creates a polygon layer with one outline per raster, so you can see where each tile is.",
+          "cmd": "gdal raster index tiles/*.tif tile_index.gpkg"
+        },
+        {
+          "title": "Index a folder and record tile CRS",
+          "why": "Searches the folder and stores each tile's coordinate system in a field.",
+          "cmd": "gdal raster index --recursive --filename-filter \"*.tif\" --source-crs-field-name src_crs tiles tile_index.gpkg"
+        },
+        {
+          "title": "Make a tile index in latitude/longitude",
+          "why": "Writes outlines in EPSG:4326 with full paths, ready for a web viewer.",
+          "cmd": "gdal raster index --output-crs EPSG:4326 --absolute-path --location-name path tiles/*.tif tile_index.geojson"
+        }
+      ]
     },
     "gdal raster info": {
       "title": "Inspect a raster",
@@ -2218,7 +2742,29 @@
         "approx-stats": {
           "help": "Compute approximate statistics from a sample or overview. Much faster on large files."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Show basic information about a raster",
+          "why": "Shows size, coordinate system, pixel size, bands and nodata value, the first thing to check with any new raster.",
+          "cmd": "gdal raster info dem.tif"
+        },
+        {
+          "title": "Calculate exact statistics",
+          "why": "Reads every pixel to report the true minimum, maximum, mean and standard deviation.",
+          "cmd": "gdal raster info --stats dem.tif"
+        },
+        {
+          "title": "Get information as JSON for a script",
+          "why": "JSON output is easy to read from Python or JavaScript when you automate checks.",
+          "cmd": "gdal raster info --output-format json --min-max --no-md dem.tif"
+        },
+        {
+          "title": "Look inside a zipped raster without unzipping",
+          "why": "Reads the file straight from the ZIP archive through GDAL's virtual file system.",
+          "cmd": "gdal raster info --checksum /vsizip/dem.zip/dem.tif"
+        }
+      ]
     },
     "gdal raster mosaic": {
       "title": "Mosaic rasters into one",
@@ -2252,7 +2798,29 @@
         "output-format": {
           "tip": "Write to a .vrt first: it is instant and you can check the result before converting it to GeoTIFF or COG."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Merge two adjacent rasters",
+          "why": "Joins neighbouring tiles into one seamless raster.",
+          "cmd": "gdal raster mosaic dem_north.tif dem_south.tif dem_mosaic.tif"
+        },
+        {
+          "title": "Build a virtual mosaic of many tiles",
+          "why": "A .vrt file points at the tiles instead of copying them, so it is instant and tiny.",
+          "cmd": "gdal raster mosaic tiles/*.tif dem_tiles.vrt"
+        },
+        {
+          "title": "Merge tiles listed in a text file",
+          "why": "A list file avoids hitting command-length limits when you have thousands of tiles.",
+          "cmd": "gdal raster mosaic --input-nodata -9999 --output-nodata -9999 --resolution highest @tile_list.txt dem_mosaic.tif"
+        },
+        {
+          "title": "Keep the highest value where rasters overlap",
+          "why": "A pixel function decides what to do where inputs overlap, here the maximum of two surveys.",
+          "cmd": "gdal raster mosaic --pixel-function max dem_2019.tif dem_2024.tif dem_max.vrt"
+        }
+      ]
     },
     "gdal raster neighbors": {
       "title": "Focal statistics and filters",
@@ -2285,7 +2853,24 @@
         "nodata": {
           "help": "Nodata value for the output: a number, 'nan', 'inf', '-inf' or 'none'."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Smooth a DEM with a 3x3 mean",
+          "why": "Averages each pixel with its neighbours to reduce noise.",
+          "cmd": "gdal raster neighbors --kernel equal --method mean --size 3 dem.tif dem_smooth.tif"
+        },
+        {
+          "title": "Find the most common class nearby",
+          "why": "A mode filter cleans up a classified map by taking the majority class around each pixel.",
+          "cmd": "gdal raster neighbors --kernel equal --method mode --size 5 --output-data-type UInt8 landcover.tif landcover_majority.tif"
+        },
+        {
+          "title": "Detect edges with a custom kernel",
+          "why": "A kernel weights the neighbours; this one highlights sharp changes.",
+          "cmd": "gdal raster neighbors --kernel edge1 --output-data-type Float32 dem.tif dem_edges.tif"
+        }
+      ]
     },
     "gdal raster nodata-to-alpha": {
       "title": "Turn nodata into transparency",
@@ -2300,7 +2885,19 @@
         "nodata": {
           "help": "Treat these value(s) as nodata instead of the value stored in the file: one value, or one per band ('nan', 'inf', '-inf' allowed)."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Make nodata transparent",
+          "why": "Adds an alpha band so nodata areas show as transparent instead of black.",
+          "cmd": "gdal raster nodata-to-alpha ortho.tif ortho_alpha.tif"
+        },
+        {
+          "title": "Treat black pixels as transparent",
+          "why": "Sets which value counts as nodata when the file does not say.",
+          "cmd": "gdal raster nodata-to-alpha --nodata 0 rgb.tif rgb_alpha.tif"
+        }
+      ]
     },
     "gdal raster overview add": {
       "title": "Add overviews (pyramids)",
@@ -2323,7 +2920,29 @@
         "creation-option": {
           "help": "Settings for the overview data, e.g. COMPRESS=DEFLATE."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Add overviews to a raster",
+          "why": "Overviews are smaller copies stored in the file so it displays fast when zoomed out.",
+          "cmd": "gdal raster overview add dem.tif"
+        },
+        {
+          "title": "Choose levels and averaging",
+          "why": "Averaging gives smooth overviews for elevation and imagery.",
+          "cmd": "gdal raster overview add --resampling average --levels 2,4,8,16 dem.tif"
+        },
+        {
+          "title": "Store overviews in a separate .ovr file",
+          "why": "Leaves the original file untouched, which is useful for read-only or shared files.",
+          "cmd": "gdal raster overview add --external --resampling average dem.tif"
+        },
+        {
+          "title": "Build overviews down to a small size",
+          "why": "Keeps adding levels until the smallest one is under 64 pixels across.",
+          "cmd": "gdal raster overview add --resampling mode --min-size 64 landcover.tif"
+        }
+      ]
     },
     "gdal raster overview delete": {
       "title": "Remove overviews",
@@ -2331,6 +2950,18 @@
       "classic": "gdaladdo",
       "essential": [
         "external"
+      ],
+      "examples": [
+        {
+          "title": "Remove overviews from a raster",
+          "why": "Deletes the stored overviews, for example before rebuilding them with different settings.",
+          "cmd": "gdal raster overview delete dem_ovr.tif"
+        },
+        {
+          "title": "Delete an external .ovr file",
+          "why": "Removes overviews that were saved in a separate .ovr file.",
+          "cmd": "gdal raster overview delete --external dem_ext.tif"
+        }
       ]
     },
     "gdal raster overview refresh": {
@@ -2354,7 +2985,24 @@
         "levels": {
           "help": "Only refresh overviews with these reduction factors, e.g. 2,4."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Rebuild existing overviews",
+          "why": "Updates the overviews after the full-resolution pixels have been edited.",
+          "cmd": "gdal raster overview refresh dem_ovr.tif"
+        },
+        {
+          "title": "Refresh overviews for one area only",
+          "why": "Rebuilds just the part that changed, which is much faster on large files.",
+          "cmd": "gdal raster overview refresh --resampling average --bbox 501000,4801000,503000,4803000 dem_ovr.tif"
+        },
+        {
+          "title": "Refresh only some overview levels",
+          "why": "Rebuilds the named levels and leaves the others as they are.",
+          "cmd": "gdal raster overview refresh --levels 2,4 --resampling average dem_ovr.tif"
+        }
+      ]
     },
     "gdal raster pansharpen": {
       "title": "Pansharpen imagery",
@@ -2380,7 +3028,19 @@
         "bit-depth": {
           "help": "Override the number of bits actually used by the input values, e.g. 12 for 12-bit data stored in 16-bit files."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Sharpen colour imagery with a panchromatic band",
+          "why": "Combines detailed black-and-white imagery with lower-resolution colour for a sharp colour image.",
+          "cmd": "gdal raster pansharpen pan.tif rgb.tif pansharpened.tif"
+        },
+        {
+          "title": "Pansharpen with separate band files and weights",
+          "why": "Weights say how much each colour band contributes to the panchromatic brightness.",
+          "cmd": "gdal raster pansharpen --weights 0.3,0.4,0.3 --resampling bilinear pan.tif red.tif green.tif blue.tif pansharpened.tif"
+        }
+      ]
     },
     "gdal raster pipeline": {
       "title": "Run a raster pipeline",
@@ -2427,7 +3087,29 @@
         "include-field": {
           "help": "Which fields from the point dataset to copy alongside the sampled values. Default ALL."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Read the value at a pixel",
+          "why": "Prints the value at a column and row, counting from the top-left corner.",
+          "cmd": "gdal raster pixel-info dem.tif 100,50"
+        },
+        {
+          "title": "Read the value at map coordinates",
+          "why": "Gives the position in the raster's CRS instead of pixel numbers.",
+          "cmd": "gdal raster pixel-info --position-crs dataset dem.tif 502000,4803000"
+        },
+        {
+          "title": "Read the value at a latitude/longitude",
+          "why": "Looks up a GPS position, with bilinear interpolation between pixels.",
+          "cmd": "gdal raster pixel-info --position-crs EPSG:4326 --resampling bilinear dem.tif --position=-80.97,43.38"
+        },
+        {
+          "title": "Read values at every point in a layer",
+          "why": "Samples the raster at each survey point and saves the values with the point attributes.",
+          "cmd": "gdal raster pixel-info --position-dataset samples.gpkg --output sampled.gpkg dem.tif"
+        }
+      ]
     },
     "gdal raster polygonize": {
       "title": "Turn raster regions into polygons",
@@ -2444,7 +3126,29 @@
         "attribute-name": {
           "help": "Name of the field that stores each polygon's pixel value. Default DN."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Turn a classified raster into polygons",
+          "why": "Converts each patch of same-value pixels into a polygon you can edit or measure.",
+          "cmd": "gdal raster polygonize landcover.tif landcover.gpkg"
+        },
+        {
+          "title": "Name the field that holds the class",
+          "why": "Gives the value column a meaningful name instead of the default.",
+          "cmd": "gdal raster polygonize --attribute-name class --output-layer landcover landcover.tif landcover.gpkg"
+        },
+        {
+          "title": "Join pixels that touch at corners",
+          "why": "Treats diagonal neighbours as connected, giving fewer, larger polygons.",
+          "cmd": "gdal raster polygonize --connect-diagonal-pixels --attribute-name class landcover.tif landcover.shp"
+        },
+        {
+          "title": "Add the polygons as a layer in an existing GeoPackage",
+          "why": "Writes a new layer into a GeoPackage that already holds other data.",
+          "cmd": "gdal raster polygonize --update --output-layer water --attribute-name is_water water.tif city.gpkg"
+        }
+      ]
     },
     "gdal raster proximity": {
       "title": "Make a distance map",
@@ -2465,7 +3169,24 @@
         "nodata": {
           "help": "Value written for pixels beyond the maximum distance."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Distance to the nearest water pixel",
+          "why": "Shows how far each pixel is from water, in pixels.",
+          "cmd": "gdal raster proximity --target-values 1 water.tif distance_to_water.tif"
+        },
+        {
+          "title": "Distance in metres, capped at 1 km",
+          "why": "Uses map units and stops at 1000 m, which is useful for buffer analysis.",
+          "cmd": "gdal raster proximity --target-values 1 --distance-units geo --max-distance 1000 --nodata -1 --output-data-type Float32 water.tif distance_m.tif"
+        },
+        {
+          "title": "Mark everything within 300 m of a road",
+          "why": "Writes a fixed value near the target class instead of the distance.",
+          "cmd": "gdal raster proximity --target-values 6 --distance-units geo --max-distance 300 --fixed-value 1 --nodata 0 --output-data-type UInt8 landcover.tif near_road.tif"
+        }
+      ]
     },
     "gdal raster reclassify": {
       "title": "Reclassify raster values",
@@ -2475,6 +3196,28 @@
         "mapping",
         "output-data-type",
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "Group elevations into three classes",
+          "why": "Turns continuous heights into low, medium and high classes.",
+          "cmd": "gdal raster reclassify --mapping \"[-inf,250)=1; [250,350)=2; [350,inf]=3\" --output-data-type UInt8 dem.tif elevation_classes.tif"
+        },
+        {
+          "title": "Merge land-cover classes",
+          "why": "Combines forest types 2 and 3 into one class and keeps the others as they are.",
+          "cmd": "gdal raster reclassify --mapping \"2=2; 3=2; DEFAULT=PASS_THROUGH\" landcover.tif landcover_merged.tif"
+        },
+        {
+          "title": "Reclassify using rules in a file",
+          "why": "A rules file is easier to read and reuse when there are many classes.",
+          "cmd": "gdal raster reclassify --mapping @landcover_rules.txt landcover.tif landcover_simple.tif"
+        },
+        {
+          "title": "Make a water mask from land cover",
+          "why": "Sets the water class to 1 and every other class to 0.",
+          "cmd": "gdal raster reclassify --mapping \"5=1; DEFAULT=0\" --output-data-type UInt8 landcover.tif water_mask.tif"
+        }
       ]
     },
     "gdal raster reproject": {
@@ -2502,7 +3245,29 @@
         "resampling": {
           "tip": "The default nearest is right for classified data; for elevation or imagery choose bilinear or cubic for smoother results."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Reproject to Web Mercator",
+          "why": "Web maps such as OpenStreetMap use Web Mercator, and bilinear resampling keeps elevation values smooth.",
+          "cmd": "gdal raster reproject --output-crs EPSG:3857 --resampling bilinear dem.tif dem_3857.tif"
+        },
+        {
+          "title": "Fix a raster that has no coordinate system",
+          "why": "Tells GDAL what the source CRS is, then reprojects it to the one you want.",
+          "cmd": "gdal raster reproject --input-crs EPSG:32617 --output-crs EPSG:4326 dem_nocrs.tif dem_wgs84.tif"
+        },
+        {
+          "title": "Match the grid of another raster",
+          "why": "Lines the output up pixel for pixel with another raster so you can compare or combine them.",
+          "cmd": "gdal raster reproject --like rainfall.tif --resampling average dem.tif dem_on_rainfall_grid.tif"
+        },
+        {
+          "title": "Reproject and crop to a lat/long box",
+          "why": "Reprojects only the area you need and marks empty corners as nodata.",
+          "cmd": "gdal raster reproject --output-crs EPSG:3857 --bbox -80.99,43.36,-80.94,43.39 --bbox-crs EPSG:4326 --resampling cubic --output-nodata -9999 --creation-option COMPRESS=DEFLATE dem.tif dem_area_3857.tif"
+        }
+      ]
     },
     "gdal raster resize": {
       "title": "Resize a raster",
@@ -2523,7 +3288,29 @@
             "average": "Best when shrinking continuous data or imagery."
           }
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Halve the size of a raster",
+          "why": "A smaller raster is quicker to share and preview.",
+          "cmd": "gdal raster resize --size 50%,50% dem.tif dem_half.tif"
+        },
+        {
+          "title": "Resize to an exact pixel size",
+          "why": "Useful when another tool needs an image of a fixed width and height.",
+          "cmd": "gdal raster resize --size 1000,1000 --resampling cubic rgb.tif rgb_1000.tif"
+        },
+        {
+          "title": "Make a 90 m DEM from a 30 m DEM",
+          "why": "Averaging pixels to a coarser resolution reduces file size and noise.",
+          "cmd": "gdal raster resize --resolution 90,90 --resampling average dem.tif dem_90m.tif"
+        },
+        {
+          "title": "Make a PNG thumbnail",
+          "why": "Produces a small preview image, keeping the shape when the height is set to 0.",
+          "cmd": "gdal raster resize --size 256,0 --output-format PNG rgb.tif thumbnail.png"
+        }
+      ]
     },
     "gdal raster rgb-to-palette": {
       "title": "Convert RGB to a palette image",
@@ -2546,7 +3333,19 @@
             "8": "More accurate, slower."
           }
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Convert colour imagery to a 256-colour palette",
+          "why": "A palette image is much smaller, which suits simple web graphics.",
+          "cmd": "gdal raster rgb-to-palette rgb.tif rgb_palette.tif"
+        },
+        {
+          "title": "Use a 16-colour palette",
+          "why": "Fewer colours give a posterised look and an even smaller file.",
+          "cmd": "gdal raster rgb-to-palette --color-count 16 --no-dither rgb.tif rgb_16.tif"
+        }
+      ]
     },
     "gdal raster roughness": {
       "title": "Make a roughness map",
@@ -2556,6 +3355,18 @@
         "band",
         "no-edges",
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "Calculate terrain roughness",
+          "why": "Roughness is the biggest height difference around each pixel, a quick measure of rugged ground.",
+          "cmd": "gdal raster roughness dem.tif roughness.tif"
+        },
+        {
+          "title": "Calculate roughness without edge pixels",
+          "why": "Leaves the border pixels as nodata where there are not enough neighbours.",
+          "cmd": "gdal raster roughness --no-edges dem.tif roughness.tif"
+        }
       ]
     },
     "gdal raster scale": {
@@ -2574,7 +3385,29 @@
         "band": {
           "help": "Only rescale this band; other bands are copied unchanged."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Convert 16-bit imagery to 8-bit",
+          "why": "Stretches values into 0-255 so the image displays properly in ordinary viewers.",
+          "cmd": "gdal raster scale --output-data-type UInt8 uint16.tif image_8bit.tif"
+        },
+        {
+          "title": "Stretch a chosen value range",
+          "why": "Maps values between 800 and 2400 onto 0-255 to bring out contrast.",
+          "cmd": "gdal raster scale --input-min 800 --input-max 2400 --output-min 0 --output-max 255 --output-data-type UInt8 uint16.tif image_8bit.tif"
+        },
+        {
+          "title": "Rescale elevation to 0-1",
+          "why": "Normalising values is common before combining layers in a suitability model.",
+          "cmd": "gdal raster scale --input-min 200 --input-max 600 --output-min 0 --output-max 1 --output-data-type Float32 dem.tif dem_normalised.tif"
+        },
+        {
+          "title": "Brighten dark areas with a curve",
+          "why": "An exponent below 1 lifts darker values more than bright ones.",
+          "cmd": "gdal raster scale --input-min 800 --input-max 2400 --output-min 0 --output-max 255 --exponent 0.5 --output-data-type UInt8 uint16.tif image_bright.tif"
+        }
+      ]
     },
     "gdal raster select": {
       "title": "Select or reorder bands",
@@ -2596,7 +3429,29 @@
         "mask": {
           "help": "Which band to use as the output's mask (validity) band, or 'none' to drop it."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Extract one band",
+          "why": "Saves just the band you need, here the near-infrared band.",
+          "cmd": "gdal raster select sentinel.tif nir_band.tif 4"
+        },
+        {
+          "title": "Reorder bands to true colour",
+          "why": "Puts red, green and blue in the order viewers expect.",
+          "cmd": "gdal raster select sentinel.tif true_color.tif 3,2,1"
+        },
+        {
+          "title": "Make a false-colour image",
+          "why": "Showing near-infrared as red makes healthy vegetation stand out.",
+          "cmd": "gdal raster select sentinel.tif false_color.tif 4,3,2"
+        },
+        {
+          "title": "Drop the alpha band",
+          "why": "Keeps every band except the ones listed, here the transparency band.",
+          "cmd": "gdal raster select --exclude rgba.tif rgb_only.tif 4"
+        }
+      ]
     },
     "gdal raster set-type": {
       "title": "Change the pixel data type",
@@ -2606,6 +3461,18 @@
         "output-data-type",
         "output-format",
         "creation-option"
+      ],
+      "examples": [
+        {
+          "title": "Change the data type to 32-bit float",
+          "why": "Floating point lets later calculations keep decimal places.",
+          "cmd": "gdal raster set-type --output-data-type Float32 red.tif red_float.tif"
+        },
+        {
+          "title": "Convert to 16-bit integer to save space",
+          "why": "Rounds elevations to whole metres, halving the file size.",
+          "cmd": "gdal raster set-type --output-data-type Int16 --creation-option COMPRESS=DEFLATE dem.tif dem_int16.tif"
+        }
       ]
     },
     "gdal raster sieve": {
@@ -2623,7 +3490,29 @@
         "mask": {
           "help": "A raster whose first band marks which pixels are considered: zero means ignore, anything else means use."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Remove small speckles from a classification",
+          "why": "Merges tiny patches into their neighbours to clean up a noisy classified map.",
+          "cmd": "gdal raster sieve landcover.tif landcover_clean.tif"
+        },
+        {
+          "title": "Remove patches smaller than 10 pixels",
+          "why": "Sets the size below which a patch counts as noise.",
+          "cmd": "gdal raster sieve --size-threshold 10 landcover.tif landcover_clean.tif"
+        },
+        {
+          "title": "Clean up using diagonal connections",
+          "why": "Treats pixels touching at corners as connected, so fewer patches count as small.",
+          "cmd": "gdal raster sieve --size-threshold 25 --connect-diagonal-pixels landcover.tif landcover_clean.tif"
+        },
+        {
+          "title": "Sieve only inside a mask",
+          "why": "Only pixels where the mask is non-zero are cleaned; the rest are left alone.",
+          "cmd": "gdal raster sieve --size-threshold 10 --mask mask.tif landcover.tif landcover_clean.tif"
+        }
+      ]
     },
     "gdal raster slope": {
       "title": "Make a slope map",
@@ -2636,6 +3525,28 @@
         "band",
         "no-edges",
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "Calculate slope in degrees",
+          "why": "Shows how steep the ground is, from 0 (flat) to 90 (vertical).",
+          "cmd": "gdal raster slope dem.tif slope.tif"
+        },
+        {
+          "title": "Calculate slope as a percentage",
+          "why": "Percent slope (rise over run) is what engineers and planners often use.",
+          "cmd": "gdal raster slope --unit percent dem.tif slope_percent.tif"
+        },
+        {
+          "title": "Calculate slope for a smooth DEM",
+          "why": "The Zevenbergen-Thorne method suits smooth landscapes and leaves edge pixels as nodata.",
+          "cmd": "gdal raster slope --gradient-alg ZevenbergenThorne --no-edges dem.tif slope_zt.tif"
+        },
+        {
+          "title": "Calculate slope on a lat/long DEM",
+          "why": "When pixels are in degrees but heights in metres, a scale of about 111120 converts degrees to metres.",
+          "cmd": "gdal raster slope --xscale 111120 --yscale 111120 dem_latlon.tif slope_latlon.tif"
+        }
       ]
     },
     "gdal raster stack": {
@@ -2655,7 +3566,29 @@
         "band": {
           "help": "Which band(s) to take from each input. Default: all."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Stack single bands into a colour image",
+          "why": "Puts separate red, green and blue files together as one 3-band raster.",
+          "cmd": "gdal raster stack red.tif green.tif blue.tif rgb_stack.tif"
+        },
+        {
+          "title": "Make a virtual multiband raster",
+          "why": "A .vrt stack is instant and takes no disk space, handy before further processing.",
+          "cmd": "gdal raster stack blue.tif green.tif red.tif nir.tif bands.vrt"
+        },
+        {
+          "title": "Stack two surveys for comparison",
+          "why": "Each input becomes one band, so you can compare dates band by band.",
+          "cmd": "gdal raster stack --input-nodata -9999 --output-nodata -9999 dem_2019.tif dem_2024.tif dem_2019_2024.tif"
+        },
+        {
+          "title": "Stack the near-infrared band from two images",
+          "why": "Takes only band 4 from each input instead of every band.",
+          "cmd": "gdal raster stack --band 4 sentinel.tif landsat.tif nir_stack.tif"
+        }
+      ]
     },
     "gdal raster tile": {
       "title": "Cut a raster into map tiles",
@@ -2686,7 +3619,29 @@
         "output-nodata": {
           "help": "Value treated as transparent in the output tiles."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Make web map tiles",
+          "why": "Cuts a raster into small PNG tiles that web maps like Leaflet can load.",
+          "cmd": "gdal raster tile rgb.tif tiles_out"
+        },
+        {
+          "title": "Make tiles for chosen zoom levels",
+          "why": "Limits the zoom range so you only build the levels your map needs.",
+          "cmd": "gdal raster tile --min-zoom 12 --max-zoom 15 rgb.tif tiles_out"
+        },
+        {
+          "title": "Make WebP tiles with a Leaflet viewer",
+          "why": "WebP tiles are smaller, and the generated HTML page lets you check the result in a browser.",
+          "cmd": "gdal raster tile --min-zoom 12 --max-zoom 14 --output-format WEBP --webviewer leaflet --title \"Study area\" rgb.tif tiles_webp"
+        },
+        {
+          "title": "Make TMS tiles in a geographic grid",
+          "why": "Uses the latitude/longitude tiling scheme and TMS row numbering expected by some older servers.",
+          "cmd": "gdal raster tile --tiling-scheme WorldCRS84Quad --convention tms --min-zoom 10 --max-zoom 12 --resampling bilinear ortho_wgs84.tif tiles_tms"
+        }
+      ]
     },
     "gdal raster tpi": {
       "title": "Make a topographic position index",
@@ -2696,6 +3651,18 @@
         "band",
         "no-edges",
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "Calculate the topographic position index",
+          "why": "TPI shows whether each pixel is higher (ridge) or lower (valley) than its surroundings.",
+          "cmd": "gdal raster tpi dem.tif tpi.tif"
+        },
+        {
+          "title": "Calculate TPI without edge pixels",
+          "why": "Avoids misleading values along the edge where neighbours are missing.",
+          "cmd": "gdal raster tpi --no-edges dem.tif tpi.tif"
+        }
       ]
     },
     "gdal raster tri": {
@@ -2716,7 +3683,19 @@
             "Wilson": "Mean absolute difference (Wilson et al. 2007). Common for bathymetry."
           }
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Calculate the terrain ruggedness index",
+          "why": "TRI measures how much the height changes around each pixel.",
+          "cmd": "gdal raster tri dem.tif tri.tif"
+        },
+        {
+          "title": "Calculate TRI with the Wilson method",
+          "why": "Wilson's formula is often used for bathymetry and gives the mean difference.",
+          "cmd": "gdal raster tri --algorithm Wilson dem.tif tri_wilson.tif"
+        }
+      ]
     },
     "gdal raster unscale": {
       "title": "Apply stored scale and offset",
@@ -2725,6 +3704,18 @@
       "essential": [
         "output-data-type",
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "Turn packed values into real units",
+          "why": "Applies the stored scale and offset so pixels hold real values, here degrees Celsius.",
+          "cmd": "gdal raster unscale temperature.tif temperature_celsius.tif"
+        },
+        {
+          "title": "Unscale into 64-bit floats",
+          "why": "Picks a more precise data type for the unpacked values.",
+          "cmd": "gdal raster unscale --output-data-type Float64 temperature.tif temperature_celsius.tif"
+        }
       ]
     },
     "gdal raster update": {
@@ -2740,7 +3731,19 @@
         "geometry": {
           "help": "Only update pixels inside this shape (WKT or GeoJSON)."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Paste a raster into a larger one",
+          "why": "Overwrites the matching area of the target with the new pixels, reprojecting if needed.",
+          "cmd": "gdal raster update dem_north.tif dem.tif"
+        },
+        {
+          "title": "Update only inside a polygon",
+          "why": "Copies new values just within the given area and leaves the rest untouched.",
+          "cmd": "gdal raster update --geometry \"POLYGON((501000 4801000,504000 4801000,504000 4804000,501000 4804000,501000 4801000))\" --geometry-crs EPSG:32617 --resampling bilinear dem_2024.tif dem.tif"
+        }
+      ]
     },
     "gdal raster viewshed": {
       "title": "Compute a viewshed",
@@ -2770,7 +3773,24 @@
             "cumulative": "Counts, for a grid of observers, how many can see each pixel."
           }
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "See what is visible from a point",
+          "why": "Marks every pixel that can be seen from an observer standing on the DEM.",
+          "cmd": "gdal raster viewshed --position 502100,4803600 --height 2 dem.tif viewshed.tif"
+        },
+        {
+          "title": "Viewshed from a 30 m tower within 3 km",
+          "why": "Raises the observer and limits the distance to keep the result focused.",
+          "cmd": "gdal raster viewshed --position 502100,4803600 --height 30 --max-distance 3000 dem.tif tower_viewshed.tif"
+        },
+        {
+          "title": "Check where a tall target can be seen",
+          "why": "The target height means pixels count as visible if a 10 m object there could be seen.",
+          "cmd": "gdal raster viewshed --position 502100,4803600 --height 30 --target-height 10 --visible-value 1 --invisible-value 0 dem.tif target_viewshed.tif"
+        }
+      ]
     },
     "gdal raster zonal-stats": {
       "title": "Summarize a raster by zones",
@@ -2798,7 +3818,29 @@
             "raster": "Read the raster in chunks and find the polygons in each. Good for many zones."
           }
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Mean elevation for each polygon",
+          "why": "Summarises the raster inside each parcel and writes the result to a table.",
+          "cmd": "gdal raster zonal-stats --zones parcels.gpkg --stat mean dem.tif parcel_elevation.csv"
+        },
+        {
+          "title": "Several statistics with parcel IDs",
+          "why": "Keeps a field from the zones so you can join the results back to them.",
+          "cmd": "gdal raster zonal-stats --zones parcels.gpkg --stat min --stat max --stat mean --include-field parcel_id dem.tif parcel_stats.csv"
+        },
+        {
+          "title": "Statistics from a zone raster",
+          "why": "Uses a raster of zone numbers instead of polygons.",
+          "cmd": "gdal raster zonal-stats --zones zones.tif --stat mean --stat count dem.tif zone_stats.csv"
+        },
+        {
+          "title": "Weighted statistics with partial pixels",
+          "why": "Counts pixels partly inside a polygon by the fraction covered, for accurate small-area results.",
+          "cmd": "gdal raster zonal-stats --zones counties.gpkg --pixels fractional --stat sum --stat mean --include-field name --include-geom population.tif county_population.gpkg"
+        }
+      ]
     },
     "gdal vector buffer": {
       "title": "Buffer geometries",
@@ -2811,6 +3853,28 @@
         "quadrant-segments",
         "side",
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "Buffer roads by 50 metres",
+          "why": "Makes a polygon around each road, for example to find what is nearby.",
+          "cmd": "gdal vector buffer roads.gpkg road_buffers.gpkg 50"
+        },
+        {
+          "title": "Buffer with flat ends",
+          "why": "Flat end caps stop the buffer at the end of each line instead of rounding it.",
+          "cmd": "gdal vector buffer --endcap-style flat roads.gpkg road_corridors.gpkg 25"
+        },
+        {
+          "title": "Buffer one side of a line",
+          "why": "Creates a buffer on just the left side, for example a setback along a road.",
+          "cmd": "gdal vector buffer --side left --endcap-style flat roads.gpkg road_left_side.gpkg 15"
+        },
+        {
+          "title": "Buffer points into smooth circles",
+          "why": "More segments per quarter circle give smoother round buffers.",
+          "cmd": "gdal vector buffer --quadrant-segments 32 --output-layer sample_zones samples.gpkg sample_zones.gpkg 100"
+        }
       ]
     },
     "gdal vector check-coverage": {
@@ -2822,6 +3886,18 @@
         "include-valid",
         "geometry-field",
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "Find gaps and overlaps between polygons",
+          "why": "Reports where neighbouring polygons do not fit together exactly.",
+          "cmd": "gdal vector check-coverage parcels.gpkg coverage_errors.gpkg"
+        },
+        {
+          "title": "Find narrow gaps up to 5 metres wide",
+          "why": "Also flags gaps narrower than the width you set, such as slivers.",
+          "cmd": "gdal vector check-coverage --maximum-gap-width 5 parcels.gpkg coverage_errors.gpkg"
+        }
       ]
     },
     "gdal vector check-geometry": {
@@ -2838,7 +3914,19 @@
         "include-field": {
           "help": "Fields to copy from the input, such as an ID, to identify the bad features. Default NONE."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Find invalid geometries",
+          "why": "Writes the location and reason for each invalid geometry so you can fix them.",
+          "cmd": "gdal vector check-geometry parcels.gpkg geometry_errors.gpkg"
+        },
+        {
+          "title": "Report problems with the parcel ID",
+          "why": "Includes an identifying field so you know which feature to fix.",
+          "cmd": "gdal vector check-geometry --include-field parcel_id parcels.gpkg geometry_errors.gpkg"
+        }
+      ]
     },
     "gdal vector clean-coverage": {
       "title": "Fix gaps and overlaps in polygons",
@@ -2849,6 +3937,18 @@
         "maximum-gap-width",
         "merge-strategy",
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "Fix gaps and overlaps in a polygon coverage",
+          "why": "Snaps neighbouring polygons together so they share exact borders.",
+          "cmd": "gdal vector clean-coverage parcels.gpkg parcels_clean.gpkg"
+        },
+        {
+          "title": "Close small gaps and snap edges",
+          "why": "Fills gaps up to 5 m wide and snaps nearly matching edges together.",
+          "cmd": "gdal vector clean-coverage --maximum-gap-width 5 --snapping-distance 1 --merge-strategy max-area parcels.gpkg parcels_clean.gpkg"
+        }
       ]
     },
     "gdal vector clip": {
@@ -2867,7 +3967,29 @@
         "like": {
           "help": "A dataset whose geometries (vector) or extent (raster) are used as the clipping shape, e.g. a study-area polygon."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Clip to a bounding box",
+          "why": "Keeps only features inside a rectangle, cutting lines and polygons at the edge.",
+          "cmd": "gdal vector clip --bbox 501000,4801000,504000,4804000 roads.gpkg roads_clip.gpkg"
+        },
+        {
+          "title": "Clip to a box given in latitude/longitude",
+          "why": "Lets you type the corners in degrees when the data is projected.",
+          "cmd": "gdal vector clip --bbox -80.99,43.36,-80.95,43.39 --bbox-crs EPSG:4326 roads.gpkg roads_clip.gpkg"
+        },
+        {
+          "title": "Clip to a study area polygon",
+          "why": "Keeps only the parts of features inside the boundary.",
+          "cmd": "gdal vector clip --like boundary.gpkg buildings.gpkg buildings_study_area.gpkg"
+        },
+        {
+          "title": "Clip to one county chosen by name",
+          "why": "Uses a single polygon from a layer as the cookie cutter.",
+          "cmd": "gdal vector clip --like counties.gpkg --like-where \"name = 'County 5'\" roads.gpkg roads_county5.gpkg"
+        }
+      ]
     },
     "gdal vector combine": {
       "title": "Combine features into multi-geometries",
@@ -2888,7 +4010,19 @@
             "always-identical": "Keep fields that have the same value within every group."
           }
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Combine all features into one",
+          "why": "Groups every geometry into a single multi-part feature without merging their boundaries.",
+          "cmd": "gdal vector combine buildings.gpkg buildings_combined.gpkg"
+        },
+        {
+          "title": "Combine features by category",
+          "why": "Makes one multi-part feature per value of a field, here per building use.",
+          "cmd": "gdal vector combine --group-by use buildings.gpkg buildings_by_use.gpkg"
+        }
+      ]
     },
     "gdal vector concat": {
       "title": "Merge vector files into one",
@@ -2916,7 +4050,29 @@
         "input-crs": {
           "help": "Assume inputs are in this CRS, for files that lack one."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Combine two files into one",
+          "why": "Merges same-named layers from several files into one layer.",
+          "cmd": "gdal vector concat parcels_west.gpkg parcels_east.gpkg parcels_all.gpkg"
+        },
+        {
+          "title": "Merge everything into one named layer",
+          "why": "Puts every input layer into a single layer with the name you choose.",
+          "cmd": "gdal vector concat --mode single --output-layer all_parcels parcels_west.gpkg parcels_east.gpkg parcels_all.gpkg"
+        },
+        {
+          "title": "Record which file each feature came from",
+          "why": "Adds a field holding the source name, so you can still tell the inputs apart.",
+          "cmd": "gdal vector concat --mode single --output-layer all_parcels --source-layer-field-name source parcels_west.gpkg parcels_east.gpkg parcels_all.gpkg"
+        },
+        {
+          "title": "Merge layers in different CRSs",
+          "why": "Reprojects every input to one CRS while merging.",
+          "cmd": "gdal vector concat --mode single --output-layer places --output-crs EPSG:32617 --field-strategy intersection cities.geojson towers.gpkg places.gpkg"
+        }
+      ]
     },
     "gdal vector concave-hull": {
       "title": "Concave hull around geometries",
@@ -2927,6 +4083,18 @@
         "allow-holes",
         "tight",
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "Draw a tight outline around points",
+          "why": "A concave hull follows the shape of the points more closely than a convex hull.",
+          "cmd": "gdal vector concave-hull --ratio 0.5 samples.gpkg sample_hull.gpkg"
+        },
+        {
+          "title": "Make a tighter hull with holes allowed",
+          "why": "A smaller ratio hugs the data more, and holes show empty areas inside.",
+          "cmd": "gdal vector concave-hull --ratio 0.3 --allow-holes samples.gpkg sample_hull.gpkg"
+        }
       ]
     },
     "gdal vector convert": {
@@ -2940,6 +4108,28 @@
         "layer-creation-option",
         "overwrite",
         "append"
+      ],
+      "examples": [
+        {
+          "title": "Convert a shapefile to GeoPackage",
+          "why": "GeoPackage is a single modern file without the shapefile's field-name and size limits.",
+          "cmd": "gdal vector convert roads.shp roads_converted.gpkg"
+        },
+        {
+          "title": "Convert a GeoPackage layer to GeoJSON",
+          "why": "GeoJSON is the usual format for web maps and APIs.",
+          "cmd": "gdal vector convert --input-layer parcels city.gpkg parcels_web.geojson"
+        },
+        {
+          "title": "Turn a CSV of coordinates into points",
+          "why": "Open options tell GDAL which columns hold longitude and latitude.",
+          "cmd": "gdal vector convert --open-option X_POSSIBLE_NAMES=longitude --open-option Y_POSSIBLE_NAMES=latitude --open-option KEEP_GEOM_COLUMNS=NO wells.csv wells.gpkg"
+        },
+        {
+          "title": "Add features to an existing layer",
+          "why": "Appends the new features to a layer that already exists instead of replacing it.",
+          "cmd": "gdal vector convert --append --output-layer parcels parcels_east.gpkg parcels_west.gpkg"
+        }
       ]
     },
     "gdal vector convex-hull": {
@@ -2949,6 +4139,18 @@
       "essential": [
         "active-layer",
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "Draw the convex hull of each feature",
+          "why": "Wraps each geometry in the smallest convex shape, like a rubber band.",
+          "cmd": "gdal vector convex-hull roads.gpkg road_hulls.gpkg"
+        },
+        {
+          "title": "Convex hull of a multi-part feature",
+          "why": "Outlines all parts of a multi-part feature as one shape.",
+          "cmd": "gdal vector convex-hull --output-layer outline islands.gpkg islands_hull.gpkg"
+        }
       ]
     },
     "gdal vector create": {
@@ -2976,7 +4178,24 @@
         "schema": {
           "help": "A JSON schema file (from 'gdal vector export-schema') defining the fields to create."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Create an empty point layer",
+          "why": "Sets up a new GeoPackage layer to collect data into.",
+          "cmd": "gdal vector create --geometry-type Point --crs EPSG:4326 survey.gpkg"
+        },
+        {
+          "title": "Create a layer with fields",
+          "why": "Defines the columns, their types and sizes up front.",
+          "cmd": "gdal vector create --output-layer trees --geometry-type Point --crs EPSG:32617 --field \"species:String(50)\" --field height:Real --field planted:Date trees.gpkg"
+        },
+        {
+          "title": "Create a layer from a saved schema",
+          "why": "Reuses the layer and field definitions exported from another file with gdal vector export-schema.",
+          "cmd": "gdal vector create --schema schema.json new_parcels.gpkg"
+        }
+      ]
     },
     "gdal vector dissolve": {
       "title": "Dissolve internal boundaries",
@@ -2985,6 +4204,18 @@
       "essential": [
         "active-layer",
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "Merge touching polygons",
+          "why": "Unions the parts of each feature so internal boundaries disappear.",
+          "cmd": "gdal vector dissolve counties.gpkg counties_dissolved.gpkg"
+        },
+        {
+          "title": "Dissolve one layer of a GeoPackage",
+          "why": "Dissolves only the named layer and copies the others unchanged.",
+          "cmd": "gdal vector dissolve --active-layer parcels city.gpkg city_dissolved.gpkg"
+        }
       ]
     },
     "gdal vector edit": {
@@ -3005,7 +4236,24 @@
         "geometry-type": {
           "help": "Change the declared geometry type of the layer (features are not converted)."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Assign a coordinate system to a layer",
+          "why": "Labels the data with the right CRS without moving any coordinates.",
+          "cmd": "gdal vector edit --crs EPSG:32617 roads.gpkg roads_crs.gpkg"
+        },
+        {
+          "title": "Add metadata to a layer",
+          "why": "Stores a description and source alongside the data.",
+          "cmd": "gdal vector edit --layer-metadata \"DESCRIPTION=Road centre lines\" --layer-metadata SOURCE=City roads.gpkg roads_described.gpkg"
+        },
+        {
+          "title": "Allow mixed geometry types in a layer",
+          "why": "Declares the layer as generic geometry so later edits can add points, lines or polygons.",
+          "cmd": "gdal vector edit --geometry-type Geometry parcels.gpkg parcels_mixed.gpkg"
+        }
+      ]
     },
     "gdal vector explode-collections": {
       "title": "Split multi-part features",
@@ -3020,7 +4268,19 @@
         "geometry-type": {
           "help": "Convert the exploded parts to this type, e.g. POLYGON."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Split multi-part features into single parts",
+          "why": "Gives each part its own feature, so islands can be measured separately.",
+          "cmd": "gdal vector explode-collections islands.gpkg islands_single.gpkg"
+        },
+        {
+          "title": "Explode and set the geometry type",
+          "why": "Forces the output layer to plain polygons.",
+          "cmd": "gdal vector explode-collections --geometry-type Polygon islands.gpkg islands_single.gpkg"
+        }
+      ]
     },
     "gdal vector export-schema": {
       "title": "Export a layer's schema",
@@ -3028,6 +4288,18 @@
       "classic": null,
       "essential": [
         "input-layer"
+      ],
+      "examples": [
+        {
+          "title": "Show the field definitions of a layer",
+          "why": "Prints the fields and their types as JSON, useful for documentation.",
+          "cmd": "gdal vector export-schema parcels.gpkg"
+        },
+        {
+          "title": "Export the schema of one layer",
+          "why": "Limits the output to a single layer of a multi-layer file.",
+          "cmd": "gdal vector export-schema --input-layer roads city.gpkg"
+        }
       ]
     },
     "gdal vector filter": {
@@ -3044,7 +4316,29 @@
         "bbox": {
           "help": "Keep features that intersect this rectangle, xmin,ymin,xmax,ymax in the layer's CRS."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Keep features that match a condition",
+          "why": "Saves only the features you need, here highways.",
+          "cmd": "gdal vector filter --where \"type = 'highway'\" roads.gpkg highways.gpkg"
+        },
+        {
+          "title": "Combine conditions",
+          "why": "Use AND / OR to build more specific selections.",
+          "cmd": "gdal vector filter --where \"type = 'residential' AND speed <= 40\" roads.gpkg slow_streets.gpkg"
+        },
+        {
+          "title": "Keep features in an area",
+          "why": "Keeps whole features that touch a rectangle, without cutting them.",
+          "cmd": "gdal vector filter --bbox 501000,4801000,504000,4804000 buildings.gpkg buildings_area.gpkg"
+        },
+        {
+          "title": "Filter one layer and recalculate its extent",
+          "why": "Filters just one layer of a multi-layer file and updates the stored extent to fit.",
+          "cmd": "gdal vector filter --active-layer parcels --where \"zoning IN ('park', 'agricultural')\" --update-extent city.gpkg city_green.gpkg"
+        }
+      ]
     },
     "gdal vector grid average": {
       "title": "Grid points by moving average",
@@ -3057,6 +4351,18 @@
         "radius",
         "min-points",
         "nodata"
+      ],
+      "examples": [
+        {
+          "title": "Interpolate points into a grid by averaging",
+          "why": "Averages point values within a search radius into each pixel.",
+          "cmd": "gdal vector grid average --zfield elev --radius 500 --extent 500000,4800000,506000,4806000 --resolution 30,30 samples.gpkg elev_average.tif"
+        },
+        {
+          "title": "Average within an ellipse and a set grid",
+          "why": "Fixes the extent and size and needs at least 3 points per pixel.",
+          "cmd": "gdal vector grid average --zfield rain_mm --radius1 800 --radius2 400 --angle 45 --min-points 3 --extent 500000,4800000,506000,4806000 --size 200,200 --nodata -9999 samples.gpkg rain_average.tif"
+        }
       ]
     },
     "gdal vector grid average-distance": {
@@ -3070,6 +4376,13 @@
         "radius",
         "min-points",
         "nodata"
+      ],
+      "examples": [
+        {
+          "title": "Grid the average distance between points",
+          "why": "Shows how spread out sampling points are around each pixel.",
+          "cmd": "gdal vector grid average-distance --radius 800 --extent 500000,4800000,506000,4806000 --resolution 30,30 samples.gpkg sample_spacing.tif"
+        }
       ]
     },
     "gdal vector grid average-distance-points": {
@@ -3083,6 +4396,13 @@
         "radius",
         "min-points",
         "nodata"
+      ],
+      "examples": [
+        {
+          "title": "Grid the average distance among nearby points",
+          "why": "Measures how far apart the points near each pixel are from each other.",
+          "cmd": "gdal vector grid average-distance-points --radius 800 --extent 500000,4800000,506000,4806000 --resolution 30,30 samples.gpkg point_spacing.tif"
+        }
       ]
     },
     "gdal vector grid count": {
@@ -3096,6 +4416,18 @@
         "radius",
         "min-points",
         "nodata"
+      ],
+      "examples": [
+        {
+          "title": "Count points around each pixel",
+          "why": "Makes a density map showing how many points fall within the radius.",
+          "cmd": "gdal vector grid count --radius 500 --extent 500000,4800000,506000,4806000 --resolution 30,30 samples.gpkg sample_count.tif"
+        },
+        {
+          "title": "Count points on a coarse grid",
+          "why": "Uses larger pixels and a set extent to show sampling density.",
+          "cmd": "gdal vector grid count --radius 1000 --resolution 250,250 --extent 500000,4800000,506000,4806000 --output-data-type UInt16 samples.gpkg sample_density.tif"
+        }
       ]
     },
     "gdal vector grid invdist": {
@@ -3109,6 +4441,18 @@
         "extent",
         "radius",
         "max-points"
+      ],
+      "examples": [
+        {
+          "title": "Interpolate elevation by inverse distance",
+          "why": "Nearby points count more than far ones, the most common way to grid survey points.",
+          "cmd": "gdal vector grid invdist --zfield elev --extent 500000,4800000,506000,4806000 --resolution 30,30 samples.gpkg elev_idw.tif"
+        },
+        {
+          "title": "Tune the IDW power and smoothing",
+          "why": "A higher power makes each point more local; smoothing softens spikes.",
+          "cmd": "gdal vector grid invdist --zfield elev --power 3 --smoothing 5 --max-points 12 --radius 1500 --extent 500000,4800000,506000,4806000 --resolution 30,30 samples.gpkg elev_idw.tif"
+        }
       ]
     },
     "gdal vector grid invdistnn": {
@@ -3122,6 +4466,13 @@
         "max-points",
         "resolution",
         "extent"
+      ],
+      "examples": [
+        {
+          "title": "Fast IDW using only nearby points",
+          "why": "Limits the search to close points, which is much faster on big datasets.",
+          "cmd": "gdal vector grid invdistnn --zfield elev --radius 1000 --max-points 12 --extent 500000,4800000,506000,4806000 --resolution 30,30 samples.gpkg elev_idw_nn.tif"
+        }
       ]
     },
     "gdal vector grid linear": {
@@ -3140,7 +4491,19 @@
         "radius": {
           "help": "Cells outside the triangulation use the nearest point if within this distance; default infinite. Set 0 to leave them as nodata."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Interpolate by triangulation",
+          "why": "Connects points into triangles and fills each one with a flat surface.",
+          "cmd": "gdal vector grid linear --zfield elev --extent 500000,4800000,506000,4806000 --resolution 30,30 samples.gpkg elev_tin.tif"
+        },
+        {
+          "title": "Triangulate with a nodata limit",
+          "why": "Pixels farther than 500 m from any triangle get nodata.",
+          "cmd": "gdal vector grid linear --zfield elev --radius 500 --nodata -9999 --extent 500000,4800000,506000,4806000 --resolution 30,30 samples.gpkg elev_tin.tif"
+        }
+      ]
     },
     "gdal vector grid maximum": {
       "title": "Grid points by maximum value",
@@ -3153,6 +4516,13 @@
         "radius",
         "min-points",
         "nodata"
+      ],
+      "examples": [
+        {
+          "title": "Grid the highest nearby value",
+          "why": "Each pixel gets the largest value of the points within the radius.",
+          "cmd": "gdal vector grid maximum --zfield elev --radius 600 --extent 500000,4800000,506000,4806000 --resolution 30,30 samples.gpkg elev_max.tif"
+        }
       ]
     },
     "gdal vector grid minimum": {
@@ -3166,6 +4536,13 @@
         "radius",
         "min-points",
         "nodata"
+      ],
+      "examples": [
+        {
+          "title": "Grid the lowest nearby value",
+          "why": "Each pixel gets the smallest value of the points within the radius.",
+          "cmd": "gdal vector grid minimum --zfield elev --radius 600 --extent 500000,4800000,506000,4806000 --resolution 30,30 samples.gpkg elev_min.tif"
+        }
       ]
     },
     "gdal vector grid nearest": {
@@ -3179,6 +4556,18 @@
         "radius",
         "nodata",
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "Grid using the nearest point",
+          "why": "Each pixel copies the value of the closest point, giving blocky areas.",
+          "cmd": "gdal vector grid nearest --zfield elev --extent 500000,4800000,506000,4806000 --resolution 30,30 samples.gpkg elev_nearest.tif"
+        },
+        {
+          "title": "Nearest point within a search radius",
+          "why": "Pixels with no point within 400 m get nodata instead.",
+          "cmd": "gdal vector grid nearest --zfield elev --radius 400 --nodata -9999 --extent 500000,4800000,506000,4806000 --resolution 30,30 samples.gpkg elev_nearest.tif"
+        }
       ]
     },
     "gdal vector grid range": {
@@ -3192,6 +4581,13 @@
         "radius",
         "min-points",
         "nodata"
+      ],
+      "examples": [
+        {
+          "title": "Grid the range of nearby values",
+          "why": "Shows the difference between the highest and lowest nearby value, a measure of local variation.",
+          "cmd": "gdal vector grid range --zfield elev --radius 800 --extent 500000,4800000,506000,4806000 --resolution 30,30 samples.gpkg elev_range.tif"
+        }
       ]
     },
     "gdal vector index": {
@@ -3209,7 +4605,19 @@
         "output-crs": {
           "help": "Reproject all extents into this CRS."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Make an index of vector files",
+          "why": "Creates one polygon per file showing the area it covers, even when the files have different fields.",
+          "cmd": "gdal vector index --accept-different-schemas roads.gpkg parcels.gpkg buildings.gpkg data_index.gpkg"
+        },
+        {
+          "title": "Index a folder of shapefiles",
+          "why": "Searches the folder for shapefiles and records each file's extent.",
+          "cmd": "gdal vector index --recursive --filename-filter \"*.shp\" --accept-different-schemas --output-crs EPSG:4326 shapefiles shapefile_index.gpkg"
+        }
+      ]
     },
     "gdal vector info": {
       "title": "Inspect vector data",
@@ -3243,7 +4651,29 @@
         "sql": {
           "help": "Run this SQL query and report its result, e.g. SELECT COUNT(*) FROM roads."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Show basic information about a vector file",
+          "why": "Lists the layers, feature counts, fields and coordinate system.",
+          "cmd": "gdal vector info roads.gpkg"
+        },
+        {
+          "title": "Show the first few features",
+          "why": "Prints actual feature attributes and geometry to see what the data looks like.",
+          "cmd": "gdal vector info --features --limit 3 roads.gpkg"
+        },
+        {
+          "title": "Show only features that match a filter",
+          "why": "Applies a WHERE clause so only matching features are listed and counted.",
+          "cmd": "gdal vector info --where \"type = 'highway'\" --features roads.gpkg"
+        },
+        {
+          "title": "Run a SQL summary query",
+          "why": "Groups and counts features without making a new file.",
+          "cmd": "gdal vector info --sql \"SELECT zoning, COUNT(*) AS n FROM parcels GROUP BY zoning\" --features parcels.gpkg"
+        }
+      ]
     },
     "gdal vector layer-algebra": {
       "title": "Overlay two layers",
@@ -3264,7 +4694,24 @@
         "geometry-type": {
           "help": "Force the geometry type of the output layer."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Find where two layers overlap",
+          "why": "Keeps only the areas that are in both layers, with fields from each.",
+          "cmd": "gdal vector layer-algebra intersection parcels.gpkg flood_zone.gpkg parcels_in_flood_zone.gpkg"
+        },
+        {
+          "title": "Remove the flood zone from parcels",
+          "why": "Erase keeps the parts of parcels outside the flood zone.",
+          "cmd": "gdal vector layer-algebra erase parcels.gpkg flood_zone.gpkg parcels_outside_flood.gpkg"
+        },
+        {
+          "title": "Combine two layers with prefixed fields",
+          "why": "Union keeps all areas from both layers and prefixes fields so names do not clash.",
+          "cmd": "gdal vector layer-algebra union --input-prefix parcel_ --method-prefix flood_ parcels.gpkg flood_zone.gpkg parcels_flood_union.gpkg"
+        }
+      ]
     },
     "gdal vector make-point": {
       "title": "Make points from coordinate fields",
@@ -3281,7 +4728,19 @@
         "output-crs": {
           "help": "The CRS the X/Y values are in, assigned to the new points, e.g. EPSG:4326 for longitude/latitude."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Make points from X/Y columns",
+          "why": "Turns a table with coordinate columns into a point layer.",
+          "cmd": "gdal vector make-point --x longitude --y latitude --output-crs EPSG:4326 wells.csv wells.gpkg"
+        },
+        {
+          "title": "Make 3D points in UTM",
+          "why": "Uses projected coordinates plus a depth column as Z.",
+          "cmd": "gdal vector make-point --x easting --y northing --z depth_m --output-crs EPSG:32617 wells.csv wells_3d.gpkg"
+        }
+      ]
     },
     "gdal vector make-valid": {
       "title": "Repair invalid geometries",
@@ -3301,7 +4760,24 @@
             "structure": "Rebuilds from the outer and inner rings; drops collapsed parts and usually gives cleaner results."
           }
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Repair invalid geometries",
+          "why": "Fixes self-intersections and other errors that make tools fail.",
+          "cmd": "gdal vector make-valid parcels.shp parcels_valid.shp"
+        },
+        {
+          "title": "Repair with the structure method",
+          "why": "Rebuilds polygons from their outer rings and holes, often giving cleaner shapes.",
+          "cmd": "gdal vector make-valid --method structure parcels.gpkg parcels_valid.geojson"
+        },
+        {
+          "title": "Repair and keep lower-dimension parts",
+          "why": "Keeps any lines or points produced by the repair instead of dropping them.",
+          "cmd": "gdal vector make-valid --keep-lower-dim --output-format GeoJSON parcels.gpkg parcels_valid.geojson"
+        }
+      ]
     },
     "gdal vector partition": {
       "title": "Split vector data into files by field",
@@ -3322,7 +4798,24 @@
         "pattern": {
           "help": "File name pattern for the output files; %d is replaced by a counter."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Split a layer into files by attribute",
+          "why": "Writes one file per value, here one per zoning type.",
+          "cmd": "gdal vector partition --field zoning parcels.gpkg parcels_by_zoning"
+        },
+        {
+          "title": "Split into flat-named GeoPackages",
+          "why": "Uses simple file names instead of Hive-style folders.",
+          "cmd": "gdal vector partition --field zoning --scheme flat --output-format GPKG parcels.gpkg parcels_by_zoning"
+        },
+        {
+          "title": "Split into Parquet files of limited size",
+          "why": "Caps the number of features per file, which suits cloud data lakes.",
+          "cmd": "gdal vector partition --field use --feature-limit 5 --output-format Parquet buildings.gpkg buildings_partitioned"
+        }
+      ]
     },
     "gdal vector pipeline": {
       "title": "Run a vector pipeline",
@@ -3376,7 +4869,29 @@
         "band": {
           "help": "When updating an existing raster: which band(s) to write into."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Burn polygons into a raster",
+          "why": "Converts polygons to pixels with a fixed value, for example to make a mask.",
+          "cmd": "gdal vector rasterize --burn 1 --resolution 30,30 --output-data-type UInt8 buildings.gpkg buildings_mask.tif"
+        },
+        {
+          "title": "Rasterize an attribute",
+          "why": "Writes a field value (here building height) into the pixels.",
+          "cmd": "gdal vector rasterize --attribute-name height --resolution 10,10 --nodata 0 --output-data-type Float32 buildings.gpkg building_heights.tif"
+        },
+        {
+          "title": "Rasterize onto a set grid",
+          "why": "Fixes the extent and size so the result lines up with your DEM.",
+          "cmd": "gdal vector rasterize --burn 1 --extent 500000,4800000,506000,4806000 --size 200,200 --init 0 --output-data-type UInt8 roads.gpkg roads_grid.tif"
+        },
+        {
+          "title": "Rasterize lines touching every pixel",
+          "why": "All-touched burns every pixel a line crosses, so thin roads are not broken up.",
+          "cmd": "gdal vector rasterize --burn 1 --all-touched --resolution 30,30 --where \"type = 'highway'\" --output-data-type UInt8 roads.gpkg highways.tif"
+        }
+      ]
     },
     "gdal vector rename-layer": {
       "title": "Rename layers",
@@ -3394,7 +4909,19 @@
         "max-length": {
           "help": "Shorten layer names to at most this many characters."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Rename a layer",
+          "why": "Gives a layer a clearer name as it is copied.",
+          "cmd": "gdal vector rename-layer --output-layer streets roads.gpkg streets.gpkg"
+        },
+        {
+          "title": "Make layer names safe for any format",
+          "why": "Converts names to lower-case ASCII that every format accepts.",
+          "cmd": "gdal vector rename-layer --ascii --lower-case --filename-compatible city.gpkg city_clean.gpkg"
+        }
+      ]
     },
     "gdal vector reproject": {
       "title": "Reproject vector data",
@@ -3405,6 +4932,28 @@
         "input-crs",
         "active-layer",
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "Reproject to latitude/longitude",
+          "why": "EPSG:4326 is what GPS units and most web tools expect.",
+          "cmd": "gdal vector reproject --output-crs EPSG:4326 roads.gpkg roads_wgs84.gpkg"
+        },
+        {
+          "title": "Reproject to Web Mercator for a web map",
+          "why": "Matches the projection used by online basemaps.",
+          "cmd": "gdal vector reproject --output-crs EPSG:3857 --output-format GeoJSON parcels.gpkg parcels_3857.geojson"
+        },
+        {
+          "title": "Reproject from lat/long to UTM",
+          "why": "UTM uses metres, so lengths and areas can be measured.",
+          "cmd": "gdal vector reproject --output-crs EPSG:32617 cities.geojson cities_utm.gpkg"
+        },
+        {
+          "title": "Override a wrong source CRS while reprojecting",
+          "why": "Tells GDAL the real CRS of the input when the file is missing or mislabelled.",
+          "cmd": "gdal vector reproject --input-crs EPSG:32617 --output-crs EPSG:4326 --output-layer buildings buildings.gpkg buildings_wgs84.gpkg"
+        }
       ]
     },
     "gdal vector segmentize": {
@@ -3420,7 +4969,19 @@
         "max-length": {
           "help": "The longest allowed segment, in layer units."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Add vertices every 100 metres",
+          "why": "Splits long straight segments so they bend correctly when reprojected.",
+          "cmd": "gdal vector segmentize roads.gpkg roads_dense.gpkg 100"
+        },
+        {
+          "title": "Densify polygon edges",
+          "why": "Adds vertices along polygon edges of one layer only.",
+          "cmd": "gdal vector segmentize --active-layer parcels city.gpkg city_dense.gpkg 50"
+        }
+      ]
     },
     "gdal vector select": {
       "title": "Keep or drop fields",
@@ -3436,7 +4997,24 @@
         "exclude": {
           "help": "Drop the listed fields and keep all others."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Keep only some fields",
+          "why": "Drops columns you do not need, making the file smaller and tidier.",
+          "cmd": "gdal vector select parcels.gpkg parcels_slim.gpkg parcel_id,zoning"
+        },
+        {
+          "title": "Remove a field",
+          "why": "Lists the fields to drop instead of the ones to keep, here a private owner name.",
+          "cmd": "gdal vector select --exclude parcels.gpkg parcels_public.gpkg owner"
+        },
+        {
+          "title": "Select fields that may be missing",
+          "why": "Carries on even if some named fields are not in every input.",
+          "cmd": "gdal vector select --ignore-missing-fields roads.gpkg roads_slim.gpkg name,type,surface"
+        }
+      ]
     },
     "gdal vector set-field-type": {
       "title": "Change field types",
@@ -3447,6 +5025,18 @@
         "field-type",
         "input-field-type",
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "Change a text field to a number",
+          "why": "Lets you do maths on a field that was stored as text.",
+          "cmd": "gdal vector set-field-type --field-name area_m2 --field-type Real parcels.gpkg parcels_typed.gpkg"
+        },
+        {
+          "title": "Change every integer field to real",
+          "why": "Converts all fields of one type at once.",
+          "cmd": "gdal vector set-field-type --input-field-type Integer --field-type Real roads.gpkg roads_real.gpkg"
+        }
       ]
     },
     "gdal vector set-geom-type": {
@@ -3465,7 +5055,24 @@
         "geometry-type": {
           "help": "The target geometry type, e.g. MULTIPOLYGON."
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Make all polygons multi-polygons",
+          "why": "Some formats need one consistent geometry type per layer.",
+          "cmd": "gdal vector set-geom-type --multi parcels.gpkg parcels_multi.gpkg"
+        },
+        {
+          "title": "Drop Z values",
+          "why": "Converts 3D points to 2D, which some tools need.",
+          "cmd": "gdal vector set-geom-type --dim XY samples.gpkg samples_2d.gpkg"
+        },
+        {
+          "title": "Split multi-parts to single and skip the rest",
+          "why": "Forces single-part geometries and skips features that cannot be converted.",
+          "cmd": "gdal vector set-geom-type --single --skip islands.gpkg islands_single.gpkg"
+        }
+      ]
     },
     "gdal vector simplify": {
       "title": "Simplify geometries",
@@ -3475,6 +5082,23 @@
         "tolerance",
         "active-layer",
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "Simplify lines",
+          "why": "Removes detail closer than 10 m to make lighter files and faster maps.",
+          "cmd": "gdal vector simplify roads.gpkg roads_simple.gpkg 10"
+        },
+        {
+          "title": "Simplify polygons for a web map",
+          "why": "A larger tolerance gives much smaller GeoJSON files for the web.",
+          "cmd": "gdal vector simplify --output-format GeoJSON counties.gpkg counties_simple.geojson 50"
+        },
+        {
+          "title": "Simplify one layer in a multi-layer file",
+          "why": "Simplifies only the roads and copies other layers unchanged.",
+          "cmd": "gdal vector simplify --active-layer roads city.gpkg city_simple.gpkg 20"
+        }
       ]
     },
     "gdal vector simplify-coverage": {
@@ -3485,6 +5109,18 @@
         "tolerance",
         "preserve-boundary",
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "Simplify polygons that share borders",
+          "why": "Simplifies county borders without opening gaps or overlaps between neighbours.",
+          "cmd": "gdal vector simplify-coverage counties.gpkg counties_simple.gpkg 100"
+        },
+        {
+          "title": "Simplify inner borders and keep the outline",
+          "why": "Simplifies only the borders between polygons and leaves the outer edge exactly as it was.",
+          "cmd": "gdal vector simplify-coverage --preserve-boundary counties.gpkg counties_simple.gpkg 100"
+        }
       ]
     },
     "gdal vector sort": {
@@ -3504,7 +5140,19 @@
             "strtree": "Order by a sort-tile-recursive tree."
           }
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Sort features spatially",
+          "why": "Puts nearby features next to each other in the file, which speeds up spatial queries.",
+          "cmd": "gdal vector sort buildings.gpkg buildings_sorted.gpkg"
+        },
+        {
+          "title": "Sort with an R-tree for a FlatGeobuf",
+          "why": "The STR-tree method groups features into compact blocks.",
+          "cmd": "gdal vector sort --method strtree buildings.gpkg buildings_sorted.fgb"
+        }
+      ]
     },
     "gdal vector sql": {
       "title": "Query vector data with SQL",
@@ -3521,7 +5169,29 @@
           "help": "The SQL statement(s) to run. Each statement produces one output layer.",
           "tip": "Example: SELECT name, population FROM cities WHERE population > 100000"
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Select features with SQL",
+          "why": "SQL can pick, rename and sort fields in one step.",
+          "cmd": "gdal vector sql --sql \"SELECT name, type FROM roads WHERE lanes > 2 ORDER BY name\" roads.gpkg major_roads.gpkg"
+        },
+        {
+          "title": "Calculate polygon areas",
+          "why": "The SQLite dialect gives spatial functions like ST_Area for measuring.",
+          "cmd": "gdal vector sql --dialect SQLITE --sql \"SELECT parcel_id, zoning, ST_Area(geom) AS area_m2, geom FROM parcels\" parcels.gpkg parcel_areas.gpkg"
+        },
+        {
+          "title": "Summarise by category",
+          "why": "Groups features and totals an attribute, like a pivot table.",
+          "cmd": "gdal vector sql --sql \"SELECT use, COUNT(*) AS buildings, AVG(height) AS mean_height FROM buildings GROUP BY use\" buildings.gpkg building_summary.csv"
+        },
+        {
+          "title": "Run two queries into two layers",
+          "why": "Each statement becomes its own layer in the output file.",
+          "cmd": "gdal vector sql --sql \"SELECT * FROM roads WHERE type = 'highway'\" --sql \"SELECT * FROM roads WHERE type = 'residential'\" --output-layer highways --output-layer residential roads.gpkg roads_by_type.gpkg"
+        }
+      ]
     },
     "gdal vector swap-xy": {
       "title": "Swap X and Y coordinates",
@@ -3530,6 +5200,18 @@
       "essential": [
         "active-layer",
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "Fix swapped coordinates",
+          "why": "Repairs data where latitude and longitude were written the wrong way round.",
+          "cmd": "gdal vector swap-xy cities_swapped.geojson cities_fixed.geojson"
+        },
+        {
+          "title": "Swap coordinates and save as GeoPackage",
+          "why": "Fixes the order and writes a GeoPackage layer with a new name.",
+          "cmd": "gdal vector swap-xy --output-layer cities cities_swapped.geojson cities_fixed.gpkg"
+        }
       ]
     },
     "gdal vector update": {
@@ -3549,7 +5231,24 @@
             "append-only": "Only add features not already present."
           }
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Update a layer from newer data",
+          "why": "Replaces matching features and adds new ones, matched by feature ID.",
+          "cmd": "gdal vector update roads_update.gpkg roads.gpkg"
+        },
+        {
+          "title": "Update features matched by name",
+          "why": "Uses a field as the key so features match even when IDs differ.",
+          "cmd": "gdal vector update --key name roads_update.gpkg roads.gpkg"
+        },
+        {
+          "title": "Only change existing features",
+          "why": "Updates matching features but never adds new ones.",
+          "cmd": "gdal vector update --mode update-only --key name roads_update.gpkg roads.gpkg"
+        }
+      ]
     },
     "gdal vsi copy": {
       "title": "Copy files (local or cloud)",
@@ -3559,6 +5258,28 @@
         "source",
         "destination",
         "recursive"
+      ],
+      "examples": [
+        {
+          "title": "Copy a file",
+          "why": "Copies a single file, working the same for local and cloud paths.",
+          "cmd": "gdal vsi copy dem.tif backup/dem.tif"
+        },
+        {
+          "title": "Copy a whole folder",
+          "why": "Copies a folder and everything in it.",
+          "cmd": "gdal vsi copy --recursive project backup/project"
+        },
+        {
+          "title": "Extract a file from a ZIP archive",
+          "why": "Reads directly from inside the ZIP without unzipping everything.",
+          "cmd": "gdal vsi copy /vsizip/roads.zip/roads.shp roads_from_zip.shp"
+        },
+        {
+          "title": "Upload a file to an S3 bucket",
+          "why": "Copies to cloud storage using your AWS credentials.",
+          "cmd": "gdal vsi copy dem_cog.tif /vsis3/my-bucket/elevation/dem_cog.tif"
+        }
       ]
     },
     "gdal vsi delete": {
@@ -3568,6 +5289,18 @@
       "essential": [
         "filename",
         "recursive"
+      ],
+      "examples": [
+        {
+          "title": "Delete a file",
+          "why": "Removes a single file, locally or in cloud storage.",
+          "cmd": "gdal vsi delete scratch.tif"
+        },
+        {
+          "title": "Delete a folder and its contents",
+          "why": "Removes a whole folder, so use it with care.",
+          "cmd": "gdal vsi delete --recursive old_outputs"
+        }
       ]
     },
     "gdal vsi list": {
@@ -3579,6 +5312,28 @@
         "recursive",
         "long-listing",
         "output-format"
+      ],
+      "examples": [
+        {
+          "title": "List the files in a folder",
+          "why": "Shows the files GDAL can see, locally or in the cloud.",
+          "cmd": "gdal vsi list project"
+        },
+        {
+          "title": "List files with sizes and dates",
+          "why": "The long listing shows details like ls -l.",
+          "cmd": "gdal vsi list --long-listing --recursive project"
+        },
+        {
+          "title": "List the contents of a ZIP file",
+          "why": "Looks inside an archive without extracting it.",
+          "cmd": "gdal vsi list /vsizip/roads.zip"
+        },
+        {
+          "title": "Show a folder as a tree",
+          "why": "Draws the folder structure two levels deep.",
+          "cmd": "gdal vsi list --tree --depth 2 project"
+        }
       ]
     },
     "gdal vsi move": {
@@ -3588,6 +5343,18 @@
       "essential": [
         "source",
         "destination"
+      ],
+      "examples": [
+        {
+          "title": "Move a file into another folder",
+          "why": "Moves or renames a file, locally or in the cloud.",
+          "cmd": "gdal vsi move scratch.tif backup/scratch.tif"
+        },
+        {
+          "title": "Move a folder",
+          "why": "Moves a whole folder to a new place.",
+          "cmd": "gdal vsi move old_outputs backup/old_outputs"
+        }
       ]
     },
     "gdal vsi sozip create": {
@@ -3597,13 +5364,37 @@
       "essential": [
         "recursive",
         "enable-sozip"
+      ],
+      "examples": [
+        {
+          "title": "Make a seek-optimized ZIP",
+          "why": "A SOZIP lets GDAL read parts of large files straight from the archive.",
+          "cmd": "gdal vsi sozip create roads.gpkg roads.gpkg.zip"
+        },
+        {
+          "title": "Zip several files without folder paths",
+          "why": "Stores files at the top of the archive and seek-optimizes them all.",
+          "cmd": "gdal vsi sozip create --no-paths --enable-sozip yes project/data/dem.tif project/data/roads.gpkg project_data.zip"
+        },
+        {
+          "title": "Zip a folder",
+          "why": "Adds every file in the folder and its subfolders.",
+          "cmd": "gdal vsi sozip create --recursive project project.zip"
+        }
       ]
     },
     "gdal vsi sozip list": {
       "title": "List zip contents with SOZip info",
       "about": "Lists the files inside a zip and shows which are seek-optimized.",
       "classic": "sozip",
-      "essential": []
+      "essential": [],
+      "examples": [
+        {
+          "title": "List files in a ZIP with SOZIP details",
+          "why": "Shows which files in the archive are seek-optimized.",
+          "cmd": "gdal vsi sozip list roads.zip"
+        }
+      ]
     },
     "gdal vsi sozip optimize": {
       "title": "Make an existing zip seek-optimized",
@@ -3612,13 +5403,32 @@
       "essential": [
         "enable-sozip",
         "sozip-chunk-size"
+      ],
+      "examples": [
+        {
+          "title": "Convert a ZIP to a seek-optimized ZIP",
+          "why": "Rewrites an existing archive so large files can be read quickly.",
+          "cmd": "gdal vsi sozip optimize roads.zip roads_sozip.zip"
+        },
+        {
+          "title": "Force SOZIP on every file",
+          "why": "Optimizes even small files, using a set chunk size.",
+          "cmd": "gdal vsi sozip optimize --enable-sozip yes --sozip-chunk-size 64K roads.zip roads_sozip.zip"
+        }
       ]
     },
     "gdal vsi sozip validate": {
       "title": "Check a seek-optimized zip",
       "about": "Checks whether a zip file is valid and whether its seek-optimization (SOZip) data is correct.",
       "classic": "sozip",
-      "essential": []
+      "essential": [],
+      "examples": [
+        {
+          "title": "Check a seek-optimized ZIP",
+          "why": "Confirms that the SOZIP index inside the archive is correct.",
+          "cmd": "gdal vsi sozip validate roads.gpkg.zip"
+        }
+      ]
     },
     "gdal vsi sync": {
       "title": "Synchronize folders (local or cloud)",
@@ -3640,7 +5450,24 @@
             "overwrite": "Always copy everything."
           }
         }
-      }
+      },
+      "examples": [
+        {
+          "title": "Sync a folder to a backup",
+          "why": "Copies only new or changed files, like rsync.",
+          "cmd": "gdal vsi sync project backup/project"
+        },
+        {
+          "title": "Sync by overwriting everything",
+          "why": "Copies every file again regardless of dates.",
+          "cmd": "gdal vsi sync --strategy overwrite project backup/project"
+        },
+        {
+          "title": "Sync a folder to an S3 bucket",
+          "why": "Uploads only what changed, comparing checksums with the cloud copy.",
+          "cmd": "gdal vsi sync --recursive --strategy ETag project /vsis3/my-bucket/project"
+        }
+      ]
     }
   }
 }

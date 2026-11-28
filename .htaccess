@@ -2,6 +2,8 @@
 
 Options -Indexes -MultiViews
 DirectoryIndex index.html
+# Change /gdal/ if the site lives somewhere else.
+ErrorDocument 404 /gdal/404.html
 
 # Never execute anything in here (catalog files and scripts are data, not programs).
 <IfModule mime_module>
@@ -9,6 +11,7 @@ DirectoryIndex index.html
   AddType application/json .json
   AddType text/javascript .js .mjs
   AddType image/svg+xml .svg
+  AddType application/manifest+json .webmanifest
 </IfModule>
 
 # Repo-only folders aren't needed by the site.
@@ -20,10 +23,10 @@ RedirectMatch 404 ^/(.*/)?(scripts|tests|\.git)(/|$)
 
 # Catalog JSON is large; let browsers keep it but check for updates.
 <IfModule mod_headers.c>
-  <FilesMatch "\.(json|js|css|svg)$">
+  <FilesMatch "\.(json|js|css|svg|png|webmanifest)$">
     Header set Cache-Control "public, max-age=3600, must-revalidate"
   </FilesMatch>
-  <FilesMatch "\.html$">
+  <FilesMatch "\.(html|xml|txt)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   Header set X-Content-Type-Options "nosniff"

@@ -997,5 +997,37 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Make a compressed, tiled GeoTIFF",
+      "why": "Shrinks a GeoTIFF on disk without losing any data and makes it faster to read in GIS software.",
+      "cmd": "gdal_translate -co COMPRESS=DEFLATE -co TILED=YES dem.tif dem_compressed.tif"
+    },
+    {
+      "title": "Cut out a rectangle using map coordinates",
+      "why": "Saves just the area you need, given as upper-left and lower-right corners in the raster's coordinates.",
+      "cmd": "gdal_translate -projwin 500500 4799500 501500 4798500 dem.tif dem_clip.tif"
+    },
+    {
+      "title": "Make a smaller preview image",
+      "why": "Resizes an image to a quarter of its width and height, averaging pixels so the preview stays smooth.",
+      "cmd": "gdal_translate -outsize 25% 25% -r average ortho.tif ortho_small.tif"
+    },
+    {
+      "title": "Turn a DEM into an 8-bit PNG",
+      "why": "Stretches elevations between 200 and 300 metres to 0–255 grey levels so the DEM can be viewed as an ordinary picture.",
+      "cmd": "gdal_translate -of PNG -ot Byte -scale 200 300 0 255 dem.tif dem_preview.png"
+    },
+    {
+      "title": "Convert to a Cloud Optimized GeoTIFF",
+      "why": "Makes a COG that web maps and cloud tools can stream piece by piece, with JPEG compression for a small aerial photo.",
+      "cmd": "gdal_translate -of COG -co COMPRESS=JPEG -co QUALITY=85 ortho.tif ortho_cog.tif"
+    },
+    {
+      "title": "Georeference a scanned map from its corners",
+      "why": "Gives an image with no location a coordinate system and corner coordinates, so it lines up with other data.",
+      "cmd": "gdal_translate -a_srs EPSG:32617 -a_ullr 500200 4799800 501200 4798800 -a_nodata 0 scan.tif scan_georef.tif"
+    }
   ]
 }

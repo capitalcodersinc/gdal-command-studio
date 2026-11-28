@@ -405,5 +405,27 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Cut a large image into tiles",
+      "why": "Splits one big raster into 256 by 256 pixel GeoTIFF tiles in a folder you have already created (mkdir out_tiles).",
+      "cmd": "gdal_retile.py -ps 256 256 -targetDir out_tiles ortho.tif"
+    },
+    {
+      "title": "Make overlapping, compressed tiles",
+      "why": "Adds a 20-pixel overlap between neighbouring tiles, which helps analyses that look at nearby pixels, and compresses each tile.",
+      "cmd": "gdal_retile.py -ps 100 100 -overlap 20 -co COMPRESS=DEFLATE -targetDir out_tiles dem.tif"
+    },
+    {
+      "title": "Build tiles with a pyramid of lower resolutions",
+      "why": "Also creates three levels of smaller, resampled tiles in numbered subfolders for fast display when zoomed out.",
+      "cmd": "gdal_retile.py -levels 3 -ps 128 128 -r bilinear -targetDir out_tiles ortho.tif"
+    },
+    {
+      "title": "Retile several inputs and record a tile index",
+      "why": "Treats the inputs as one mosaic, cuts it into new tiles, and writes a shapefile index plus a CSV listing every tile's extent.",
+      "cmd": "gdal_retile.py -ps 150 150 -tileIndex tile_index.shp -csv tiles.csv -targetDir out_tiles tiles/*.tif"
+    }
   ]
 }

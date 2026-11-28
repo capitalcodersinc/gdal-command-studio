@@ -583,5 +583,27 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Make a footprint index of tiles",
+      "why": "Creates a polygon layer with one rectangle per raster and the file name in an attribute, so you can see where each tile is.",
+      "cmd": "gdaltindex tiles_index.gpkg tiles/*.tif"
+    },
+    {
+      "title": "Index a whole folder tree",
+      "why": "Searches a folder and its subfolders for matching files instead of listing them one by one.",
+      "cmd": "gdaltindex -recursive -filename_filter \"*.tif\" tiles_index.gpkg tiles/"
+    },
+    {
+      "title": "Make a GeoJSON index in latitude and longitude",
+      "why": "Reprojects every footprint to WGS84 and writes GeoJSON for web maps, naming the file-path field 'path'.",
+      "cmd": "gdaltindex -of GeoJSON -t_srs EPSG:4326 -tileindex path tiles_index.geojson tiles/*.tif"
+    },
+    {
+      "title": "Build a GDAL raster tile index (GTI)",
+      "why": "Writes an index that GDAL can open as one big mosaic raster, with the resolution and nodata stored in it.",
+      "cmd": "gdaltindex -tr 10 10 -nodata -9999 mosaic.gti.gpkg tiles/*.tif"
+    }
   ]
 }

@@ -588,5 +588,37 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Turn building outlines into a raster mask",
+      "why": "Burns the value 1 wherever there is a building, on a 5 m grid, giving a simple built-up mask.",
+      "cmd": "gdal_rasterize -burn 1 -tr 5 5 -ot Byte -l buildings buildings.gpkg buildings_mask.tif"
+    },
+    {
+      "title": "Rasterize building heights from an attribute",
+      "why": "Each pixel takes the height value of the building it falls in, handy for shadow or skyline studies.",
+      "cmd": "gdal_rasterize -a height -tr 5 5 -a_nodata 0 -ot Float32 -l buildings buildings.gpkg building_heights.tif"
+    },
+    {
+      "title": "Rasterize selected parcels onto the DEM's grid",
+      "why": "Using the same extent and pixel size as dem.tif means the two rasters line up pixel for pixel for later maths.",
+      "cmd": "gdal_rasterize -burn 1 -where \"zoning = 'R1'\" -te 500000 4791000 509000 4800000 -tr 30 30 -ot Byte -l parcels parcels.shp residential.tif"
+    },
+    {
+      "title": "Rasterize thin lines without gaps",
+      "why": "All-touched mode marks every pixel a road passes through, so narrow lines stay connected in the raster.",
+      "cmd": "gdal_rasterize -a speed -at -init 0 -te 500000 4791000 509000 4800000 -tr 30 30 -ot Byte -l roads roads.gpkg road_speed.tif"
+    },
+    {
+      "title": "Burn point heights from their Z values",
+      "why": "Uses the elevation stored inside each 3D point, not an attribute, as the pixel value, on the same 30 m grid as the DEM.",
+      "cmd": "gdal_rasterize -3d -te 500000 4791000 509000 4800000 -tr 30 30 -a_nodata -9999 -init -9999 -ot Float32 -l survey_points survey_points.gpkg point_heights.tif"
+    },
+    {
+      "title": "Blank out everything outside a study area",
+      "why": "Writes -9999 into an existing DEM wherever it falls outside the boundary polygon (this changes dem.tif in place).",
+      "cmd": "gdal_rasterize -i -burn -9999 -l boundary boundary.gpkg dem.tif"
+    }
   ]
 }

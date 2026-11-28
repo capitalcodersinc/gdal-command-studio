@@ -540,5 +540,32 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Interpolate spot heights into a surface",
+      "why": "Turns scattered elevation points into a continuous raster using the default inverse distance weighting.",
+      "cmd": "gdal_grid -zfield elev -outsize 300 300 spot_heights.gpkg surface.tif"
+    },
+    {
+      "title": "Interpolate onto an exact extent and pixel size",
+      "why": "Setting the extent and 30 m pixels makes the result line up with your other rasters; linear interpolation follows the points closely.",
+      "cmd": "gdal_grid -zfield elev -a linear -txe 500000 509000 -tye 4791000 4800000 -tr 30 30 -ot Float32 spot_heights.gpkg surface_linear.tif"
+    },
+    {
+      "title": "Use only nearby points for IDW",
+      "why": "Limits each pixel to the 12 closest points within 1.5 km, which is faster and keeps far-away points from flattening the surface.",
+      "cmd": "gdal_grid -zfield elev -a invdistnn:power=2.0:radius=1500:max_points=12 -txe 500000 509000 -tye 4791000 4800000 -tr 30 30 spot_heights.gpkg surface_idw.tif"
+    },
+    {
+      "title": "Grid points straight from a CSV file",
+      "why": "Reads x and y columns from a plain CSV, assigns its coordinate system, and fills each pixel with the nearest point's value.",
+      "cmd": "gdal_grid -oo X_POSSIBLE_NAMES=x -oo Y_POSSIBLE_NAMES=y -a_srs EPSG:32617 -zfield elev -a nearest -outsize 300 300 points.csv surface_nearest.tif"
+    },
+    {
+      "title": "Map point density inside a boundary",
+      "why": "Counts how many points fall within 500 m of each pixel, and only grids points inside the boundary polygon.",
+      "cmd": "gdal_grid -a count:radius1=500:radius2=500 -clipsrc boundary.shp -txe 500000 509000 -tye 4791000 4800000 -tr 100 100 -ot UInt16 spot_heights.gpkg point_density.tif"
+    }
   ]
 }

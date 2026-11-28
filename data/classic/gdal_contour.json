@@ -420,5 +420,37 @@
         }
       ]
     }
+  ],
+  "examples": [
+    {
+      "title": "Draw contour lines every 10 metres",
+      "why": "Turns a DEM into classic map contour lines, each carrying its height in an elev field.",
+      "cmd": "gdal_contour -a elev -i 10 dem.tif contours.shp"
+    },
+    {
+      "title": "Save contours into a GeoPackage layer",
+      "why": "Puts 20 m contours in a single GeoPackage file with a layer name you choose, which is tidier than a shapefile.",
+      "cmd": "gdal_contour -a elev -i 20 -nln contours dem.tif contours.gpkg"
+    },
+    {
+      "title": "Draw contours at chosen heights only",
+      "why": "Useful when you only care about a few key levels, such as flood heights or a tree line.",
+      "cmd": "gdal_contour -a elev -fl 300 -fl 450 -fl 600 dem.tif key_levels.gpkg"
+    },
+    {
+      "title": "Make filled elevation bands",
+      "why": "Creates polygons for each 100 m height range, ready to colour as bands or to measure area by elevation.",
+      "cmd": "gdal_contour -p -amin elev_min -amax elev_max -i 100 dem.tif elevation_bands.gpkg"
+    },
+    {
+      "title": "Skip gaps by naming the no-data value",
+      "why": "If a DEM doesn't record which value means 'no data', -snodata tells gdal_contour to skip it so no lines are drawn around the gaps.",
+      "cmd": "gdal_contour -a elev -i 25 -snodata -9999 dem_gaps.tif contours.gpkg"
+    },
+    {
+      "title": "Make 3D contours for 3D software",
+      "why": "Stores each line's height in its Z coordinate as well as the elev field, so 3D viewers and CAD tools can show the contours at the right height.",
+      "cmd": "gdal_contour -3d -a elev -i 25 dem.tif contours_3d.gpkg"
+    }
   ]
 }

@@ -83,7 +83,9 @@ export function buildTokens(tool, state) {
     if (fieldHidden(tool, f, state)) continue;
     for (const occ of vals[f.key] || []) {
       if ((occ[0] ?? '') === '') continue;
-      tokens.push({ text: occ[0], role: f.kind === 'output' ? 'output' : f.kind === 'value' ? 'value' : 'input', key: f.key });
+      // the new gdal CLI reads a bare "-80.9,43.3" as an option, so negative values use --name=value
+      const text = tool.catalog === 'modern' && occ[0].startsWith('-') && f.flag ? `${f.flag}=${occ[0]}` : occ[0];
+      tokens.push({ text, role: f.kind === 'output' ? 'output' : f.kind === 'value' ? 'value' : 'input', key: f.key });
     }
   }
   return tokens;
@@ -92,17 +94,31 @@ export function buildTokens(tool, state) {
 /* ---------- quoting ---------- */
 
 const SAFE = {
-  bash: /^[A-Za-z0-9_\-.,:/=+@%^*?]+$/,
+  bash: /^[A-Za-z0-9_\-.,:/=+@%^]+$/,
   powershell: /^[A-Za-z0-9_\-.:/\\=+%]+$/,
   cmd: /^[A-Za-z0-9_\-.,:/\\=+@]+$/,
 };
 
-export function quote(text, shell = 'bash') {
+// File names may keep * and ? unquoted so the shell expands them (tiles/*.tif).
+// Everywhere else a wildcard is quoted so GDAL receives it as typed (-filename_filter '*.tif').
+const GLOB_OK = /^[A-Za-z0-9_\-.,:/=+@%^*?]+$/;
+
+export function quote(text, shell = 'bash', allowGlob = false) {
   if (text === '') return shell === 'bash' ? "''" : '""';
   if (SAFE[shell].test(text)) return text;
-  if (shell === 'bash') return `'${text.replace(/'/g, `'\\''`)}'`;
+  if (allowGlob && shell === 'bash' && GLOB_OK.test(text)) return text;
+  if (shell === 'bash') {
+    // "zoning = 'R1'" reads better than 'zoning = '\''R1'\''' when nothing in it is special inside double quotes
+    if (text.includes("'") && !/[$`"\\!]/.test(text)) return `"${text}"`;
+    return `'${text.replace(/'/g, `'\\''`)}'`;
+  }
+  if (shell === 'powershell' && text.includes("'") && !/[$`"]/.test(text)) return `"${text}"`;
   if (shell === 'powershell') return `'${text.replace(/'/g, "''")}'`;
   return `"${text.replace(/"/g, '""')}"`;
+}
+
+export function quoteToken(t, shell = 'bash') {
+  return quote(t.text, shell, t.role === 'input' || t.role === 'output');
 }
 
 /**
@@ -131,7 +147,7 @@ export function layoutLines(tokens) {
 }
 
 export function renderText(tokens, shell = 'bash', multiline = false) {
-  const q = (t) => quote(t.text, shell);
+  const q = (t) => quoteToken(t, shell);
   if (!multiline) return tokens.map(q).join(' ');
   const lines = layoutLines(tokens);
   return lines.map((l, i) => (i ? '  ' : '') + l.map(q).join(' ') + (i < lines.length - 1 ? SHELLS[shell].cont : '')).join('\n');
@@ -242,7 +258,8 @@ export function parseCommand(text) {
       inline = w.slice(k + 1);
       w = w.slice(0, k);
     }
-    let field = looksLikeFlag(w) ? lookup(w) || matchJoined(tool, rest[i]) : null;
+    // known flags first, so digit flags like -3d and -8 work; unknown dash-words that look numeric are values
+    let field = w.startsWith('-') ? lookup(w) || matchJoined(tool, rest[i]) : null;
     if (field && field.joiner && rest[i].startsWith(field.flag + field.joiner)) {
       inline = rest[i].slice(field.flag.length + field.joiner.length);
     }
@@ -278,7 +295,7 @@ export function parseCommand(text) {
     for (let k = 0; k < field.args.length; k++) {
       const next = rest[i + 1];
       if (next === undefined) break;
-      if (field.args[k].optional && looksLikeFlag(next)) break;
+      if (field.args[k].optional && (looksLikeFlag(next) || tool.flagIndex.has(next))) break;
       if (field.args[k].optional && field.args[k].type === 'number' && !NUMBER.test(next)) break;
       vals.push(next);
       i++;
