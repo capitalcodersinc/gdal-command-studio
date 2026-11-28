@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <title>gdal_create examples: Create an empty raster</title>
+  <meta name="description" content="Creates a new raster of a given size, CRS and extent, filled with a constant value - from scratch or from a template. 4 tested examples, 13 options explained.">
+  <link rel="canonical" href="https://capitalcoders.ca/gdal/gdal_create/">
+  <meta name="theme-color" content="#edf1ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121c21" media="(prefers-color-scheme: dark)">
+  <meta property="og:site_name" content="GDAL Command Studio">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="gdal_create examples: Create an empty raster">
+  <meta property="og:description" content="Creates a new raster of a given size, CRS and extent, filled with a constant value - from scratch or from a template. 4 tested examples, 13 options explained.">
+  <meta property="og:url" content="https://capitalcoders.ca/gdal/gdal_create/">
+  <meta property="og:image" content="https://capitalcoders.ca/gdal/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="modulepreload" href="assets/js/app.js">
+  <script>
+    (function () {
+      var t = localStorage.getItem('gcs-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"gdal_create: Create an empty raster","description":"Creates a new raster of a given size, CRS and extent, filled with a constant value - from scratch or from a template.","url":"https://capitalcoders.ca/gdal/gdal_create/","dateModified":"2026-11-28","inLanguage":"en","isPartOf":{"@id":"https://capitalcoders.ca/gdal/#website"},"about":{"@type":"SoftwareApplication","name":"GDAL","url":"https://gdal.org","applicationCategory":"GIS software"},"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GDAL Command Studio","item":"https://capitalcoders.ca/gdal/"},{"@type":"ListItem","position":2,"name":"Convert & reproject rasters","item":"https://capitalcoders.ca/gdal/tools/"},{"@type":"ListItem","position":3,"name":"gdal_create","item":"https://capitalcoders.ca/gdal/gdal_create/"}]}]}</script>
+</head>
+<body data-view="tool">
+  <a class="skip" href="/gdal/gdal_create/#main">Skip to the content</a>
+  <header class="topbar">
+    <button class="icon-btn rail-toggle" type="button" aria-controls="rail" aria-expanded="false" title="Show tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Tools</span>
+    </button>
+    <a class="wordmark" href="./">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 22c4-6 8-2 12-8s9-4 12-8" />
+        <path d="M4 27c5-5 9-1 13-6s8-3 11-6" />
+        <path d="M4 17c3-5 7-3 10-8s7-4 10-5" />
+      </svg>
+      <span>GDAL <b>Command Studio</b></span>
+    </a>
+    <nav class="top-actions" aria-label="Site">
+      <a class="text-btn" href="how-to/">Guides</a>
+      <a class="text-btn" href="tools/">All tools</a>
+      <button class="text-btn" type="button" data-action="paste">Paste a command</button>
+      <a class="text-btn" href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      <button class="icon-btn" type="button" data-action="theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <span class="sr-only">Switch theme</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Tools">
+      <nav class="rail-nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="how-to/">How-to guides</a>
+        <a href="tools/">All tools</a>
+        <button type="button" data-action="paste">Paste a command</button>
+        <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      </nav>
+      <div class="catalog-switch" role="tablist" aria-label="Which commands">
+        <button role="tab" type="button" data-catalog="classic" aria-selected="true">Classic tools</button>
+        <button role="tab" type="button" data-catalog="modern" aria-selected="false">New <code>gdal</code> CLI</button>
+      </div>
+      <label class="rail-search">
+        <span class="sr-only">Find a tool</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" placeholder="Find a tool" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <kbd>/</kbd>
+      </label>
+      <nav class="rail-list" aria-label="Tool list"><section><h2>Inspect</h2><ul><li><a href="gdalinfo/"><span class="rail-title">Inspect a raster</span><code>gdalinfo</code></a></li><li><a href="ogrinfo/"><span class="rail-title">Inspect vector data</span><code>ogrinfo</code></a></li><li><a href="gdallocationinfo/"><span class="rail-title">Read pixel values at a point</span><code>gdallocationinfo</code></a></li></ul></section><section><h2>Convert &amp; reproject rasters</h2><ul><li><a href="gdal_translate/"><span class="rail-title">Convert &amp; subset rasters</span><code>gdal_translate</code></a></li><li><a href="gdalwarp/"><span class="rail-title">Reproject, resample &amp; clip</span><code>gdalwarp</code></a></li><li><a href="gdal_edit.py/"><span class="rail-title">Edit raster metadata in place</span><code>gdal_edit.py</code></a></li><li><a href="gdal_create/" aria-current="page"><span class="rail-title">Create an empty raster</span><code>gdal_create</code></a></li><li><a href="gdaladdo/"><span class="rail-title">Build overviews (pyramids)</span><code>gdaladdo</code></a></li><li><a href="gdal_rasterize/"><span class="rail-title">Burn vectors into a raster</span><code>gdal_rasterize</code></a></li><li><a href="nearblack/"><span class="rail-title">Clean black/white collars</span><code>nearblack</code></a></li></ul></section><section><h2>Mosaics, VRTs &amp; overviews</h2><ul><li><a href="gdalbuildvrt/"><span class="rail-title">Build a virtual mosaic (VRT)</span><code>gdalbuildvrt</code></a></li><li><a href="gdal_merge.py/"><span class="rail-title">Merge rasters into one file</span><code>gdal_merge.py</code></a></li><li><a href="gdaltindex/"><span class="rail-title">Raster tile index</span><code>gdaltindex</code></a></li><li><a href="ogrtindex/"><span class="rail-title">Build a vector tile index</span><code>ogrtindex</code></a></li></ul></section><section><h2>Terrain &amp; elevation</h2><ul><li><a href="gdaldem/"><span class="rail-title">Terrain analysis (hillshade, slope…)</span><code>gdaldem</code></a></li><li><a href="gdal_contour/"><span class="rail-title">Contour lines from a DEM</span><code>gdal_contour</code></a></li><li><a href="gdal_viewshed/"><span class="rail-title">Line-of-sight visibility</span><code>gdal_viewshed</code></a></li></ul></section><section><h2>Raster analysis</h2><ul><li><a href="gdal_fillnodata.py/"><span class="rail-title">Fill gaps (nodata)</span><code>gdal_fillnodata.py</code></a></li><li><a href="gdal_calc.py/"><span class="rail-title">Raster calculator</span><code>gdal_calc.py</code></a></li><li><a href="gdal_proximity.py/"><span class="rail-title">Distance-to-feature raster</span><code>gdal_proximity.py</code></a></li><li><a href="gdal_sieve.py/"><span class="rail-title">Remove small patches</span><code>gdal_sieve.py</code></a></li><li><a href="gdal_grid/"><span class="rail-title">Interpolate points to a grid</span><code>gdal_grid</code></a></li><li><a href="ogr_layer_algebra.py/"><span class="rail-title">Overlay two vector layers</span><code>ogr_layer_algebra.py</code></a></li><li><a href="ogrlineref/"><span class="rail-title">Linear referencing</span><code>ogrlineref</code></a></li></ul></section><section><h2>Tiles &amp; indexes</h2><ul><li><a href="gdal_retile.py/"><span class="rail-title">Split into tiles &amp; pyramids</span><code>gdal_retile.py</code></a></li><li><a href="gdal2tiles.py/"><span class="rail-title">Web map tiles (XYZ/TMS)</span><code>gdal2tiles.py</code></a></li></ul></section><section><h2>Vector data</h2><ul><li><a href="gdal_polygonize.py/"><span class="rail-title">Raster to polygons</span><code>gdal_polygonize.py</code></a></li><li><a href="gdal_footprint/"><span class="rail-title">Outline of valid data</span><code>gdal_footprint</code></a></li><li><a href="ogr2ogr/"><span class="rail-title">Convert &amp; transform vector data</span><code>ogr2ogr</code></a></li><li><a href="ogrmerge.py/"><span class="rail-title">Merge vector files</span><code>ogrmerge.py</code></a></li></ul></section><section><h2>Coordinates &amp; projections</h2><ul><li><a href="gdalsrsinfo/"><span class="rail-title">Describe a coordinate system</span><code>gdalsrsinfo</code></a></li><li><a href="gdaltransform/"><span class="rail-title">Convert coordinates</span><code>gdaltransform</code></a></li></ul></section></nav>
+      <p class="rail-foot">32 classic tools and 116 <code>gdal</code> commands, from GDAL 3.13.3.</p>
+    </aside>
+    <div class="rail-backdrop" hidden></div>
+
+    <main id="main" class="main" tabindex="-1">
+<header class="tool-head">
+      <p class="tool-kind">Convert &amp; reproject rasters</p>
+      <h1><code class="h1-prog">gdal_create</code><span class="h1-title">Create an empty raster</span></h1>
+      <p class="tool-prog"><span class="badge">GDAL 3.2+</span></p>
+      <p class="tool-summary">Creates a new raster of a given size, CRS and extent, filled with a constant value - from scratch or from a template.</p>
+      <details class="tool-about"><summary>When to use it</summary><p>gdal_create makes a blank raster: you choose the number of pixels, bands, data type, coordinate system and bounds, and optionally the value to fill each band with. It's useful as a target grid for gdal_rasterize or gdalwarp, for test data, or to copy the georeferencing of an existing file with -if.</p><p>With no -burn value, pixels are initialised to 0 (or to nodata for formats that support sparse files). Modern equivalent: `gdal raster create`.</p></details>
+      <p class="tool-links"><a href="https://gdal.org/programs/gdal_create.html" rel="noopener">GDAL documentation</a><a href="gdal-raster-create/">Same job in the new CLI: gdal raster create</a></p>
+    </header>
+    <details class="examples" open>
+      <summary><h2>gdal_create examples</h2><span class="examples-count">4 to try</span></summary>
+      <p class="examples-note">Choose one to load it into the form, then change the file names to your own.</p>
+      <ul class="examples-list"><li><a href="gdal_create/?cmd=gdal_create%20-outsize%201000%201000%20-bands%201%20-burn%200%20blank.tif" data-example="gdal_create -outsize 1000 1000 -bands 1 -burn 0 blank.tif"><span class="example-title">Create a blank image</span><span class="example-why">Makes an empty 1000 by 1000 single-band raster filled with zeros, for testing or as a canvas.</span><code class="example-cmd"><span class="tok tok-program">gdal_create</span> <span class="tok tok-flag">-outsize</span> <span class="tok tok-value">1000</span> <span class="tok tok-value">1000</span> <span class="tok tok-flag">-bands</span> <span class="tok tok-value">1</span> <span class="tok tok-flag">-burn</span> <span class="tok tok-value">0</span> <span class="tok tok-output">blank.tif</span></code></a></li><li><a href="gdal_create/?cmd=gdal_create%20-outsize%20200%20200%20-bands%201%20-ot%20Float32%20-a_srs%20EPSG%3A32617%20-a_ullr%20500000%204800000%20502000%204798000%20-burn%20-9999%20-a_nodata%20-9999%20grid.tif" data-example="gdal_create -outsize 200 200 -bands 1 -ot Float32 -a_srs EPSG:32617 -a_ullr 500000 4800000 502000 4798000 -burn -9999 -a_nodata -9999 grid.tif"><span class="example-title">Create an empty georeferenced grid</span><span class="example-why">Builds a Float32 grid in UTM with a known extent and nodata value, ready to be filled by other tools.</span><code class="example-cmd"><span class="tok tok-program">gdal_create</span> <span class="tok tok-flag">-outsize</span> <span class="tok tok-value">200</span> <span class="tok tok-value">200</span> <span class="tok tok-flag">-bands</span> <span class="tok tok-value">1</span> <span class="tok tok-flag">-ot</span> <span class="tok tok-value">Float32</span> <span class="tok tok-flag">-burn</span> <span class="tok tok-value">-9999</span> <span class="tok tok-flag">-a_nodata</span> <span class="tok tok-value">-9999</span> <span class="tok tok-flag">-a_srs</span> <span class="tok tok-value">EPSG:32617</span> <span class="tok tok-flag">-a_ullr</span> <span class="tok tok-value">500000</span> <span class="tok tok-value">4800000</span> <span class="tok tok-value">502000</span> <span class="tok tok-value">4798000</span> <span class="tok tok-output">grid.tif</span></code></a></li><li><a href="gdal_create/?cmd=gdal_create%20-if%20dem.tif%20-burn%200%20empty_like_dem.tif" data-example="gdal_create -if dem.tif -burn 0 empty_like_dem.tif"><span class="example-title">Create an empty copy of an existing raster</span><span class="example-why">Copies the size, coordinate system and extent of another raster without its pixel values.</span><code class="example-cmd"><span class="tok tok-program">gdal_create</span> <span class="tok tok-flag">-burn</span> <span class="tok tok-value">0</span> <span class="tok tok-flag">-if</span> <span class="tok tok-value">dem.tif</span> <span class="tok tok-output">empty_like_dem.tif</span></code></a></li><li><a href="gdal_create/?cmd=gdal_create%20-outsize%20400%20400%20-bands%203%20-burn%20255%20-burn%20255%20-burn%20255%20-a_srs%20EPSG%3A4326%20-a_ullr%20-81%2043.35%20-80.97%2043.33%20-co%20COMPRESS%3DDEFLATE%20-mo%20%22PURPOSE%3DBackground%20canvas%22%20white.tif" data-example="gdal_create -outsize 400 400 -bands 3 -burn 255 -burn 255 -burn 255 -a_srs EPSG:4326 -a_ullr -81 43.35 -80.97 43.33 -co COMPRESS=DEFLATE -mo &quot;PURPOSE=Background canvas&quot; white.tif"><span class="example-title">Create a white RGB canvas with metadata</span><span class="example-why">Makes a three-band white image covering an area in longitude and latitude, compressed and labelled with a note.</span><code class="example-cmd"><span class="tok tok-program">gdal_create</span> <span class="tok tok-flag">-outsize</span> <span class="tok tok-value">400</span> <span class="tok tok-value">400</span> <span class="tok tok-flag">-bands</span> <span class="tok tok-value">3</span> <span class="tok tok-flag">-burn</span> <span class="tok tok-value">255</span> <span class="tok tok-flag">-burn</span> <span class="tok tok-value">255</span> <span class="tok tok-flag">-burn</span> <span class="tok tok-value">255</span> <span class="tok tok-flag">-a_srs</span> <span class="tok tok-value">EPSG:4326</span> <span class="tok tok-flag">-a_ullr</span> <span class="tok tok-value">-81</span> <span class="tok tok-value">43.35</span> <span class="tok tok-value">-80.97</span> <span class="tok tok-value">43.33</span> <span class="tok tok-flag">-co</span> <span class="tok tok-value">COMPRESS=DEFLATE</span> <span class="tok tok-flag">-mo</span> <span class="tok tok-value">'PURPOSE=Background canvas'</span> <span class="tok tok-output">white.tif</span></code></a></li></ul>
+    </details>
+    <section class="ref" aria-labelledby="ref-h">
+      <h2 id="ref-h">gdal_create options</h2>
+      <p class="ref-intro">13 options, each explained below. Usage:</p>
+      <pre class="usage"><code>gdal_create [options] &lt;output_raster&gt;</code></pre>
+      <section class="group" data-expanded="true"><h2>Inputs &amp; outputs</h2><div class="field field-output" id="opt-pos-out-dataset">
+      <div class="field-head"><h3 class="field-label">Output raster</h3><code class="flag">output</code><span class="req">Required</span></div>
+      <p class="field-help">The raster file to create.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Size &amp; bands</h2><div class="field" id="opt-outsize">
+      <div class="field-head"><h3 class="field-label">Size in pixels</h3><code class="flag">-outsize &lt;width&gt; &lt;height&gt;</code></div>
+      <p class="field-help">Width and height of the new raster in pixels.</p>
+      
+      
+      
+    </div><div class="field" id="opt-bands">
+      <div class="field-head"><h3 class="field-label">Number of bands</h3><code class="flag">-bands &lt;count&gt;</code></div>
+      <p class="field-help">How many bands to create (e.g. 3 for RGB). Default 1.</p>
+      
+      
+      
+    </div><div class="field" id="opt-ot">
+      <div class="field-head"><h3 class="field-label">Output data type</h3><code class="flag">-ot &lt;type&gt;</code></div>
+      <p class="field-help">The number type used to store pixel values in the output. Pick one that can hold your results without clipping or rounding.</p>
+      <ul class="ref-choices"><li><code>Byte</code> Whole numbers 0-255. Smallest files; right for images, masks and classes.</li><li><code>Int8</code> Whole numbers -128 to 127.</li><li><code>UInt16</code> Whole numbers 0-65,535. Common for satellite imagery.</li><li><code>Int16</code> Whole numbers -32,768 to 32,767. Common for elevation in metres.</li><li><code>UInt32</code> Whole numbers 0 to about 4.3 billion.</li><li><code>Int32</code> Whole numbers, roughly +/-2.1 billion.</li><li><code>UInt64</code> Very large non-negative whole numbers.</li><li><code>Int64</code> Very large whole numbers.</li><li><code>Float32</code> Decimal numbers with ~7 significant digits. The usual choice for measurements.</li><li><code>Float64</code> Decimal numbers with ~15 significant digits. Doubles file size versus Float32.</li><li><code>CInt16</code> Complex numbers with 16-bit integer parts (radar data).</li><li><code>CInt32</code> Complex numbers with 32-bit integer parts (radar data).</li><li><code>CFloat32</code> Complex numbers with 32-bit float parts (radar data).</li><li><code>CFloat64</code> Complex numbers with 64-bit float parts (radar data).</li></ul>
+      <p class="field-tip"><span class="tip-mark">Tip</span>Use Float32 when results have decimals; Byte when values are 0-255 classes or image colours.</p>
+      
+    </div><div class="field" id="opt-burn">
+      <div class="field-head"><h3 class="field-label">Fill value</h3><code class="flag">-burn &lt;value&gt;</code></div>
+      <p class="field-help">Value to fill a band with. Give one per band, or a single value for all bands.</p>
+      
+      
+      
+    </div><div class="field" id="opt-a-nodata">
+      <div class="field-head"><h3 class="field-label">Nodata value</h3><code class="flag">-a_nodata &lt;value&gt;</code></div>
+      <p class="field-help">Declare this value as nodata for every band.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Georeferencing</h2><div class="field" id="opt-a-srs">
+      <div class="field-head"><h3 class="field-label">Coordinate system</h3><code class="flag">-a_srs &lt;srs&gt;</code></div>
+      <p class="field-help">The CRS to record in the new raster.</p>
+      
+      
+      
+    </div><div class="field" id="opt-a-ullr">
+      <div class="field-head"><h3 class="field-label">Bounds</h3><code class="flag">-a_ullr &lt;upper-left_x&gt; &lt;upper-left_y&gt; &lt;lower-right_x&gt; &lt;lower-right_y&gt;</code></div>
+      <p class="field-help">Georeferenced corners of the raster: upper-left X and Y, then lower-right X and Y. Together with -outsize this sets the pixel size.</p>
+      
+      
+      
+    </div><div class="field" id="opt-if">
+      <div class="field-head"><h3 class="field-label">Template raster</h3><code class="flag">-if &lt;file&gt;</code></div>
+      <p class="field-help">Copy size, bands, data type, CRS, bounds and nodata from this existing raster. Any option you set explicitly overrides the template.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Output format</h2><div class="field" id="opt-of">
+      <div class="field-head"><h3 class="field-label">Output format</h3><code class="flag">-of &lt;format&gt;</code></div>
+      <p class="field-help">Which file format (GDAL driver) to write. If left out, GDAL guesses from the output file extension, falling back to GeoTIFF.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Use COG for a cloud-optimized GeoTIFF that web maps and cloud storage can read efficiently.</p>
+      
+    </div><div class="field" id="opt-co">
+      <div class="field-head"><h3 class="field-label">Creation option</h3><code class="flag">-co &lt;option&gt;</code></div>
+      <p class="field-help">A format-specific setting for the output raster, such as compression or tiling. Add one per setting.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>For GeoTIFF, COMPRESS=DEFLATE (or ZSTD) plus TILED=YES gives much smaller, faster files. BIGTIFF=IF_SAFER avoids the 4 GB limit.</p>
+      
+    </div><div class="field" id="opt-mo">
+      <div class="field-head"><h3 class="field-label">Metadata item</h3><code class="flag">-mo &lt;item&gt;</code></div>
+      <p class="field-help">Store a NAME=VALUE metadata item in the file. Repeat for several.</p>
+      
+      
+      
+    </div><div class="field" id="opt-q">
+      <div class="field-head"><h3 class="field-label">Quiet</h3><code class="flag" title="Also written --quiet">-q</code></div>
+      <p class="field-help">Don't print the progress bar or routine messages. Handy in scripts and batch jobs.</p>
+      
+      
+      <p class="field-gdal">Also written <code>--quiet</code>.</p>
+    </div></section><section class="group" data-expanded="true"><h2>General</h2><div class="field" id="opt-config">
+      <div class="field-head"><h3 class="field-label">Configuration option</h3><code class="flag">--config &lt;key=value&gt;</code></div>
+      <p class="field-help">Sets a GDAL configuration option for this run only, as KEY=VALUE. Used to tune caching, networking and driver behaviour.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>GDAL_CACHEMAX=1024 gives GDAL 1 GB of block cache. GDAL_NUM_THREADS=ALL_CPUS lets compression use every core. Older GDAL (before 3.8) writes this as --config KEY VALUE.</p>
+      
+    </div></section>
+    </section>
+    <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related</h2>
+      
+      <h3>In the new gdal CLI</h3><ul><li><a href="gdal-raster-create/"><code>gdal raster create</code>: Create a new raster</a></li></ul>
+      <h3>Similar tools</h3><ul><li><a href="gdal_translate/"><code>gdal_translate</code>: Convert &amp; subset rasters</a></li><li><a href="gdalwarp/"><code>gdalwarp</code>: Reproject, resample &amp; clip</a></li><li><a href="gdal_edit.py/"><code>gdal_edit.py</code>: Edit raster metadata in place</a></li><li><a href="gdaladdo/"><code>gdaladdo</code>: Build overviews (pyramids)</a></li><li><a href="gdal_rasterize/"><code>gdal_rasterize</code>: Burn vectors into a raster</a></li><li><a href="nearblack/"><code>nearblack</code>: Clean black/white collars</a></li></ul>
+    </section>
+    <footer class="site-foot">
+      <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" rel="noopener">GDAL</a> is the work of its many contributors.</p>
+      <p><a href="tools/">All GDAL tools and commands</a> · <a href="how-to/">GDAL how-to guides</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">Source on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" rel="noopener">Improve an explanation</a></p>
+    </footer>
+    </main>
+
+    <aside class="dock" aria-label="Your command"></aside>
+  </div>
+
+  <dialog class="paste-dialog" aria-labelledby="paste-title">
+    <form method="dialog" class="paste-form">
+      <h2 id="paste-title">Read a command</h2>
+      <p>Paste any GDAL or OGR command. It opens in the form with each part explained.</p>
+      <textarea name="cmd" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="gdalwarp -t_srs EPSG:3857 -r bilinear input.tif output.tif"></textarea>
+      <p class="paste-error" role="alert" hidden></p>
+      <div class="paste-actions">
+        <button class="text-btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="solid-btn" value="open" type="submit">Open in the form</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

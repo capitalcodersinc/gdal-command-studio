@@ -27,7 +27,7 @@ cd site && python3 -m http.server 8000
 
 ## Deploy
 
-`node scripts/build_pages.mjs` writes `site/`: every page as real HTML (one per tool, how-to guide and index), plus the assets, data, `sitemap.xml`, `404.html` and an Apache `.htaccess`. Upload the **contents** of `site/` to the folder the site is served from.
+`node scripts/build_pages.mjs` writes `site/`: every page as real HTML (one per tool, how-to guide and index), plus the assets, data, `sitemap.xml`, `404.html` and an Apache `.htaccess`. Upload the **contents** of `site/` to the folder the site is served from. `site/` is committed, so a fresh clone is ready to upload; rebuild and commit it whenever `data/` or `assets/` change.
 
 The build assumes https://capitalcoders.ca/gdal/. For another address, set `SITE_URL`:
 

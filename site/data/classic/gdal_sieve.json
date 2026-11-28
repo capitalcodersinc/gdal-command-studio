@@ -1,0 +1,204 @@
+{
+  "id": "gdal_sieve.py",
+  "title": "Remove small patches",
+  "category": "analysis",
+  "summary": "Removes small clumps of pixels (speckle) from a classified raster by merging them into their largest neighbour.",
+  "about": "gdal_sieve.py cleans up 'salt and pepper' noise in classified rasters such as land-cover maps. Any connected patch of same-valued pixels smaller than the threshold (-st) is replaced by the value of its largest neighbouring patch. Run it before gdal_polygonize.py to avoid thousands of tiny polygons.\n\nIt works on integer class rasters, not continuous data like elevation. If you don't give an output file, the input is modified in place - so pass an output name to keep your original. Modern equivalent: `gdal raster sieve`.",
+  "docs": "https://gdal.org/programs/gdal_sieve.html",
+  "modern": "gdal raster sieve",
+  "since": null,
+  "python": true,
+  "positionals": [
+    {
+      "name": "srcfile",
+      "label": "Input raster",
+      "kind": "input",
+      "required": true,
+      "repeat": false,
+      "placeholder": "landcover.tif",
+      "help": "The classified raster to clean. Only band 1 is processed."
+    },
+    {
+      "name": "dstfile",
+      "label": "Output raster",
+      "kind": "output",
+      "required": false,
+      "repeat": false,
+      "placeholder": "landcover_sieved.tif",
+      "help": "The cleaned raster to create. Leave empty to modify the input file in place."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Sieving",
+      "options": [
+        {
+          "flag": "-st",
+          "aliases": [],
+          "label": "Size threshold",
+          "help": "Patches with fewer pixels than this are removed and merged into a neighbour.",
+          "tip": "Think in area: with 10 m pixels, -st 100 removes patches under 1 hectare.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "pixels",
+              "type": "number",
+              "integer": true,
+              "min": 1,
+              "placeholder": "10"
+            }
+          ],
+          "default": "2",
+          "conflicts": [],
+          "example": "-st 10"
+        },
+        {
+          "flag": "-4",
+          "aliases": [],
+          "label": "4-connectedness",
+          "help": "Pixels only belong to the same patch if they touch along an edge. This is the default.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-8"
+          ],
+          "example": "-4"
+        },
+        {
+          "flag": "-8",
+          "aliases": [],
+          "label": "8-connectedness",
+          "help": "Pixels that touch diagonally also belong to the same patch, so fewer, larger patches are found.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-4"
+          ],
+          "example": "-8"
+        }
+      ]
+    },
+    {
+      "title": "Masking",
+      "options": [
+        {
+          "flag": "-mask",
+          "aliases": [],
+          "label": "Mask file",
+          "help": "Use the first band of this raster as a mask: only pixels where the mask is non-zero are sieved.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "file",
+              "type": "file",
+              "placeholder": "mask.tif"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-nomask"
+          ],
+          "example": "-mask mask.tif"
+        },
+        {
+          "flag": "-nomask",
+          "aliases": [],
+          "label": "Ignore built-in mask",
+          "help": "Don't use the input's own nodata or mask band; treat every pixel as valid.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-mask"
+          ],
+          "example": "-nomask"
+        }
+      ]
+    },
+    {
+      "title": "Output",
+      "options": [
+        {
+          "flag": "-of",
+          "aliases": [
+            "-f"
+          ],
+          "label": "Output format",
+          "help": "Which file format (GDAL driver) to write. If left out, GDAL guesses from the output file extension, falling back to GeoTIFF.",
+          "tip": "Use COG for a cloud-optimized GeoTIFF that web maps and cloud storage can read efficiently.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "raster",
+              "placeholder": "GTiff"
+            }
+          ],
+          "default": "GTiff",
+          "conflicts": [],
+          "example": "-of GTiff"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "-quiet"
+          ],
+          "label": "Quiet",
+          "help": "Don't print the progress bar or routine messages. Handy in scripts and batch jobs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "Remove small speckles from a land-cover map",
+      "why": "Patches smaller than 10 pixels are merged into their largest neighbour, cleaning up salt-and-pepper noise.",
+      "cmd": "gdal_sieve.py -st 10 landcover.tif landcover_sieved.tif"
+    },
+    {
+      "title": "Treat diagonal neighbours as one patch",
+      "why": "With -8, pixels touching only at corners count as connected, so thin diagonal features aren't broken up and removed.",
+      "cmd": "gdal_sieve.py -st 10 -8 landcover.tif landcover_sieved.tif"
+    },
+    {
+      "title": "Count only side-by-side pixels as connected",
+      "why": "With -4, corner-touching pixels are separate patches, so isolated diagonal specks get cleaned away more thoroughly.",
+      "cmd": "gdal_sieve.py -st 10 -4 landcover.tif landcover_sieved.tif"
+    },
+    {
+      "title": "Generalize a map before polygonizing",
+      "why": "A 100-pixel threshold (about 9 hectares at 30 m) removes larger clumps too, so polygonizing later gives far fewer shapes.",
+      "cmd": "gdal_sieve.py -st 100 landcover.tif landcover_generalized.tif"
+    },
+    {
+      "title": "Sieve only inside a study area",
+      "why": "Pixels where the mask is 0 are left untouched, so cleaning happens only within your area of interest.",
+      "cmd": "gdal_sieve.py -st 20 -mask study_area.tif landcover.tif landcover_sieved.tif"
+    },
+    {
+      "title": "Sieve a raster in place",
+      "why": "With no output file the input itself is edited, which saves disk space but overwrites your original, so keep a backup.",
+      "cmd": "gdal_sieve.py -st 10 landcover.tif"
+    }
+  ]
+}

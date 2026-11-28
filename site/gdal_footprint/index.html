@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <title>gdal_footprint examples: Outline of valid data</title>
+  <meta name="description" content="Traces the outline of a raster's actual data (ignoring nodata collars) and saves it as a polygon. 4 tested examples, 23 options explained.">
+  <link rel="canonical" href="https://capitalcoders.ca/gdal/gdal_footprint/">
+  <meta name="theme-color" content="#edf1ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121c21" media="(prefers-color-scheme: dark)">
+  <meta property="og:site_name" content="GDAL Command Studio">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="gdal_footprint examples: Outline of valid data">
+  <meta property="og:description" content="Traces the outline of a raster's actual data (ignoring nodata collars) and saves it as a polygon. 4 tested examples, 23 options explained.">
+  <meta property="og:url" content="https://capitalcoders.ca/gdal/gdal_footprint/">
+  <meta property="og:image" content="https://capitalcoders.ca/gdal/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="modulepreload" href="assets/js/app.js">
+  <script>
+    (function () {
+      var t = localStorage.getItem('gcs-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"gdal_footprint: Outline of valid data","description":"Traces the outline of a raster's actual data (ignoring nodata collars) and saves it as a polygon.","url":"https://capitalcoders.ca/gdal/gdal_footprint/","dateModified":"2026-11-28","inLanguage":"en","isPartOf":{"@id":"https://capitalcoders.ca/gdal/#website"},"about":{"@type":"SoftwareApplication","name":"GDAL","url":"https://gdal.org","applicationCategory":"GIS software"},"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GDAL Command Studio","item":"https://capitalcoders.ca/gdal/"},{"@type":"ListItem","position":2,"name":"Vector data","item":"https://capitalcoders.ca/gdal/tools/"},{"@type":"ListItem","position":3,"name":"gdal_footprint","item":"https://capitalcoders.ca/gdal/gdal_footprint/"}]}]}</script>
+</head>
+<body data-view="tool">
+  <a class="skip" href="/gdal/gdal_footprint/#main">Skip to the content</a>
+  <header class="topbar">
+    <button class="icon-btn rail-toggle" type="button" aria-controls="rail" aria-expanded="false" title="Show tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Tools</span>
+    </button>
+    <a class="wordmark" href="./">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 22c4-6 8-2 12-8s9-4 12-8" />
+        <path d="M4 27c5-5 9-1 13-6s8-3 11-6" />
+        <path d="M4 17c3-5 7-3 10-8s7-4 10-5" />
+      </svg>
+      <span>GDAL <b>Command Studio</b></span>
+    </a>
+    <nav class="top-actions" aria-label="Site">
+      <a class="text-btn" href="how-to/">Guides</a>
+      <a class="text-btn" href="tools/">All tools</a>
+      <button class="text-btn" type="button" data-action="paste">Paste a command</button>
+      <a class="text-btn" href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      <button class="icon-btn" type="button" data-action="theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <span class="sr-only">Switch theme</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Tools">
+      <nav class="rail-nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="how-to/">How-to guides</a>
+        <a href="tools/">All tools</a>
+        <button type="button" data-action="paste">Paste a command</button>
+        <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      </nav>
+      <div class="catalog-switch" role="tablist" aria-label="Which commands">
+        <button role="tab" type="button" data-catalog="classic" aria-selected="true">Classic tools</button>
+        <button role="tab" type="button" data-catalog="modern" aria-selected="false">New <code>gdal</code> CLI</button>
+      </div>
+      <label class="rail-search">
+        <span class="sr-only">Find a tool</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" placeholder="Find a tool" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <kbd>/</kbd>
+      </label>
+      <nav class="rail-list" aria-label="Tool list"><section><h2>Inspect</h2><ul><li><a href="gdalinfo/"><span class="rail-title">Inspect a raster</span><code>gdalinfo</code></a></li><li><a href="ogrinfo/"><span class="rail-title">Inspect vector data</span><code>ogrinfo</code></a></li><li><a href="gdallocationinfo/"><span class="rail-title">Read pixel values at a point</span><code>gdallocationinfo</code></a></li></ul></section><section><h2>Convert &amp; reproject rasters</h2><ul><li><a href="gdal_translate/"><span class="rail-title">Convert &amp; subset rasters</span><code>gdal_translate</code></a></li><li><a href="gdalwarp/"><span class="rail-title">Reproject, resample &amp; clip</span><code>gdalwarp</code></a></li><li><a href="gdal_edit.py/"><span class="rail-title">Edit raster metadata in place</span><code>gdal_edit.py</code></a></li><li><a href="gdal_create/"><span class="rail-title">Create an empty raster</span><code>gdal_create</code></a></li><li><a href="gdaladdo/"><span class="rail-title">Build overviews (pyramids)</span><code>gdaladdo</code></a></li><li><a href="gdal_rasterize/"><span class="rail-title">Burn vectors into a raster</span><code>gdal_rasterize</code></a></li><li><a href="nearblack/"><span class="rail-title">Clean black/white collars</span><code>nearblack</code></a></li></ul></section><section><h2>Mosaics, VRTs &amp; overviews</h2><ul><li><a href="gdalbuildvrt/"><span class="rail-title">Build a virtual mosaic (VRT)</span><code>gdalbuildvrt</code></a></li><li><a href="gdal_merge.py/"><span class="rail-title">Merge rasters into one file</span><code>gdal_merge.py</code></a></li><li><a href="gdaltindex/"><span class="rail-title">Raster tile index</span><code>gdaltindex</code></a></li><li><a href="ogrtindex/"><span class="rail-title">Build a vector tile index</span><code>ogrtindex</code></a></li></ul></section><section><h2>Terrain &amp; elevation</h2><ul><li><a href="gdaldem/"><span class="rail-title">Terrain analysis (hillshade, slope…)</span><code>gdaldem</code></a></li><li><a href="gdal_contour/"><span class="rail-title">Contour lines from a DEM</span><code>gdal_contour</code></a></li><li><a href="gdal_viewshed/"><span class="rail-title">Line-of-sight visibility</span><code>gdal_viewshed</code></a></li></ul></section><section><h2>Raster analysis</h2><ul><li><a href="gdal_fillnodata.py/"><span class="rail-title">Fill gaps (nodata)</span><code>gdal_fillnodata.py</code></a></li><li><a href="gdal_calc.py/"><span class="rail-title">Raster calculator</span><code>gdal_calc.py</code></a></li><li><a href="gdal_proximity.py/"><span class="rail-title">Distance-to-feature raster</span><code>gdal_proximity.py</code></a></li><li><a href="gdal_sieve.py/"><span class="rail-title">Remove small patches</span><code>gdal_sieve.py</code></a></li><li><a href="gdal_grid/"><span class="rail-title">Interpolate points to a grid</span><code>gdal_grid</code></a></li><li><a href="ogr_layer_algebra.py/"><span class="rail-title">Overlay two vector layers</span><code>ogr_layer_algebra.py</code></a></li><li><a href="ogrlineref/"><span class="rail-title">Linear referencing</span><code>ogrlineref</code></a></li></ul></section><section><h2>Tiles &amp; indexes</h2><ul><li><a href="gdal_retile.py/"><span class="rail-title">Split into tiles &amp; pyramids</span><code>gdal_retile.py</code></a></li><li><a href="gdal2tiles.py/"><span class="rail-title">Web map tiles (XYZ/TMS)</span><code>gdal2tiles.py</code></a></li></ul></section><section><h2>Vector data</h2><ul><li><a href="gdal_polygonize.py/"><span class="rail-title">Raster to polygons</span><code>gdal_polygonize.py</code></a></li><li><a href="gdal_footprint/" aria-current="page"><span class="rail-title">Outline of valid data</span><code>gdal_footprint</code></a></li><li><a href="ogr2ogr/"><span class="rail-title">Convert &amp; transform vector data</span><code>ogr2ogr</code></a></li><li><a href="ogrmerge.py/"><span class="rail-title">Merge vector files</span><code>ogrmerge.py</code></a></li></ul></section><section><h2>Coordinates &amp; projections</h2><ul><li><a href="gdalsrsinfo/"><span class="rail-title">Describe a coordinate system</span><code>gdalsrsinfo</code></a></li><li><a href="gdaltransform/"><span class="rail-title">Convert coordinates</span><code>gdaltransform</code></a></li></ul></section></nav>
+      <p class="rail-foot">32 classic tools and 116 <code>gdal</code> commands, from GDAL 3.13.3.</p>
+    </aside>
+    <div class="rail-backdrop" hidden></div>
+
+    <main id="main" class="main" tabindex="-1">
+<header class="tool-head">
+      <p class="tool-kind">Vector data</p>
+      <h1><code class="h1-prog">gdal_footprint</code><span class="h1-title">Outline of valid data</span></h1>
+      <p class="tool-prog"><span class="badge">GDAL 3.8+</span></p>
+      <p class="tool-summary">Traces the outline of a raster's actual data (ignoring nodata collars) and saves it as a polygon.</p>
+      <details class="tool-about"><summary>When to use it</summary><p>gdal_footprint computes the true footprint of a raster - the shape covered by valid pixels, not just its bounding rectangle - and writes it to a vector file. Useful for catalogues, coverage maps, or clipping other data to where imagery actually exists. Valid pixels are defined by the raster's mask: nodata value, alpha band or mask band.</p><p>Output is in georeferenced coordinates by default (EPSG:4326 for GeoJSON). Use -simplify and -max_points to keep outlines light, and -convex_hull for a simple enclosing shape. Modern equivalent: `gdal raster footprint`.</p></details>
+      <p class="tool-links"><a href="https://gdal.org/programs/gdal_footprint.html" rel="noopener">GDAL documentation</a><a href="gdal-raster-footprint/">Same job in the new CLI: gdal raster footprint</a></p>
+    </header>
+    <details class="examples" open>
+      <summary><h2>gdal_footprint examples</h2><span class="examples-count">4 to try</span></summary>
+      <p class="examples-note">Choose one to load it into the form, then change the file names to your own.</p>
+      <ul class="examples-list"><li><a href="gdal_footprint/?cmd=gdal_footprint%20dem.tif%20footprint.gpkg" data-example="gdal_footprint dem.tif footprint.gpkg"><span class="example-title">Outline where a raster has data</span><span class="example-why">Draws a polygon around all valid pixels, ignoring nodata, and saves it to a GeoPackage.</span><code class="example-cmd"><span class="tok tok-program">gdal_footprint</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">footprint.gpkg</span></code></a></li><li><a href="gdal_footprint/?cmd=gdal_footprint%20-t_srs%20EPSG%3A4326%20-of%20GeoJSON%20dem.tif%20footprint.geojson" data-example="gdal_footprint -t_srs EPSG:4326 -of GeoJSON dem.tif footprint.geojson"><span class="example-title">Make a GeoJSON footprint in longitude and latitude</span><span class="example-why">Reprojects the outline to WGS84 and writes GeoJSON, ready for a web map.</span><code class="example-cmd"><span class="tok tok-program">gdal_footprint</span> <span class="tok tok-flag">-t_srs</span> <span class="tok tok-value">EPSG:4326</span> <span class="tok tok-flag">-of</span> <span class="tok tok-value">GeoJSON</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">footprint.geojson</span></code></a></li><li><a href="gdal_footprint/?cmd=gdal_footprint%20-srcnodata%200%20-simplify%205%20ortho.tif%20footprint.gpkg" data-example="gdal_footprint -srcnodata 0 -simplify 5 ortho.tif footprint.gpkg"><span class="example-title">Trace an image that has no nodata set</span><span class="example-why">Treats black (0) pixels as empty and simplifies the outline to 5 map units so it has fewer vertices.</span><code class="example-cmd"><span class="tok tok-program">gdal_footprint</span> <span class="tok tok-flag">-srcnodata</span> <span class="tok tok-value">0</span> <span class="tok tok-flag">-simplify</span> <span class="tok tok-value">5</span> <span class="tok tok-input">ortho.tif</span> <span class="tok tok-output">footprint.gpkg</span></code></a></li><li><a href="gdal_footprint/?cmd=gdal_footprint%20-srcnodata%200%20-convex_hull%20-lyr_name%20outline%20-overwrite%20ortho.tif%20footprint.gpkg" data-example="gdal_footprint -srcnodata 0 -convex_hull -lyr_name outline -overwrite ortho.tif footprint.gpkg"><span class="example-title">Get a simple convex outline in a named layer</span><span class="example-why">Wraps all non-black pixels in one convex polygon, writes it to a layer called 'outline' and replaces any earlier output.</span><code class="example-cmd"><span class="tok tok-program">gdal_footprint</span> <span class="tok tok-flag">-srcnodata</span> <span class="tok tok-value">0</span> <span class="tok tok-flag">-convex_hull</span> <span class="tok tok-flag">-lyr_name</span> <span class="tok tok-value">outline</span> <span class="tok tok-flag">-overwrite</span> <span class="tok tok-input">ortho.tif</span> <span class="tok tok-output">footprint.gpkg</span></code></a></li></ul>
+    </details>
+    <section class="ref" aria-labelledby="ref-h">
+      <h2 id="ref-h">gdal_footprint options</h2>
+      <p class="ref-intro">23 options, each explained below. Usage:</p>
+      <pre class="usage"><code>gdal_footprint [options] &lt;input_raster&gt; &lt;output_vector&gt;</code></pre>
+      <section class="group" data-expanded="true"><h2>Inputs &amp; outputs</h2><div class="field field-input" id="opt-pos-src-filename">
+      <div class="field-head"><h3 class="field-label">Input raster</h3><code class="flag">input</code><span class="req">Required</span></div>
+      <p class="field-help">The raster whose footprint to compute.</p>
+      
+      
+      
+    </div><div class="field field-output" id="opt-pos-dst-filename">
+      <div class="field-head"><h3 class="field-label">Output vector</h3><code class="flag">output</code><span class="req">Required</span></div>
+      <p class="field-help">The vector file to write (appended to if it exists, unless -overwrite).</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Valid pixels</h2><div class="field" id="opt-b">
+      <div class="field-head"><h3 class="field-label">Band</h3><code class="flag">-b &lt;band&gt;</code></div>
+      <p class="field-help">Which band(s) to consider. Repeat for several. Default: all bands.</p>
+      
+      
+      
+    </div><div class="field" id="opt-combine-bands">
+      <div class="field-head"><h3 class="field-label">Combine bands</h3><code class="flag">-combine_bands &lt;mode&gt;</code></div>
+      <p class="field-help">How the masks of several bands are merged into one footprint.</p>
+      <ul class="ref-choices"><li><code>union</code> Default. A pixel is valid if any band has data.</li><li><code>intersection</code> A pixel is valid only if all bands have data.</li></ul>
+      
+      
+    </div><div class="field" id="opt-srcnodata">
+      <div class="field-head"><h3 class="field-label">Input nodata value(s)</h3><code class="flag">-srcnodata &lt;values&gt;</code></div>
+      <p class="field-help">Treat this value as empty, overriding the file's own nodata. Give several space-separated values (in quotes) for one per band.</p>
+      
+      
+      
+    </div><div class="field" id="opt-ovr">
+      <div class="field-head"><h3 class="field-label">Overview level</h3><code class="flag">-ovr &lt;index&gt;</code></div>
+      <p class="field-help">Compute from an overview (a pre-built lower-resolution copy) instead of full resolution. Much faster on big rasters; 0 is the first overview.</p>
+      
+      
+      
+    </div><div class="field" id="opt-oo">
+      <div class="field-head"><h3 class="field-label">Open option</h3><code class="flag">-oo &lt;option&gt;</code></div>
+      <p class="field-help">A format-specific setting used when opening the input, e.g. how to read a CSV's coordinate columns. Add one per setting.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Geometry</h2><div class="field" id="opt-t-srs">
+      <div class="field-head"><h3 class="field-label">Target CRS</h3><code class="flag">-t_srs &lt;srs&gt;</code></div>
+      <p class="field-help">Reproject the footprint into this coordinate system.</p>
+      
+      
+      
+    </div><div class="field" id="opt-t-cs">
+      <div class="field-head"><h3 class="field-label">Coordinate space</h3><code class="flag">-t_cs &lt;space&gt;</code></div>
+      <p class="field-help">Whether output coordinates are geographic/projected or pixel/line.</p>
+      <ul class="ref-choices"><li><code>georef</code> Default. Map coordinates.</li><li><code>pixel</code> Pixel column/row coordinates.</li></ul>
+      
+      
+    </div><div class="field" id="opt-simplify">
+      <div class="field-head"><h3 class="field-label">Simplify tolerance</h3><code class="flag">-simplify &lt;tolerance&gt;</code></div>
+      <p class="field-help">Remove vertices that deviate less than this distance (in output units), giving a lighter, smoother outline.</p>
+      
+      
+      
+    </div><div class="field" id="opt-max-points">
+      <div class="field-head"><h3 class="field-label">Maximum points</h3><code class="flag">-max_points &lt;count&gt;</code></div>
+      <p class="field-help">Cap on the number of vertices per footprint; simplifies further if needed. Default 100. Use 'unlimited' for full detail.</p>
+      
+      
+      
+    </div><div class="field" id="opt-densify">
+      <div class="field-head"><h3 class="field-label">Densify distance</h3><code class="flag">-densify &lt;distance&gt;</code></div>
+      <p class="field-help">Add vertices so no two consecutive points are farther apart than this. Keeps edges accurate when reprojecting.</p>
+      
+      
+      
+    </div><div class="field" id="opt-min-ring-area">
+      <div class="field-head"><h3 class="field-label">Minimum ring area</h3><code class="flag">-min_ring_area &lt;area&gt;</code></div>
+      <p class="field-help">Drop polygons and holes smaller than this area (in output units squared) - removes specks of data or nodata.</p>
+      
+      
+      
+    </div><div class="field" id="opt-convex-hull">
+      <div class="field-head"><h3 class="field-label">Convex hull</h3><code class="flag">-convex_hull</code></div>
+      <p class="field-help">Output the simplest convex shape enclosing all valid data, instead of the exact outline.</p>
+      
+      
+      
+    </div><div class="field" id="opt-split-polys">
+      <div class="field-head"><h3 class="field-label">Split multipolygons</h3><code class="flag">-split_polys</code></div>
+      <p class="field-help">Write each separate patch of data as its own feature instead of one multipolygon.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Output</h2><div class="field" id="opt-of">
+      <div class="field-head"><h3 class="field-label">Output format</h3><code class="flag">-of &lt;format&gt;</code></div>
+      <p class="field-help">Which vector format (OGR driver) to write. If left out, GDAL guesses from the output file extension.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>GeoPackage (GPKG) is a safe modern default; use ESRI Shapefile only when another tool insists on it.</p>
+      
+    </div><div class="field" id="opt-lyr-name">
+      <div class="field-head"><h3 class="field-label">Layer name</h3><code class="flag">-lyr_name &lt;name&gt;</code></div>
+      <p class="field-help">Name of the output layer.</p>
+      
+      
+      
+    </div><div class="field" id="opt-location-field-name">
+      <div class="field-head"><h3 class="field-label">Location field name</h3><code class="flag">-location_field_name &lt;field&gt;</code></div>
+      <p class="field-help">Name of the attribute storing the input raster's path. Default &quot;location&quot;.</p>
+      
+      
+      
+    </div><div class="field" id="opt-no-location">
+      <div class="field-head"><h3 class="field-label">No location field</h3><code class="flag">-no_location</code></div>
+      <p class="field-help">Don't store the input raster's path.</p>
+      
+      
+      
+    </div><div class="field" id="opt-write-absolute-path">
+      <div class="field-head"><h3 class="field-label">Absolute path</h3><code class="flag">-write_absolute_path</code></div>
+      <p class="field-help">Store the full path of the input raster rather than the path as typed.</p>
+      
+      
+      
+    </div><div class="field" id="opt-overwrite">
+      <div class="field-head"><h3 class="field-label">Overwrite layer</h3><code class="flag">-overwrite</code></div>
+      <p class="field-help">Replace the output layer if it exists instead of appending.</p>
+      
+      
+      
+    </div><div class="field" id="opt-lco">
+      <div class="field-head"><h3 class="field-label">Layer creation option</h3><code class="flag">-lco &lt;option&gt;</code></div>
+      <p class="field-help">A format-specific setting for the output vector layer, e.g. the geometry column name or spatial index. Add one per setting.</p>
+      
+      
+      
+    </div><div class="field" id="opt-dsco">
+      <div class="field-head"><h3 class="field-label">Dataset creation option</h3><code class="flag">-dsco &lt;option&gt;</code></div>
+      <p class="field-help">A format-specific setting for the output vector file as a whole (rather than one layer). Add one per setting.</p>
+      
+      
+      
+    </div><div class="field" id="opt-q">
+      <div class="field-head"><h3 class="field-label">Quiet</h3><code class="flag" title="Also written --quiet">-q</code></div>
+      <p class="field-help">Don't print the progress bar or routine messages. Handy in scripts and batch jobs.</p>
+      
+      
+      <p class="field-gdal">Also written <code>--quiet</code>.</p>
+    </div></section><section class="group" data-expanded="true"><h2>General</h2><div class="field" id="opt-config">
+      <div class="field-head"><h3 class="field-label">Configuration option</h3><code class="flag">--config &lt;key=value&gt;</code></div>
+      <p class="field-help">Sets a GDAL configuration option for this run only, as KEY=VALUE. Used to tune caching, networking and driver behaviour.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>GDAL_CACHEMAX=1024 gives GDAL 1 GB of block cache. GDAL_NUM_THREADS=ALL_CPUS lets compression use every core. Older GDAL (before 3.8) writes this as --config KEY VALUE.</p>
+      
+    </div></section>
+    </section>
+    <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related</h2>
+      
+      <h3>In the new gdal CLI</h3><ul><li><a href="gdal-raster-footprint/"><code>gdal raster footprint</code>: Outline the data area of a raster</a></li></ul>
+      <h3>Similar tools</h3><ul><li><a href="gdal_polygonize.py/"><code>gdal_polygonize.py</code>: Raster to polygons</a></li><li><a href="ogr2ogr/"><code>ogr2ogr</code>: Convert &amp; transform vector data</a></li><li><a href="ogrmerge.py/"><code>ogrmerge.py</code>: Merge vector files</a></li></ul>
+    </section>
+    <footer class="site-foot">
+      <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" rel="noopener">GDAL</a> is the work of its many contributors.</p>
+      <p><a href="tools/">All GDAL tools and commands</a> · <a href="how-to/">GDAL how-to guides</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">Source on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" rel="noopener">Improve an explanation</a></p>
+    </footer>
+    </main>
+
+    <aside class="dock" aria-label="Your command"></aside>
+  </div>
+
+  <dialog class="paste-dialog" aria-labelledby="paste-title">
+    <form method="dialog" class="paste-form">
+      <h2 id="paste-title">Read a command</h2>
+      <p>Paste any GDAL or OGR command. It opens in the form with each part explained.</p>
+      <textarea name="cmd" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="gdalwarp -t_srs EPSG:3857 -r bilinear input.tif output.tif"></textarea>
+      <p class="paste-error" role="alert" hidden></p>
+      <div class="paste-actions">
+        <button class="text-btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="solid-btn" value="open" type="submit">Open in the form</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

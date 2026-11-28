@@ -1,0 +1,610 @@
+{
+  "id": "gdal_calc.py",
+  "title": "Raster calculator",
+  "category": "analysis",
+  "summary": "Does maths on rasters pixel by pixel, e.g. NDVI, thresholds, masks or differences, using numpy formulas.",
+  "about": "gdal_calc.py is a raster calculator. You give each input a letter (-A, -B, …) and write a formula with --calc, such as \"(B-A)/(B+A)\" for NDVI or \"A*(A>0)\" to blank out negatives. The formula is evaluated for every pixel with numpy, so any numpy function (sqrt, log10, where, logical_and…) is available.\n\nAll inputs must cover the same grid (same size and pixel size) unless you use --extent or --projwin. Output is a new raster. Watch the output type: integer inputs give integer maths unless you set --type=Float32. Modern equivalent: `gdal raster calc`.",
+  "docs": "https://gdal.org/programs/gdal_calc.html",
+  "modern": "gdal raster calc",
+  "since": null,
+  "python": true,
+  "positionals": [],
+  "groups": [
+    {
+      "title": "Formula & output",
+      "options": [
+        {
+          "flag": "--calc",
+          "aliases": [],
+          "label": "Formula",
+          "help": "The calculation to run on every pixel, written in numpy syntax using the input letters. Repeat the option to create a multi-band output (one band per formula).",
+          "tip": "Examples: A+B · (A+B)/2 · A*(A>0) (zero out negatives) · where(A>100, 1, 0) (threshold to 0/1) · (B.astype(float)-A)/(B+A) (NDVI with decimals) · logical_and(A>=10, A<=20) · log10(A) · numpy.maximum(A,B) · average(A,axis=0) (mean of several files given to -A).",
+          "essential": true,
+          "repeat": true,
+          "args": [
+            {
+              "name": "expression",
+              "type": "expr",
+              "placeholder": "(B-A)/(B+A)"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "--calc=\"A+B\"",
+          "joiner": "=",
+          "required": true
+        },
+        {
+          "flag": "--outfile",
+          "aliases": [],
+          "label": "Output file",
+          "help": "The raster file to create with the result. Required.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "file",
+              "type": "file",
+              "placeholder": "result.tif"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "--outfile=result.tif",
+          "joiner": "=",
+          "required": true
+        },
+        {
+          "flag": "--type",
+          "aliases": [],
+          "label": "Output data type",
+          "help": "Number type of the output pixels. If you don't set it, the output uses the input's type, which can silently truncate decimals or overflow.",
+          "tip": "Ratios and indices like NDVI need Float32. 0/1 masks fit in Byte.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "type",
+              "type": "enum",
+              "choices": [
+                "Byte",
+                "Int8",
+                "UInt16",
+                "Int16",
+                "UInt32",
+                "Int32",
+                "UInt64",
+                "Int64",
+                "Float16",
+                "Float32",
+                "Float64",
+                "CInt16",
+                "CInt32",
+                "CFloat16",
+                "CFloat32",
+                "CFloat64"
+              ],
+              "choiceHelp": {
+                "Byte": "Whole numbers 0-255. Smallest files; right for images, masks and classes.",
+                "Int8": "Whole numbers -128 to 127.",
+                "UInt16": "Whole numbers 0-65,535. Common for satellite imagery.",
+                "Int16": "Whole numbers -32,768 to 32,767. Common for elevation in metres.",
+                "UInt32": "Whole numbers 0 to about 4.3 billion.",
+                "Int32": "Whole numbers, roughly +/-2.1 billion.",
+                "UInt64": "Very large non-negative whole numbers.",
+                "Int64": "Very large whole numbers.",
+                "Float16": "Half-precision decimals (~3 significant digits). Very compact but few tools read it.",
+                "Float32": "Decimal numbers with ~7 significant digits. The usual choice for measurements.",
+                "Float64": "Decimal numbers with ~15 significant digits. Doubles file size versus Float32.",
+                "CInt16": "Complex numbers with 16-bit integer parts (radar data).",
+                "CInt32": "Complex numbers with 32-bit integer parts (radar data).",
+                "CFloat16": "Complex numbers with 16-bit float parts.",
+                "CFloat32": "Complex numbers with 32-bit float parts (radar data).",
+                "CFloat64": "Complex numbers with 64-bit float parts (radar data)."
+              }
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "--type=Float32",
+          "joiner": "="
+        },
+        {
+          "flag": "--NoDataValue",
+          "aliases": [],
+          "label": "Output nodata value",
+          "help": "The value written for pixels where any input is nodata, and declared as the output's nodata. Use 'none' to write no nodata value at all.",
+          "tip": "Pick a value that can't appear in real results and fits the output type (e.g. 0 or 255 for Byte, -9999 for Float32).",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "value",
+              "type": "string",
+              "placeholder": "-9999"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "--NoDataValue=-9999",
+          "joiner": "="
+        },
+        {
+          "flag": "--allBands",
+          "aliases": [],
+          "label": "Process all bands of",
+          "help": "Run the formula on every band of the given input letter, producing a multi-band output with the same number of bands.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "letter",
+              "type": "string",
+              "placeholder": "A"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "--allBands=A",
+          "joiner": "="
+        },
+        {
+          "flag": "--overwrite",
+          "aliases": [],
+          "label": "Overwrite output",
+          "help": "Replace the output file if it already exists. Without this, an existing output is an error.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "--overwrite"
+        }
+      ]
+    },
+    {
+      "title": "Inputs",
+      "options": [
+        {
+          "flag": "-A",
+          "aliases": [],
+          "label": "Input A",
+          "help": "A raster to use in the formula under the name A. Most calculations need at least this one.",
+          "tip": "You can give several files after one letter (e.g. -A a.tif b.tif c.tif) and then reduce them with numpy, e.g. --calc=\"average(A,axis=0)\".",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "file",
+              "type": "file",
+              "placeholder": "input_a.tif"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-A input_a.tif"
+        },
+        {
+          "flag": "--A_band",
+          "aliases": [],
+          "label": "Band for A",
+          "help": "Which band of input A to read. Defaults to band 1.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "band",
+              "type": "bands",
+              "placeholder": "1"
+            }
+          ],
+          "default": "1",
+          "conflicts": [],
+          "example": "--A_band 1"
+        },
+        {
+          "flag": "-B",
+          "aliases": [],
+          "label": "Input B",
+          "help": "A raster to use in the formula under the name B. Leave empty if your formula doesn't use it.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "file",
+              "type": "file",
+              "placeholder": "input_b.tif"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-B input_b.tif"
+        },
+        {
+          "flag": "--B_band",
+          "aliases": [],
+          "label": "Band for B",
+          "help": "Which band of input B to read. Defaults to band 1.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "band",
+              "type": "bands",
+              "placeholder": "1"
+            }
+          ],
+          "default": "1",
+          "conflicts": [],
+          "example": "--B_band 1"
+        },
+        {
+          "flag": "-C",
+          "aliases": [],
+          "label": "Input C",
+          "help": "A raster to use in the formula under the name C. Leave empty if your formula doesn't use it.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "file",
+              "type": "file",
+              "placeholder": "input_c.tif"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-C input_c.tif"
+        },
+        {
+          "flag": "--C_band",
+          "aliases": [],
+          "label": "Band for C",
+          "help": "Which band of input C to read. Defaults to band 1.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "band",
+              "type": "bands",
+              "placeholder": "1"
+            }
+          ],
+          "default": "1",
+          "conflicts": [],
+          "example": "--C_band 1"
+        },
+        {
+          "flag": "-D",
+          "aliases": [],
+          "label": "Input D",
+          "help": "A raster to use in the formula under the name D. Leave empty if your formula doesn't use it.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "file",
+              "type": "file",
+              "placeholder": "input_d.tif"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-D input_d.tif"
+        },
+        {
+          "flag": "--D_band",
+          "aliases": [],
+          "label": "Band for D",
+          "help": "Which band of input D to read. Defaults to band 1.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "band",
+              "type": "bands",
+              "placeholder": "1"
+            }
+          ],
+          "default": "1",
+          "conflicts": [],
+          "example": "--D_band 1"
+        },
+        {
+          "flag": "-E",
+          "aliases": [],
+          "label": "Input E",
+          "help": "A raster to use in the formula under the name E. Leave empty if your formula doesn't use it.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "file",
+              "type": "file",
+              "placeholder": "input_e.tif"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-E input_e.tif"
+        },
+        {
+          "flag": "--E_band",
+          "aliases": [],
+          "label": "Band for E",
+          "help": "Which band of input E to read. Defaults to band 1.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "band",
+              "type": "bands",
+              "placeholder": "1"
+            }
+          ],
+          "default": "1",
+          "conflicts": [],
+          "example": "--E_band 1"
+        },
+        {
+          "flag": "-F",
+          "aliases": [],
+          "label": "Input F",
+          "help": "A raster to use in the formula under the name F. Leave empty if your formula doesn't use it.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "file",
+              "type": "file",
+              "placeholder": "input_f.tif"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-F input_f.tif"
+        },
+        {
+          "flag": "--F_band",
+          "aliases": [],
+          "label": "Band for F",
+          "help": "Which band of input F to read. Defaults to band 1.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "band",
+              "type": "bands",
+              "placeholder": "1"
+            }
+          ],
+          "default": "1",
+          "conflicts": [],
+          "example": "--F_band 1"
+        }
+      ]
+    },
+    {
+      "title": "Nodata & extent",
+      "options": [
+        {
+          "flag": "--hideNoData",
+          "aliases": [],
+          "label": "Ignore input nodata",
+          "help": "Treat the inputs' nodata values as ordinary numbers and run the formula on them too. Normally pixels that are nodata in any input stay nodata in the output.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "--hideNoData"
+        },
+        {
+          "flag": "--extent",
+          "aliases": [],
+          "label": "Mixed-extent handling",
+          "help": "What to do when the inputs don't cover exactly the same area or grid.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "mode",
+              "type": "enum",
+              "choices": [
+                "ignore",
+                "fail",
+                "union",
+                "intersect"
+              ],
+              "choiceHelp": {
+                "ignore": "Default. Assume they line up and use pixel positions only (no checks).",
+                "fail": "Stop with an error if the geotransforms differ.",
+                "union": "Output covers the combined area of all inputs; gaps are nodata.",
+                "intersect": "Output covers only the area where all inputs overlap."
+              }
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "--projwin"
+          ],
+          "example": "--extent=intersect",
+          "joiner": "="
+        },
+        {
+          "flag": "--projwin",
+          "aliases": [],
+          "label": "Output window",
+          "help": "Only calculate within this rectangle, given in georeferenced coordinates (upper-left X/Y, lower-right X/Y).",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "ulx",
+              "type": "number",
+              "label": "Upper-left X"
+            },
+            {
+              "name": "uly",
+              "type": "number",
+              "label": "Upper-left Y"
+            },
+            {
+              "name": "lrx",
+              "type": "number",
+              "label": "Lower-right X"
+            },
+            {
+              "name": "lry",
+              "type": "number",
+              "label": "Lower-right Y"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "--extent"
+          ],
+          "example": "--projwin 500000 4100000 510000 4090000"
+        },
+        {
+          "flag": "--projectionCheck",
+          "aliases": [],
+          "label": "Check projections",
+          "help": "Stop with an error if the inputs are not all in the same coordinate reference system. Off by default, so mismatched CRSs go unnoticed.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "--projectionCheck"
+        }
+      ]
+    },
+    {
+      "title": "Output format",
+      "options": [
+        {
+          "flag": "--format",
+          "aliases": [],
+          "label": "Output format",
+          "help": "Which raster format (GDAL driver) to write. If left out, it is guessed from the output extension.",
+          "tip": "Use COG for a cloud-optimized GeoTIFF.",
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "raster",
+              "placeholder": "GTiff"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "--format=GTiff",
+          "joiner": "="
+        },
+        {
+          "flag": "--co",
+          "aliases": [
+            "--creation-option"
+          ],
+          "label": "Creation option",
+          "help": "A format-specific setting for the output, such as compression. Add one per setting.",
+          "tip": "For GeoTIFF, --co COMPRESS=DEFLATE --co TILED=YES keeps results small.",
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "creation",
+              "placeholder": "COMPRESS=DEFLATE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "--co COMPRESS=DEFLATE"
+        },
+        {
+          "flag": "--color-table",
+          "aliases": [],
+          "label": "Colour table file",
+          "help": "Attach a colour palette to the output (single-band Byte/UInt16 output), so classes display in colour. Give a file GDAL can read a colour table from, e.g. a palette .txt or a raster that has one.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "file",
+              "type": "file",
+              "placeholder": "palette.txt"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "--color-table=palette.txt",
+          "joiner": "="
+        },
+        {
+          "flag": "--quiet",
+          "aliases": [],
+          "label": "Quiet",
+          "help": "Don't print the progress bar.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "--quiet"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "Convert elevations from metres to feet",
+      "why": "Does simple maths on every pixel, here multiplying each height by 3.28084.",
+      "cmd": "gdal_calc.py -A dem.tif --outfile=dem_feet.tif --calc=\"A*3.28084\""
+    },
+    {
+      "title": "Make a mask of high ground",
+      "why": "Turns elevation into a yes/no raster: 1 where the ground is above 500 m, 0 elsewhere.",
+      "cmd": "gdal_calc.py -A dem.tif --outfile=high_ground.tif --calc=\"A>500\" --type=Byte"
+    },
+    {
+      "title": "Calculate NDVI from red and near-infrared files",
+      "why": "NDVI measures how green and healthy vegetation is, from -1 to 1, using two separate band files.",
+      "cmd": "gdal_calc.py -A nir.tif -B red.tif --outfile=ndvi.tif --calc=\"(A.astype(float)-B)/(A.astype(float)+B)\" --type=Float32 --NoDataValue=-9999"
+    },
+    {
+      "title": "Calculate NDVI from bands of one image",
+      "why": "Most satellite images keep all bands in one file, so you point A and B at the same file and pick the band numbers.",
+      "cmd": "gdal_calc.py -A image.tif --A_band=4 -B image.tif --B_band=3 --outfile=ndvi.tif --calc=\"(A.astype(float)-B)/(A.astype(float)+B)\" --type=Float32 --NoDataValue=-9999"
+    },
+    {
+      "title": "Keep elevation only where the land is forest",
+      "why": "Combines two rasters: copies the DEM height where land cover is class 2 (forest) and sets everything else to no-data.",
+      "cmd": "gdal_calc.py -A dem.tif -B landcover.tif --outfile=forest_elevation.tif --calc=\"numpy.where(B==2, A, -9999)\" --NoDataValue=-9999 --type=Float32"
+    }
+  ]
+}

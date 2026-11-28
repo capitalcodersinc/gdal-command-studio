@@ -1,0 +1,571 @@
+{
+  "id": "gdal_grid",
+  "title": "Interpolate points to a grid",
+  "category": "analysis",
+  "summary": "Creates a raster surface from scattered points, e.g. weather stations or survey spots, by interpolation.",
+  "about": "gdal_grid fills a regular raster grid from irregularly spaced points (Shapefile, GeoPackage, CSV, …). Each point's value comes from an attribute (-zfield) or its Z coordinate. You pick an interpolation algorithm with -a: inverse distance weighting, moving average, nearest neighbour or linear (triangulation), or a 'data metric' like point count or maximum per cell.\n\nSet the output size (-outsize) or resolution (-tr) and the extent (-txe/-tye), otherwise GDAL picks a small 256x256 grid over the points' bounds. For dense LiDAR-style data, linear or invdistnn are far faster than plain invdist. Modern equivalent: `gdal vector grid`.",
+  "docs": "https://gdal.org/programs/gdal_grid.html",
+  "modern": "gdal vector grid",
+  "since": null,
+  "python": false,
+  "positionals": [
+    {
+      "name": "src_dataset_name",
+      "label": "Input points",
+      "kind": "input",
+      "required": true,
+      "repeat": false,
+      "placeholder": "stations.gpkg",
+      "help": "The vector file with the points. For a CSV, use a .vrt wrapper or -oo X_POSSIBLE_NAMES=lon -oo Y_POSSIBLE_NAMES=lat."
+    },
+    {
+      "name": "dst_dataset_name",
+      "label": "Output raster",
+      "kind": "output",
+      "required": true,
+      "repeat": false,
+      "placeholder": "surface.tif",
+      "help": "The interpolated raster to create."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Algorithm & values",
+      "options": [
+        {
+          "flag": "-a",
+          "aliases": [],
+          "label": "Algorithm",
+          "help": "Interpolation method and its settings, written as name:param=value:param=value. Default is invdist (inverse distance to a power).",
+          "tip": "invdist:power=2.0:smoothing=0.0:radius1=0:radius2=0:angle=0:max_points=0:min_points=0:nodata=0 - classic IDW; uses ALL points, slow on big data. | invdistnn:power=2.0:radius=1.0:max_points=12:min_points=0:nodata=0 - IDW using only nearby points; much faster. | average:radius1=0:radius2=0:angle=0:min_points=0:nodata=0 - mean of points inside a search ellipse. | nearest:radius1=0:radius2=0:angle=0:nodata=0 - value of the closest point. | linear:radius=-1:nodata=0 - triangulate the points and interpolate linearly (fast, good for dense data). | Metrics (same params as average): minimum, maximum, range, count, average_distance, average_distance_pts. radius1/radius2 are the search ellipse axes in map units, angle rotates it; nodata fills cells with too few points.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "algorithm",
+              "type": "string",
+              "placeholder": "invdist:power=2.0:smoothing=0.0"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-a invdistnn:power=2.0:radius=500:max_points=12"
+        },
+        {
+          "flag": "-zfield",
+          "aliases": [],
+          "label": "Value field",
+          "help": "The attribute holding each point's value. Without it, the points' Z coordinate is used.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "field",
+              "type": "string",
+              "placeholder": "temperature"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-zfield temperature"
+        },
+        {
+          "flag": "-z_increase",
+          "aliases": [],
+          "label": "Add to values",
+          "help": "Add this number to every point value before interpolating (e.g. to convert a datum).",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "value",
+              "type": "number",
+              "placeholder": "0"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-z_increase 0"
+        },
+        {
+          "flag": "-z_multiply",
+          "aliases": [],
+          "label": "Multiply values",
+          "help": "Multiply every point value by this before interpolating (e.g. 0.3048 to convert feet to metres).",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "value",
+              "type": "number",
+              "placeholder": "1"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-z_multiply 1"
+        }
+      ]
+    },
+    {
+      "title": "Output grid",
+      "options": [
+        {
+          "flag": "-outsize",
+          "aliases": [],
+          "label": "Size in pixels",
+          "help": "Width and height of the output raster in pixels. Default 256 x 256.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "width",
+              "type": "number",
+              "integer": true,
+              "label": "Width",
+              "placeholder": "1000"
+            },
+            {
+              "name": "height",
+              "type": "number",
+              "integer": true,
+              "label": "Height",
+              "placeholder": "1000"
+            }
+          ],
+          "default": "256 256",
+          "conflicts": [
+            "-tr"
+          ],
+          "example": "-outsize 1000 1000"
+        },
+        {
+          "flag": "-tr",
+          "aliases": [],
+          "label": "Resolution",
+          "help": "Pixel size in georeferenced units. Use instead of -outsize.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "xres",
+              "type": "number",
+              "label": "X resolution",
+              "placeholder": "10"
+            },
+            {
+              "name": "yres",
+              "type": "number",
+              "label": "Y resolution",
+              "placeholder": "10"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-outsize"
+          ],
+          "example": "-tr 10 10"
+        },
+        {
+          "flag": "-txe",
+          "aliases": [],
+          "label": "X extent",
+          "help": "West and east edges of the output, in georeferenced units. Defaults to the points' bounds.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "xmin",
+              "type": "number",
+              "label": "Min X"
+            },
+            {
+              "name": "xmax",
+              "type": "number",
+              "label": "Max X"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-txe 500000 510000"
+        },
+        {
+          "flag": "-tye",
+          "aliases": [],
+          "label": "Y extent",
+          "help": "South and north edges of the output, in georeferenced units. Defaults to the points' bounds.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "ymin",
+              "type": "number",
+              "label": "Min Y"
+            },
+            {
+              "name": "ymax",
+              "type": "number",
+              "label": "Max Y"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-tye 4000000 4010000"
+        },
+        {
+          "flag": "-a_srs",
+          "aliases": [],
+          "label": "Assign CRS",
+          "help": "Coordinate system to record in the output. Doesn't reproject; use it if the points' CRS is missing.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "placeholder": "EPSG:32633"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-a_srs EPSG:32633"
+        }
+      ]
+    },
+    {
+      "title": "Point selection",
+      "options": [
+        {
+          "flag": "-l",
+          "aliases": [],
+          "label": "Layer",
+          "help": "Which layer(s) of the input to use. Repeat for several.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "layer",
+              "type": "string",
+              "placeholder": "stations"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-l stations"
+        },
+        {
+          "flag": "-where",
+          "aliases": [],
+          "label": "Attribute filter",
+          "help": "An SQL WHERE clause to pick which points are used.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "expression",
+              "type": "sql",
+              "placeholder": "quality > 2"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-where quality > 2"
+        },
+        {
+          "flag": "-sql",
+          "aliases": [],
+          "label": "SQL query",
+          "help": "An SQL SELECT whose result is used as the point layer.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "statement",
+              "type": "sql",
+              "placeholder": "SELECT * FROM stations WHERE elev IS NOT NULL"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-sql SELECT * FROM stations WHERE elev IS NOT NULL"
+        },
+        {
+          "flag": "-spat",
+          "aliases": [],
+          "label": "Spatial filter",
+          "help": "Only use points inside this rectangle (in the points' coordinates).",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "xmin",
+              "type": "number",
+              "label": "Min X"
+            },
+            {
+              "name": "ymin",
+              "type": "number",
+              "label": "Min Y"
+            },
+            {
+              "name": "xmax",
+              "type": "number",
+              "label": "Max X"
+            },
+            {
+              "name": "ymax",
+              "type": "number",
+              "label": "Max Y"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-spat 500000 4000000 510000 4010000"
+        },
+        {
+          "flag": "-clipsrc",
+          "aliases": [],
+          "label": "Clip points",
+          "help": "Only use points inside a clip area: a WKT polygon, a vector file, or the word spat_extent to reuse -spat.",
+          "tip": "Accepts 'xmin ymin xmax ymax' as four separate values, a WKT string like POLYGON((…)), a path to a polygon file, or spat_extent.",
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "clip",
+              "type": "string",
+              "placeholder": "spat_extent"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-clipsrc boundary.gpkg"
+        },
+        {
+          "flag": "-clipsrclayer",
+          "aliases": [],
+          "label": "Clip layer",
+          "help": "Which layer of the -clipsrc file to use.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "layer",
+              "type": "string"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-clipsrclayer <layer>"
+        },
+        {
+          "flag": "-clipsrcwhere",
+          "aliases": [],
+          "label": "Clip filter",
+          "help": "Attribute filter to choose clip polygons from -clipsrc.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "expression",
+              "type": "sql",
+              "placeholder": "name = 'Study area'"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-clipsrcwhere name = 'Study area'"
+        },
+        {
+          "flag": "-clipsrcsql",
+          "aliases": [],
+          "label": "Clip SQL",
+          "help": "SQL query to choose clip polygons from -clipsrc.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "statement",
+              "type": "sql"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-clipsrcsql <statement>"
+        },
+        {
+          "flag": "-oo",
+          "aliases": [],
+          "label": "Open option",
+          "help": "A format-specific setting used when opening the input, e.g. how to read a CSV's coordinate columns. Add one per setting.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "open",
+              "placeholder": "NAME=VALUE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-oo NAME=VALUE"
+        }
+      ]
+    },
+    {
+      "title": "Output format",
+      "options": [
+        {
+          "flag": "-ot",
+          "aliases": [],
+          "label": "Output data type",
+          "help": "The number type used to store pixel values in the output. Pick one that can hold your results without clipping or rounding.",
+          "tip": "Use Float32 when results have decimals; Byte when values are 0-255 classes or image colours.",
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "type",
+              "type": "enum",
+              "choices": [
+                "Byte",
+                "Int8",
+                "UInt16",
+                "Int16",
+                "UInt32",
+                "Int32",
+                "UInt64",
+                "Int64",
+                "Float32",
+                "Float64",
+                "CInt16",
+                "CInt32",
+                "CFloat32",
+                "CFloat64"
+              ],
+              "choiceHelp": {
+                "Byte": "Whole numbers 0-255. Smallest files; right for images, masks and classes.",
+                "Int8": "Whole numbers -128 to 127.",
+                "UInt16": "Whole numbers 0-65,535. Common for satellite imagery.",
+                "Int16": "Whole numbers -32,768 to 32,767. Common for elevation in metres.",
+                "UInt32": "Whole numbers 0 to about 4.3 billion.",
+                "Int32": "Whole numbers, roughly +/-2.1 billion.",
+                "UInt64": "Very large non-negative whole numbers.",
+                "Int64": "Very large whole numbers.",
+                "Float32": "Decimal numbers with ~7 significant digits. The usual choice for measurements.",
+                "Float64": "Decimal numbers with ~15 significant digits. Doubles file size versus Float32.",
+                "CInt16": "Complex numbers with 16-bit integer parts (radar data).",
+                "CInt32": "Complex numbers with 32-bit integer parts (radar data).",
+                "CFloat32": "Complex numbers with 32-bit float parts (radar data).",
+                "CFloat64": "Complex numbers with 64-bit float parts (radar data)."
+              }
+            }
+          ],
+          "default": "Float64",
+          "conflicts": [],
+          "example": "-ot Byte"
+        },
+        {
+          "flag": "-of",
+          "aliases": [],
+          "label": "Output format",
+          "help": "Which file format (GDAL driver) to write. If left out, GDAL guesses from the output file extension, falling back to GeoTIFF.",
+          "tip": "Use COG for a cloud-optimized GeoTIFF that web maps and cloud storage can read efficiently.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "raster",
+              "placeholder": "GTiff"
+            }
+          ],
+          "default": "GTiff",
+          "conflicts": [],
+          "example": "-of GTiff"
+        },
+        {
+          "flag": "-co",
+          "aliases": [],
+          "label": "Creation option",
+          "help": "A format-specific setting for the output raster, such as compression or tiling. Add one per setting.",
+          "tip": "For GeoTIFF, COMPRESS=DEFLATE (or ZSTD) plus TILED=YES gives much smaller, faster files. BIGTIFF=IF_SAFER avoids the 4 GB limit.",
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "creation",
+              "placeholder": "COMPRESS=DEFLATE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-co COMPRESS=DEFLATE"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "--quiet"
+          ],
+          "label": "Quiet",
+          "help": "Don't print the progress bar or routine messages. Handy in scripts and batch jobs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "Interpolate spot heights into a surface",
+      "why": "Turns scattered elevation points into a continuous raster using the default inverse distance weighting.",
+      "cmd": "gdal_grid -zfield elev -outsize 300 300 spot_heights.gpkg surface.tif"
+    },
+    {
+      "title": "Interpolate onto an exact extent and pixel size",
+      "why": "Setting the extent and 30 m pixels makes the result line up with your other rasters; linear interpolation follows the points closely.",
+      "cmd": "gdal_grid -zfield elev -a linear -txe 500000 509000 -tye 4791000 4800000 -tr 30 30 -ot Float32 spot_heights.gpkg surface_linear.tif"
+    },
+    {
+      "title": "Use only nearby points for IDW",
+      "why": "Limits each pixel to the 12 closest points within 1.5 km, which is faster and keeps far-away points from flattening the surface.",
+      "cmd": "gdal_grid -zfield elev -a invdistnn:power=2.0:radius=1500:max_points=12 -txe 500000 509000 -tye 4791000 4800000 -tr 30 30 spot_heights.gpkg surface_idw.tif"
+    },
+    {
+      "title": "Grid points straight from a CSV file",
+      "why": "Reads x and y columns from a plain CSV, assigns its coordinate system, and fills each pixel with the nearest point's value.",
+      "cmd": "gdal_grid -oo X_POSSIBLE_NAMES=x -oo Y_POSSIBLE_NAMES=y -a_srs EPSG:32617 -zfield elev -a nearest -outsize 300 300 points.csv surface_nearest.tif"
+    },
+    {
+      "title": "Map point density inside a boundary",
+      "why": "Counts how many points fall within 500 m of each pixel, and only grids points inside the boundary polygon.",
+      "cmd": "gdal_grid -a count:radius1=500:radius2=500 -clipsrc boundary.shp -txe 500000 509000 -tye 4791000 4800000 -tr 100 100 -ot UInt16 spot_heights.gpkg point_density.tif"
+    }
+  ]
+}

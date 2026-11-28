@@ -1,0 +1,328 @@
+{
+  "id": "gdal_proximity.py",
+  "title": "Distance-to-feature raster",
+  "category": "analysis",
+  "summary": "Creates a raster where each pixel holds the distance to the nearest target pixel (e.g. distance to roads or water).",
+  "about": "gdal_proximity.py computes, for every pixel, how far it is to the nearest 'target' pixel in the input. By default any non-zero pixel is a target; use -values to say which class values count (e.g. the water class in a land-cover map). The result is a distance surface, handy for buffers, suitability models and 'distance to nearest' analysis.\n\nRasterize your vectors first with gdal_rasterize if you want distance to roads, rivers or points. Use -distunits GEO to get distances in map units (metres) rather than pixels. Modern equivalent: `gdal raster proximity`.",
+  "docs": "https://gdal.org/programs/gdal_proximity.html",
+  "modern": "gdal raster proximity",
+  "since": null,
+  "python": true,
+  "positionals": [
+    {
+      "name": "srcfile",
+      "label": "Input raster",
+      "kind": "input",
+      "required": true,
+      "repeat": false,
+      "placeholder": "roads.tif",
+      "help": "The raster containing the target pixels (e.g. a rasterized road network or land-cover classes)."
+    },
+    {
+      "name": "dstfile",
+      "label": "Output raster",
+      "kind": "output",
+      "required": true,
+      "repeat": false,
+      "placeholder": "distance.tif",
+      "help": "The distance raster to create. If it already exists, its band is overwritten in place."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Targets & distance",
+      "options": [
+        {
+          "flag": "-values",
+          "aliases": [],
+          "label": "Target values",
+          "help": "Comma-separated list of pixel values that count as targets. Without it, every non-zero pixel is a target.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "values",
+              "type": "string",
+              "placeholder": "1,2,3"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-values 1,2"
+        },
+        {
+          "flag": "-distunits",
+          "aliases": [],
+          "label": "Distance units",
+          "help": "Whether distances are measured in pixels or in the raster's map units.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "units",
+              "type": "enum",
+              "choices": [
+                "PIXEL",
+                "GEO"
+              ],
+              "choiceHelp": {
+                "PIXEL": "Default. Distance counted in pixels.",
+                "GEO": "Distance in the raster's coordinate units (e.g. metres for UTM). Usually what you want."
+              }
+            }
+          ],
+          "default": "PIXEL",
+          "conflicts": [],
+          "example": "-distunits PIXEL"
+        },
+        {
+          "flag": "-maxdist",
+          "aliases": [],
+          "label": "Maximum distance",
+          "help": "Stop searching beyond this distance (in the units chosen by -distunits). Pixels farther away than this get the nodata value.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "distance",
+              "type": "number",
+              "min": 0,
+              "placeholder": "1000"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-maxdist 1000"
+        },
+        {
+          "flag": "-fixed-buf-val",
+          "aliases": [],
+          "label": "Fixed buffer value",
+          "help": "Instead of the actual distance, write this single value for every pixel within -maxdist. Turns the output into a simple buffer mask.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "value",
+              "type": "number",
+              "placeholder": "1"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-fixed-buf-val 1"
+        },
+        {
+          "flag": "-nodata",
+          "aliases": [],
+          "label": "Output nodata value",
+          "help": "Value for pixels beyond -maxdist. Defaults to the output band's nodata, or 65535 for UInt16 / 0 otherwise.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "value",
+              "type": "number",
+              "placeholder": "-9999"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-nodata -9999"
+        },
+        {
+          "flag": "-use_input_nodata",
+          "aliases": [],
+          "label": "Respect input nodata",
+          "help": "If YES, input pixels that are nodata produce nodata in the output instead of a distance.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "choice",
+              "type": "enum",
+              "choices": [
+                "YES",
+                "NO"
+              ],
+              "choiceHelp": {
+                "YES": "Nodata in, nodata out.",
+                "NO": "Default. Compute distances everywhere."
+              }
+            }
+          ],
+          "default": "NO",
+          "conflicts": [],
+          "example": "-use_input_nodata YES"
+        }
+      ]
+    },
+    {
+      "title": "Bands",
+      "options": [
+        {
+          "flag": "-srcband",
+          "aliases": [],
+          "label": "Input band",
+          "help": "Which band of the input holds the targets.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "band",
+              "type": "bands",
+              "placeholder": "1"
+            }
+          ],
+          "default": "1",
+          "conflicts": [],
+          "example": "-srcband 1"
+        },
+        {
+          "flag": "-dstband",
+          "aliases": [],
+          "label": "Output band",
+          "help": "Which band of the output to write distances into (useful when updating an existing multi-band file).",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "band",
+              "type": "bands",
+              "placeholder": "1"
+            }
+          ],
+          "default": "1",
+          "conflicts": [],
+          "example": "-dstband 1"
+        }
+      ]
+    },
+    {
+      "title": "Output",
+      "options": [
+        {
+          "flag": "-of",
+          "aliases": [],
+          "label": "Output format",
+          "help": "Which file format (GDAL driver) to write. If left out, GDAL guesses from the output file extension, falling back to GeoTIFF.",
+          "tip": "Use COG for a cloud-optimized GeoTIFF that web maps and cloud storage can read efficiently.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "raster",
+              "placeholder": "GTiff"
+            }
+          ],
+          "default": "GTiff",
+          "conflicts": [],
+          "example": "-of GTiff"
+        },
+        {
+          "flag": "-ot",
+          "aliases": [],
+          "label": "Output data type",
+          "help": "Number type of the distance values. Float32 keeps fractional distances; UInt16 is smaller if whole pixel counts are enough.",
+          "tip": "Use Float32 when results have decimals; Byte when values are 0-255 classes or image colours.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "type",
+              "type": "enum",
+              "choices": [
+                "Byte",
+                "UInt16",
+                "Int16",
+                "UInt32",
+                "Int32",
+                "Float32",
+                "Float64"
+              ],
+              "choiceHelp": {
+                "Byte": "Whole numbers 0-255. Smallest files; right for images, masks and classes.",
+                "UInt16": "Whole numbers 0-65,535. Common for satellite imagery.",
+                "Int16": "Whole numbers -32,768 to 32,767. Common for elevation in metres.",
+                "UInt32": "Whole numbers 0 to about 4.3 billion.",
+                "Int32": "Whole numbers, roughly +/-2.1 billion.",
+                "Float32": "Decimal numbers with ~7 significant digits. The usual choice for measurements.",
+                "Float64": "Decimal numbers with ~15 significant digits. Doubles file size versus Float32."
+              }
+            }
+          ],
+          "default": "Float32",
+          "conflicts": [],
+          "example": "-ot Byte"
+        },
+        {
+          "flag": "-co",
+          "aliases": [],
+          "label": "Creation option",
+          "help": "A format-specific setting for the output raster, such as compression or tiling. Add one per setting.",
+          "tip": "For GeoTIFF, COMPRESS=DEFLATE (or ZSTD) plus TILED=YES gives much smaller, faster files. BIGTIFF=IF_SAFER avoids the 4 GB limit.",
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "creation",
+              "placeholder": "COMPRESS=DEFLATE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-co COMPRESS=DEFLATE"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "-quiet"
+          ],
+          "label": "Quiet",
+          "help": "Don't print the progress bar or routine messages. Handy in scripts and batch jobs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "Measure distance to the nearest road",
+      "why": "Every pixel gets its distance, in pixels, to the closest non-zero pixel of the roads raster.",
+      "cmd": "gdal_proximity.py roads.tif road_distance.tif"
+    },
+    {
+      "title": "Measure distance to water in metres",
+      "why": "Uses only land-cover class 1 (water) as the target and reports real-world distance instead of pixel counts.",
+      "cmd": "gdal_proximity.py -values 1 -distunits GEO landcover.tif water_distance.tif"
+    },
+    {
+      "title": "Limit distances to 1 km from roads",
+      "why": "Stops measuring after 1000 m and marks farther pixels as no-data, which keeps the output focused and smaller.",
+      "cmd": "gdal_proximity.py -distunits GEO -maxdist 1000 -nodata 65535 -ot UInt16 roads.tif road_distance_1km.tif"
+    },
+    {
+      "title": "Make a 300 m buffer zone around water",
+      "why": "Instead of distances, writes a fixed value of 1 everywhere within 300 m of water, giving a simple buffer mask.",
+      "cmd": "gdal_proximity.py -values 1 -distunits GEO -maxdist 300 -fixed-buf-val 1 -nodata 0 -ot Byte landcover.tif water_buffer.tif"
+    }
+  ]
+}

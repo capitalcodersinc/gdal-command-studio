@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <title>gdallocationinfo examples: Read pixel values at a point</title>
+  <meta name="description" content="Reports the pixel values of a raster at a given location, given in pixel/line or map coordinates. 5 tested examples, 14 options explained.">
+  <link rel="canonical" href="https://capitalcoders.ca/gdal/gdallocationinfo/">
+  <meta name="theme-color" content="#edf1ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121c21" media="(prefers-color-scheme: dark)">
+  <meta property="og:site_name" content="GDAL Command Studio">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="gdallocationinfo examples: Read pixel values at a point">
+  <meta property="og:description" content="Reports the pixel values of a raster at a given location, given in pixel/line or map coordinates. 5 tested examples, 14 options explained.">
+  <meta property="og:url" content="https://capitalcoders.ca/gdal/gdallocationinfo/">
+  <meta property="og:image" content="https://capitalcoders.ca/gdal/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="modulepreload" href="assets/js/app.js">
+  <script>
+    (function () {
+      var t = localStorage.getItem('gcs-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"gdallocationinfo: Read pixel values at a point","description":"Reports the pixel values of a raster at a given location, given in pixel/line or map coordinates.","url":"https://capitalcoders.ca/gdal/gdallocationinfo/","dateModified":"2026-11-28","inLanguage":"en","isPartOf":{"@id":"https://capitalcoders.ca/gdal/#website"},"about":{"@type":"SoftwareApplication","name":"GDAL","url":"https://gdal.org","applicationCategory":"GIS software"},"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GDAL Command Studio","item":"https://capitalcoders.ca/gdal/"},{"@type":"ListItem","position":2,"name":"Inspect","item":"https://capitalcoders.ca/gdal/tools/"},{"@type":"ListItem","position":3,"name":"gdallocationinfo","item":"https://capitalcoders.ca/gdal/gdallocationinfo/"}]}]}</script>
+</head>
+<body data-view="tool">
+  <a class="skip" href="/gdal/gdallocationinfo/#main">Skip to the content</a>
+  <header class="topbar">
+    <button class="icon-btn rail-toggle" type="button" aria-controls="rail" aria-expanded="false" title="Show tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Tools</span>
+    </button>
+    <a class="wordmark" href="./">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 22c4-6 8-2 12-8s9-4 12-8" />
+        <path d="M4 27c5-5 9-1 13-6s8-3 11-6" />
+        <path d="M4 17c3-5 7-3 10-8s7-4 10-5" />
+      </svg>
+      <span>GDAL <b>Command Studio</b></span>
+    </a>
+    <nav class="top-actions" aria-label="Site">
+      <a class="text-btn" href="how-to/">Guides</a>
+      <a class="text-btn" href="tools/">All tools</a>
+      <button class="text-btn" type="button" data-action="paste">Paste a command</button>
+      <a class="text-btn" href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      <button class="icon-btn" type="button" data-action="theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <span class="sr-only">Switch theme</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Tools">
+      <nav class="rail-nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="how-to/">How-to guides</a>
+        <a href="tools/">All tools</a>
+        <button type="button" data-action="paste">Paste a command</button>
+        <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      </nav>
+      <div class="catalog-switch" role="tablist" aria-label="Which commands">
+        <button role="tab" type="button" data-catalog="classic" aria-selected="true">Classic tools</button>
+        <button role="tab" type="button" data-catalog="modern" aria-selected="false">New <code>gdal</code> CLI</button>
+      </div>
+      <label class="rail-search">
+        <span class="sr-only">Find a tool</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" placeholder="Find a tool" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <kbd>/</kbd>
+      </label>
+      <nav class="rail-list" aria-label="Tool list"><section><h2>Inspect</h2><ul><li><a href="gdalinfo/"><span class="rail-title">Inspect a raster</span><code>gdalinfo</code></a></li><li><a href="ogrinfo/"><span class="rail-title">Inspect vector data</span><code>ogrinfo</code></a></li><li><a href="gdallocationinfo/" aria-current="page"><span class="rail-title">Read pixel values at a point</span><code>gdallocationinfo</code></a></li></ul></section><section><h2>Convert &amp; reproject rasters</h2><ul><li><a href="gdal_translate/"><span class="rail-title">Convert &amp; subset rasters</span><code>gdal_translate</code></a></li><li><a href="gdalwarp/"><span class="rail-title">Reproject, resample &amp; clip</span><code>gdalwarp</code></a></li><li><a href="gdal_edit.py/"><span class="rail-title">Edit raster metadata in place</span><code>gdal_edit.py</code></a></li><li><a href="gdal_create/"><span class="rail-title">Create an empty raster</span><code>gdal_create</code></a></li><li><a href="gdaladdo/"><span class="rail-title">Build overviews (pyramids)</span><code>gdaladdo</code></a></li><li><a href="gdal_rasterize/"><span class="rail-title">Burn vectors into a raster</span><code>gdal_rasterize</code></a></li><li><a href="nearblack/"><span class="rail-title">Clean black/white collars</span><code>nearblack</code></a></li></ul></section><section><h2>Mosaics, VRTs &amp; overviews</h2><ul><li><a href="gdalbuildvrt/"><span class="rail-title">Build a virtual mosaic (VRT)</span><code>gdalbuildvrt</code></a></li><li><a href="gdal_merge.py/"><span class="rail-title">Merge rasters into one file</span><code>gdal_merge.py</code></a></li><li><a href="gdaltindex/"><span class="rail-title">Raster tile index</span><code>gdaltindex</code></a></li><li><a href="ogrtindex/"><span class="rail-title">Build a vector tile index</span><code>ogrtindex</code></a></li></ul></section><section><h2>Terrain &amp; elevation</h2><ul><li><a href="gdaldem/"><span class="rail-title">Terrain analysis (hillshade, slope…)</span><code>gdaldem</code></a></li><li><a href="gdal_contour/"><span class="rail-title">Contour lines from a DEM</span><code>gdal_contour</code></a></li><li><a href="gdal_viewshed/"><span class="rail-title">Line-of-sight visibility</span><code>gdal_viewshed</code></a></li></ul></section><section><h2>Raster analysis</h2><ul><li><a href="gdal_fillnodata.py/"><span class="rail-title">Fill gaps (nodata)</span><code>gdal_fillnodata.py</code></a></li><li><a href="gdal_calc.py/"><span class="rail-title">Raster calculator</span><code>gdal_calc.py</code></a></li><li><a href="gdal_proximity.py/"><span class="rail-title">Distance-to-feature raster</span><code>gdal_proximity.py</code></a></li><li><a href="gdal_sieve.py/"><span class="rail-title">Remove small patches</span><code>gdal_sieve.py</code></a></li><li><a href="gdal_grid/"><span class="rail-title">Interpolate points to a grid</span><code>gdal_grid</code></a></li><li><a href="ogr_layer_algebra.py/"><span class="rail-title">Overlay two vector layers</span><code>ogr_layer_algebra.py</code></a></li><li><a href="ogrlineref/"><span class="rail-title">Linear referencing</span><code>ogrlineref</code></a></li></ul></section><section><h2>Tiles &amp; indexes</h2><ul><li><a href="gdal_retile.py/"><span class="rail-title">Split into tiles &amp; pyramids</span><code>gdal_retile.py</code></a></li><li><a href="gdal2tiles.py/"><span class="rail-title">Web map tiles (XYZ/TMS)</span><code>gdal2tiles.py</code></a></li></ul></section><section><h2>Vector data</h2><ul><li><a href="gdal_polygonize.py/"><span class="rail-title">Raster to polygons</span><code>gdal_polygonize.py</code></a></li><li><a href="gdal_footprint/"><span class="rail-title">Outline of valid data</span><code>gdal_footprint</code></a></li><li><a href="ogr2ogr/"><span class="rail-title">Convert &amp; transform vector data</span><code>ogr2ogr</code></a></li><li><a href="ogrmerge.py/"><span class="rail-title">Merge vector files</span><code>ogrmerge.py</code></a></li></ul></section><section><h2>Coordinates &amp; projections</h2><ul><li><a href="gdalsrsinfo/"><span class="rail-title">Describe a coordinate system</span><code>gdalsrsinfo</code></a></li><li><a href="gdaltransform/"><span class="rail-title">Convert coordinates</span><code>gdaltransform</code></a></li></ul></section></nav>
+      <p class="rail-foot">32 classic tools and 116 <code>gdal</code> commands, from GDAL 3.13.3.</p>
+    </aside>
+    <div class="rail-backdrop" hidden></div>
+
+    <main id="main" class="main" tabindex="-1">
+<header class="tool-head">
+      <p class="tool-kind">Inspect</p>
+      <h1><code class="h1-prog">gdallocationinfo</code><span class="h1-title">Read pixel values at a point</span></h1>
+      
+      <p class="tool-summary">Reports the pixel values of a raster at a given location, given in pixel/line or map coordinates.</p>
+      <details class="tool-about"><summary>When to use it</summary><p>gdallocationinfo answers 'what is the value here?'. Give it a raster and an X/Y position and it prints the value of every band at that spot. By default X and Y are pixel and line numbers; use -wgs84 to give longitude/latitude, -geoloc for the raster's own map coordinates, or -l_srs for any other coordinate system.</p><p>If you leave out X and Y, it reads coordinate pairs from standard input, one per line, which makes it handy for sampling many points: cat points.txt | gdallocationinfo -valonly -wgs84 dem.tif. For sampling with vector points, the modern 'gdal raster pixel-info' or QGIS are alternatives.</p></details>
+      <p class="tool-links"><a href="https://gdal.org/programs/gdallocationinfo.html" rel="noopener">GDAL documentation</a><a href="gdal-raster-pixel-info/">Same job in the new CLI: gdal raster pixel-info</a></p>
+    </header>
+    <details class="examples" open>
+      <summary><h2>gdallocationinfo examples</h2><span class="examples-count">5 to try</span></summary>
+      <p class="examples-note">Choose one to load it into the form, then change the file names to your own.</p>
+      <ul class="examples-list"><li><a href="gdallocationinfo/?cmd=gdallocationinfo%20dem.tif%20100%2050" data-example="gdallocationinfo dem.tif 100 50"><span class="example-title">Read the value at a pixel</span><span class="example-why">Reports the value of every band at a given column and row of the image, counted from the top-left corner.</span><code class="example-cmd"><span class="tok tok-program">gdallocationinfo</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-input">100</span> <span class="tok tok-input">50</span></code></a></li><li><a href="gdallocationinfo/?cmd=gdallocationinfo%20-geoloc%20-valonly%20dem.tif%20501000%204799000" data-example="gdallocationinfo -geoloc -valonly dem.tif 501000 4799000"><span class="example-title">Read the value at map coordinates</span><span class="example-why">Prints just the value at a point given in the raster's own coordinate system, such as UTM metres.</span><code class="example-cmd"><span class="tok tok-program">gdallocationinfo</span> <span class="tok tok-flag">-geoloc</span> <span class="tok tok-flag">-valonly</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-input">501000</span> <span class="tok tok-input">4799000</span></code></a></li><li><a href="gdallocationinfo/?cmd=gdallocationinfo%20-wgs84%20-valonly%20dem.tif%20-80.99%2043.34" data-example="gdallocationinfo -wgs84 -valonly dem.tif -80.99 43.34"><span class="example-title">Read the value at a longitude and latitude</span><span class="example-why">Looks up a value using GPS-style coordinates, whatever projection the raster is in.</span><code class="example-cmd"><span class="tok tok-program">gdallocationinfo</span> <span class="tok tok-flag">-wgs84</span> <span class="tok tok-flag">-valonly</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-input">-80.99</span> <span class="tok tok-input">43.34</span></code></a></li><li><a href="gdallocationinfo/?cmd=gdallocationinfo%20-l_srs%20EPSG%3A4326%20-r%20bilinear%20-valonly%20dem.tif%20-80.99%2043.34" data-example="gdallocationinfo -l_srs EPSG:4326 -r bilinear -valonly dem.tif -80.99 43.34"><span class="example-title">Interpolate a smooth value between pixels</span><span class="example-why">Blends the neighbouring pixels instead of taking the nearest one, giving a smoother elevation at an exact point.</span><code class="example-cmd"><span class="tok tok-program">gdallocationinfo</span> <span class="tok tok-flag">-l_srs</span> <span class="tok tok-value">EPSG:4326</span> <span class="tok tok-flag">-r</span> <span class="tok tok-value">bilinear</span> <span class="tok tok-flag">-valonly</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-input">-80.99</span> <span class="tok tok-input">43.34</span></code></a></li><li><a href="gdallocationinfo/?cmd=gdallocationinfo%20-b%202%20-xml%20ortho.tif%20200%20200" data-example="gdallocationinfo -b 2 -xml ortho.tif 200 200"><span class="example-title">Get one band's value as XML</span><span class="example-why">Reads only the band you ask for and returns structured XML that is easy to parse in a script.</span><code class="example-cmd"><span class="tok tok-program">gdallocationinfo</span> <span class="tok tok-flag">-b</span> <span class="tok tok-value">2</span> <span class="tok tok-flag">-xml</span> <span class="tok tok-input">ortho.tif</span> <span class="tok tok-input">200</span> <span class="tok tok-input">200</span></code></a></li></ul>
+    </details>
+    <section class="ref" aria-labelledby="ref-h">
+      <h2 id="ref-h">gdallocationinfo options</h2>
+      <p class="ref-intro">14 options, each explained below. Usage:</p>
+      <pre class="usage"><code>gdallocationinfo [options] &lt;input_raster&gt; [&lt;x&gt;] [&lt;y&gt;]</code></pre>
+      <section class="group" data-expanded="true"><h2>Inputs &amp; outputs</h2><div class="field field-input" id="opt-pos-src">
+      <div class="field-head"><h3 class="field-label">Input raster</h3><code class="flag">input</code><span class="req">Required</span></div>
+      <p class="field-help">The raster to query: a file, URL with /vsicurl/, or any dataset GDAL can open.</p>
+      
+      
+      
+    </div><div class="field field-input" id="opt-pos-x">
+      <div class="field-head"><h3 class="field-label">X</h3><code class="flag">input</code></div>
+      <p class="field-help">Column (pixel) number by default, or the X / longitude coordinate when -wgs84, -geoloc or -l_srs is used. Leave empty to read coordinates from standard input.</p>
+      
+      
+      
+    </div><div class="field field-input" id="opt-pos-y">
+      <div class="field-head"><h3 class="field-label">Y</h3><code class="flag">input</code></div>
+      <p class="field-help">Row (line) number by default, or the Y / latitude coordinate when -wgs84, -geoloc or -l_srs is used.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Location</h2><div class="field" id="opt-wgs84">
+      <div class="field-head"><h3 class="field-label">Coordinates are lon/lat</h3><code class="flag">-wgs84</code></div>
+      <p class="field-help">Treats X and Y as WGS84 longitude and latitude (in that order).</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Remember longitude (X) comes first: for Ottawa use -75.69 45.42, not 45.42 -75.69.</p>
+      
+    </div><div class="field" id="opt-geoloc">
+      <div class="field-head"><h3 class="field-label">Coordinates in raster's system</h3><code class="flag">-geoloc</code></div>
+      <p class="field-help">Treats X and Y as map coordinates in the raster's own coordinate system.</p>
+      
+      
+      
+    </div><div class="field" id="opt-l-srs">
+      <div class="field-head"><h3 class="field-label">Coordinates' system</h3><code class="flag">-l_srs &lt;coordinate_system&gt;</code></div>
+      <p class="field-help">Treats X and Y as coordinates in this coordinate system; they are converted to the raster's system for you.</p>
+      
+      
+      
+    </div><div class="field" id="opt-b">
+      <div class="field-head"><h3 class="field-label">Band</h3><code class="flag">-b &lt;band_number&gt;</code></div>
+      <p class="field-help">Reports only this band. Repeat for several. By default all bands are reported.</p>
+      
+      
+      
+    </div><div class="field" id="opt-overview">
+      <div class="field-head"><h3 class="field-label">Overview level</h3><code class="flag">-overview &lt;overview_level&gt;</code></div>
+      <p class="field-help">Reads from an overview (reduced-resolution copy) instead of full resolution. 1 is the first overview.</p>
+      
+      
+      
+    </div><div class="field" id="opt-r">
+      <div class="field-head"><h3 class="field-label">Interpolation</h3><code class="flag">-r &lt;method&gt;</code></div>
+      <p class="field-help">How to compute the value when the point falls between pixel centres. Default is the value of the pixel containing the point.</p>
+      <ul class="ref-choices"><li><code>nearest</code> Takes the value of the single closest input pixel. Never invents new values, so use it for categories (land cover, class codes, masks). Fastest.</li><li><code>bilinear</code> Weighted average of the 4 surrounding pixels. Smooth result for continuous data such as elevation or temperature.</li><li><code>cubic</code> Cubic curve through the 16 surrounding pixels. Smooth but a bit sharper than bilinear; a good default for imagery and elevation.</li><li><code>cubicspline</code> Smoother cubic B-spline over 16 pixels. Very smooth, slightly blurry.</li></ul>
+      <p class="field-tip"><span class="tip-mark">Tip</span>Use bilinear for smooth sampling of elevation; keep nearest for categories.</p>
+      
+    </div></section><section class="group" data-expanded="true"><h2>Output format</h2><div class="field" id="opt-valonly">
+      <div class="field-head"><h3 class="field-label">Values only</h3><code class="flag">-valonly</code></div>
+      <p class="field-help">Prints only the pixel values, one band per line (or separated by -field_sep), without labels. Ideal for scripts.</p>
+      
+      
+      
+    </div><div class="field" id="opt-xml">
+      <div class="field-head"><h3 class="field-label">XML output</h3><code class="flag">-xml</code></div>
+      <p class="field-help">Formats the report as XML.</p>
+      
+      
+      
+    </div><div class="field" id="opt-lifonly">
+      <div class="field-head"><h3 class="field-label">Filenames only</h3><code class="flag">-lifonly</code></div>
+      <p class="field-help">For VRT mosaics, prints only the name of the source file(s) that cover the location, not the values.</p>
+      
+      
+      
+    </div><div class="field" id="opt-E">
+      <div class="field-head"><h3 class="field-label">Echo coordinates</h3><code class="flag">-E</code></div>
+      <p class="field-help">With -valonly, also prints the input coordinates before the values on each line, so results can be matched back to points.</p>
+      
+      
+      
+    </div><div class="field" id="opt-field-sep">
+      <div class="field-head"><h3 class="field-label">Field separator</h3><code class="flag">-field_sep &lt;separator&gt;</code></div>
+      <p class="field-help">Character placed between values on one line when using -valonly (e.g. a comma for CSV output).</p>
+      
+      
+      
+    </div><div class="field" id="opt-ignore-extra-input">
+      <div class="field-head"><h3 class="field-label">Ignore extra input</h3><code class="flag">-ignore_extra_input</code></div>
+      <p class="field-help">When reading coordinates from standard input, ignores any extra text after X and Y on each line (otherwise it is echoed in the output).</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Opening the input</h2><div class="field" id="opt-oo">
+      <div class="field-head"><h3 class="field-label">Open option</h3><code class="flag">-oo &lt;option&gt;</code></div>
+      <p class="field-help">Passes a format-specific open option to the input driver, as NAME=VALUE. Repeat for several options.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>General</h2><div class="field" id="opt-config">
+      <div class="field-head"><h3 class="field-label">Configuration option</h3><code class="flag">--config &lt;key=value&gt;</code></div>
+      <p class="field-help">Sets a GDAL configuration option for this run only, as KEY=VALUE. Used to tune caching, networking and driver behaviour.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>GDAL_CACHEMAX=1024 gives GDAL 1 GB of block cache. GDAL_NUM_THREADS=ALL_CPUS lets compression use every core. Older GDAL (before 3.8) writes this as --config KEY VALUE.</p>
+      
+    </div></section>
+    </section>
+    <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related</h2>
+      <h3>How-to guides using gdallocationinfo</h3><ul><li><a href="how-to/read-the-value-at-a-coordinate/">Read the value at a coordinate</a></li></ul>
+      <h3>In the new gdal CLI</h3><ul><li><a href="gdal-raster-pixel-info/"><code>gdal raster pixel-info</code>: Read pixel values at locations</a></li></ul>
+      <h3>Similar tools</h3><ul><li><a href="gdalinfo/"><code>gdalinfo</code>: Inspect a raster</a></li><li><a href="ogrinfo/"><code>ogrinfo</code>: Inspect vector data</a></li></ul>
+    </section>
+    <footer class="site-foot">
+      <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" rel="noopener">GDAL</a> is the work of its many contributors.</p>
+      <p><a href="tools/">All GDAL tools and commands</a> · <a href="how-to/">GDAL how-to guides</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">Source on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" rel="noopener">Improve an explanation</a></p>
+    </footer>
+    </main>
+
+    <aside class="dock" aria-label="Your command"></aside>
+  </div>
+
+  <dialog class="paste-dialog" aria-labelledby="paste-title">
+    <form method="dialog" class="paste-form">
+      <h2 id="paste-title">Read a command</h2>
+      <p>Paste any GDAL or OGR command. It opens in the form with each part explained.</p>
+      <textarea name="cmd" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="gdalwarp -t_srs EPSG:3857 -r bilinear input.tif output.tif"></textarea>
+      <p class="paste-error" role="alert" hidden></p>
+      <div class="paste-actions">
+        <button class="text-btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="solid-btn" value="open" type="submit">Open in the form</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

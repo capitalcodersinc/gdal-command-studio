@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <title>gdal_viewshed examples: Line-of-sight visibility</title>
+  <meta name="description" content="Works out which parts of a landscape are visible from an observer point, using an elevation model. 4 tested examples, 19 options explained.">
+  <link rel="canonical" href="https://capitalcoders.ca/gdal/gdal_viewshed/">
+  <meta name="theme-color" content="#edf1ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121c21" media="(prefers-color-scheme: dark)">
+  <meta property="og:site_name" content="GDAL Command Studio">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="gdal_viewshed examples: Line-of-sight visibility">
+  <meta property="og:description" content="Works out which parts of a landscape are visible from an observer point, using an elevation model. 4 tested examples, 19 options explained.">
+  <meta property="og:url" content="https://capitalcoders.ca/gdal/gdal_viewshed/">
+  <meta property="og:image" content="https://capitalcoders.ca/gdal/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="modulepreload" href="assets/js/app.js">
+  <script>
+    (function () {
+      var t = localStorage.getItem('gcs-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"gdal_viewshed: Line-of-sight visibility","description":"Works out which parts of a landscape are visible from an observer point, using an elevation model.","url":"https://capitalcoders.ca/gdal/gdal_viewshed/","dateModified":"2026-11-28","inLanguage":"en","isPartOf":{"@id":"https://capitalcoders.ca/gdal/#website"},"about":{"@type":"SoftwareApplication","name":"GDAL","url":"https://gdal.org","applicationCategory":"GIS software"},"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GDAL Command Studio","item":"https://capitalcoders.ca/gdal/"},{"@type":"ListItem","position":2,"name":"Terrain & elevation","item":"https://capitalcoders.ca/gdal/tools/"},{"@type":"ListItem","position":3,"name":"gdal_viewshed","item":"https://capitalcoders.ca/gdal/gdal_viewshed/"}]}]}</script>
+</head>
+<body data-view="tool">
+  <a class="skip" href="/gdal/gdal_viewshed/#main">Skip to the content</a>
+  <header class="topbar">
+    <button class="icon-btn rail-toggle" type="button" aria-controls="rail" aria-expanded="false" title="Show tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Tools</span>
+    </button>
+    <a class="wordmark" href="./">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 22c4-6 8-2 12-8s9-4 12-8" />
+        <path d="M4 27c5-5 9-1 13-6s8-3 11-6" />
+        <path d="M4 17c3-5 7-3 10-8s7-4 10-5" />
+      </svg>
+      <span>GDAL <b>Command Studio</b></span>
+    </a>
+    <nav class="top-actions" aria-label="Site">
+      <a class="text-btn" href="how-to/">Guides</a>
+      <a class="text-btn" href="tools/">All tools</a>
+      <button class="text-btn" type="button" data-action="paste">Paste a command</button>
+      <a class="text-btn" href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      <button class="icon-btn" type="button" data-action="theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <span class="sr-only">Switch theme</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Tools">
+      <nav class="rail-nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="how-to/">How-to guides</a>
+        <a href="tools/">All tools</a>
+        <button type="button" data-action="paste">Paste a command</button>
+        <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      </nav>
+      <div class="catalog-switch" role="tablist" aria-label="Which commands">
+        <button role="tab" type="button" data-catalog="classic" aria-selected="true">Classic tools</button>
+        <button role="tab" type="button" data-catalog="modern" aria-selected="false">New <code>gdal</code> CLI</button>
+      </div>
+      <label class="rail-search">
+        <span class="sr-only">Find a tool</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" placeholder="Find a tool" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <kbd>/</kbd>
+      </label>
+      <nav class="rail-list" aria-label="Tool list"><section><h2>Inspect</h2><ul><li><a href="gdalinfo/"><span class="rail-title">Inspect a raster</span><code>gdalinfo</code></a></li><li><a href="ogrinfo/"><span class="rail-title">Inspect vector data</span><code>ogrinfo</code></a></li><li><a href="gdallocationinfo/"><span class="rail-title">Read pixel values at a point</span><code>gdallocationinfo</code></a></li></ul></section><section><h2>Convert &amp; reproject rasters</h2><ul><li><a href="gdal_translate/"><span class="rail-title">Convert &amp; subset rasters</span><code>gdal_translate</code></a></li><li><a href="gdalwarp/"><span class="rail-title">Reproject, resample &amp; clip</span><code>gdalwarp</code></a></li><li><a href="gdal_edit.py/"><span class="rail-title">Edit raster metadata in place</span><code>gdal_edit.py</code></a></li><li><a href="gdal_create/"><span class="rail-title">Create an empty raster</span><code>gdal_create</code></a></li><li><a href="gdaladdo/"><span class="rail-title">Build overviews (pyramids)</span><code>gdaladdo</code></a></li><li><a href="gdal_rasterize/"><span class="rail-title">Burn vectors into a raster</span><code>gdal_rasterize</code></a></li><li><a href="nearblack/"><span class="rail-title">Clean black/white collars</span><code>nearblack</code></a></li></ul></section><section><h2>Mosaics, VRTs &amp; overviews</h2><ul><li><a href="gdalbuildvrt/"><span class="rail-title">Build a virtual mosaic (VRT)</span><code>gdalbuildvrt</code></a></li><li><a href="gdal_merge.py/"><span class="rail-title">Merge rasters into one file</span><code>gdal_merge.py</code></a></li><li><a href="gdaltindex/"><span class="rail-title">Raster tile index</span><code>gdaltindex</code></a></li><li><a href="ogrtindex/"><span class="rail-title">Build a vector tile index</span><code>ogrtindex</code></a></li></ul></section><section><h2>Terrain &amp; elevation</h2><ul><li><a href="gdaldem/"><span class="rail-title">Terrain analysis (hillshade, slope…)</span><code>gdaldem</code></a></li><li><a href="gdal_contour/"><span class="rail-title">Contour lines from a DEM</span><code>gdal_contour</code></a></li><li><a href="gdal_viewshed/" aria-current="page"><span class="rail-title">Line-of-sight visibility</span><code>gdal_viewshed</code></a></li></ul></section><section><h2>Raster analysis</h2><ul><li><a href="gdal_fillnodata.py/"><span class="rail-title">Fill gaps (nodata)</span><code>gdal_fillnodata.py</code></a></li><li><a href="gdal_calc.py/"><span class="rail-title">Raster calculator</span><code>gdal_calc.py</code></a></li><li><a href="gdal_proximity.py/"><span class="rail-title">Distance-to-feature raster</span><code>gdal_proximity.py</code></a></li><li><a href="gdal_sieve.py/"><span class="rail-title">Remove small patches</span><code>gdal_sieve.py</code></a></li><li><a href="gdal_grid/"><span class="rail-title">Interpolate points to a grid</span><code>gdal_grid</code></a></li><li><a href="ogr_layer_algebra.py/"><span class="rail-title">Overlay two vector layers</span><code>ogr_layer_algebra.py</code></a></li><li><a href="ogrlineref/"><span class="rail-title">Linear referencing</span><code>ogrlineref</code></a></li></ul></section><section><h2>Tiles &amp; indexes</h2><ul><li><a href="gdal_retile.py/"><span class="rail-title">Split into tiles &amp; pyramids</span><code>gdal_retile.py</code></a></li><li><a href="gdal2tiles.py/"><span class="rail-title">Web map tiles (XYZ/TMS)</span><code>gdal2tiles.py</code></a></li></ul></section><section><h2>Vector data</h2><ul><li><a href="gdal_polygonize.py/"><span class="rail-title">Raster to polygons</span><code>gdal_polygonize.py</code></a></li><li><a href="gdal_footprint/"><span class="rail-title">Outline of valid data</span><code>gdal_footprint</code></a></li><li><a href="ogr2ogr/"><span class="rail-title">Convert &amp; transform vector data</span><code>ogr2ogr</code></a></li><li><a href="ogrmerge.py/"><span class="rail-title">Merge vector files</span><code>ogrmerge.py</code></a></li></ul></section><section><h2>Coordinates &amp; projections</h2><ul><li><a href="gdalsrsinfo/"><span class="rail-title">Describe a coordinate system</span><code>gdalsrsinfo</code></a></li><li><a href="gdaltransform/"><span class="rail-title">Convert coordinates</span><code>gdaltransform</code></a></li></ul></section></nav>
+      <p class="rail-foot">32 classic tools and 116 <code>gdal</code> commands, from GDAL 3.13.3.</p>
+    </aside>
+    <div class="rail-backdrop" hidden></div>
+
+    <main id="main" class="main" tabindex="-1">
+<header class="tool-head">
+      <p class="tool-kind">Terrain &amp; elevation</p>
+      <h1><code class="h1-prog">gdal_viewshed</code><span class="h1-title">Line-of-sight visibility</span></h1>
+      <p class="tool-prog"><span class="badge">GDAL 3.1+</span></p>
+      <p class="tool-summary">Works out which parts of a landscape are visible from an observer point, using an elevation model.</p>
+      <details class="tool-about"><summary>When to use it</summary><p>gdal_viewshed places an observer on a DEM (at -ox/-oy, standing -oz above the ground) and computes which pixels they could see. The output is a raster where visible pixels get one value (255 by default) and hidden ones another (0). Use it for siting towers and wind turbines, planning hikes, or visual-impact studies.</p><p>The observer position must be in the DEM's coordinate system, and the DEM should be in a projected CRS with metres. Earth curvature is accounted for automatically. With -om ACCUM it instead places many observers on a grid and counts how often each pixel is seen. Modern equivalent: `gdal raster viewshed`.</p></details>
+      <p class="tool-links"><a href="https://gdal.org/programs/gdal_viewshed.html" rel="noopener">GDAL documentation</a><a href="gdal-raster-viewshed/">Same job in the new CLI: gdal raster viewshed</a></p>
+    </header>
+    <details class="examples" open>
+      <summary><h2>gdal_viewshed examples</h2><span class="examples-count">4 to try</span></summary>
+      <p class="examples-note">Choose one to load it into the form, then change the file names to your own.</p>
+      <ul class="examples-list"><li><a href="gdal_viewshed/?cmd=gdal_viewshed%20-ox%20503000%20-oy%204796000%20-oz%202%20dem.tif%20viewshed.tif" data-example="gdal_viewshed -ox 503000 -oy 4796000 -oz 2 dem.tif viewshed.tif"><span class="example-title">See what is visible from a point</span><span class="example-why">Marks every pixel a person standing at this spot (eyes 2 m up) could see, given the hills in the way.</span><code class="example-cmd"><span class="tok tok-program">gdal_viewshed</span> <span class="tok tok-flag">-ox</span> <span class="tok tok-value">503000</span> <span class="tok tok-flag">-oy</span> <span class="tok tok-value">4796000</span> <span class="tok tok-flag">-oz</span> <span class="tok tok-value">2</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">viewshed.tif</span></code></a></li><li><a href="gdal_viewshed/?cmd=gdal_viewshed%20-ox%20505500%20-oy%204795500%20-oz%2030%20-md%205000%20dem.tif%20tower_view.tif" data-example="gdal_viewshed -ox 505500 -oy 4795500 -oz 30 -md 5000 dem.tif tower_view.tif"><span class="example-title">Map coverage from a tower within 5 km</span><span class="example-why">Shows what a 30 m tower or antenna can see, ignoring anything farther than 5 km.</span><code class="example-cmd"><span class="tok tok-program">gdal_viewshed</span> <span class="tok tok-flag">-ox</span> <span class="tok tok-value">505500</span> <span class="tok tok-flag">-oy</span> <span class="tok tok-value">4795500</span> <span class="tok tok-flag">-oz</span> <span class="tok tok-value">30</span> <span class="tok tok-flag">-md</span> <span class="tok tok-value">5000</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">tower_view.tif</span></code></a></li><li><a href="gdal_viewshed/?cmd=gdal_viewshed%20-ox%20502500%20-oy%204797500%20-oz%202%20-tz%2020%20dem.tif%20turbine_visibility.tif" data-example="gdal_viewshed -ox 502500 -oy 4797500 -oz 2 -tz 20 dem.tif turbine_visibility.tif"><span class="example-title">Find where a tall structure could be seen from</span><span class="example-why">Treats every pixel as holding a 20 m tall object and marks whether a viewer at the lookout could see it.</span><code class="example-cmd"><span class="tok tok-program">gdal_viewshed</span> <span class="tok tok-flag">-ox</span> <span class="tok tok-value">502500</span> <span class="tok tok-flag">-oy</span> <span class="tok tok-value">4797500</span> <span class="tok tok-flag">-oz</span> <span class="tok tok-value">2</span> <span class="tok tok-flag">-tz</span> <span class="tok tok-value">20</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">turbine_visibility.tif</span></code></a></li><li><a href="gdal_viewshed/?cmd=gdal_viewshed%20-om%20GROUND%20-ox%20503000%20-oy%204796000%20-oz%202%20dem.tif%20height_needed.tif" data-example="gdal_viewshed -om GROUND -ox 503000 -oy 4796000 -oz 2 dem.tif height_needed.tif"><span class="example-title">Show how much higher things must be to be seen</span><span class="example-why">Instead of yes/no, gives for each hidden pixel the extra height it would need to come into view.</span><code class="example-cmd"><span class="tok tok-program">gdal_viewshed</span> <span class="tok tok-flag">-ox</span> <span class="tok tok-value">503000</span> <span class="tok tok-flag">-oy</span> <span class="tok tok-value">4796000</span> <span class="tok tok-flag">-oz</span> <span class="tok tok-value">2</span> <span class="tok tok-flag">-om</span> <span class="tok tok-value">GROUND</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">height_needed.tif</span></code></a></li></ul>
+    </details>
+    <section class="ref" aria-labelledby="ref-h">
+      <h2 id="ref-h">gdal_viewshed options</h2>
+      <p class="ref-intro">19 options, each explained below. Usage:</p>
+      <pre class="usage"><code>gdal_viewshed [options] &lt;input_dem&gt; &lt;output_raster&gt;</code></pre>
+      <section class="group" data-expanded="true"><h2>Inputs &amp; outputs</h2><div class="field field-input" id="opt-pos-src-filename">
+      <div class="field-head"><h3 class="field-label">Input DEM</h3><code class="flag">input</code><span class="req">Required</span></div>
+      <p class="field-help">The elevation raster. Should be in a projected CRS whose units are metres.</p>
+      
+      
+      
+    </div><div class="field field-output" id="opt-pos-dst-filename">
+      <div class="field-head"><h3 class="field-label">Output raster</h3><code class="flag">output</code><span class="req">Required</span></div>
+      <p class="field-help">The visibility raster to create.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Observer</h2><div class="field" id="opt-ox">
+      <div class="field-head"><h3 class="field-label">Observer X</h3><code class="flag">-ox &lt;x&gt;</code></div>
+      <p class="field-help">East-west position of the observer, in the DEM's coordinate units (e.g. metres easting).</p>
+      
+      
+      
+    </div><div class="field" id="opt-oy">
+      <div class="field-head"><h3 class="field-label">Observer Y</h3><code class="flag">-oy &lt;y&gt;</code></div>
+      <p class="field-help">North-south position of the observer, in the DEM's coordinate units.</p>
+      
+      
+      
+    </div><div class="field" id="opt-oz">
+      <div class="field-head"><h3 class="field-label">Observer height</h3><code class="flag">-oz &lt;height&gt;</code></div>
+      <p class="field-help">How high the observer's eyes are above the ground, in the DEM's height units. 2 is roughly a standing person; use the mast height for towers.</p>
+      
+      
+      
+    </div><div class="field" id="opt-tz">
+      <div class="field-head"><h3 class="field-label">Target height</h3><code class="flag">-tz &lt;height&gt;</code></div>
+      <p class="field-help">Height above the ground of the thing being looked at. 0 asks 'can I see the ground here?'; 10 asks 'can I see a 10 m object here?'.</p>
+      
+      
+      
+    </div><div class="field" id="opt-md">
+      <div class="field-head"><h3 class="field-label">Maximum distance</h3><code class="flag">-md &lt;distance&gt;</code></div>
+      <p class="field-help">Only compute visibility up to this distance from the observer, in map units. 0 means no limit. Greatly speeds up large DEMs.</p>
+      
+      
+      
+    </div><div class="field" id="opt-cc">
+      <div class="field-head"><h3 class="field-label">Curvature coefficient</h3><code class="flag">-cc &lt;coefficient&gt;</code></div>
+      <p class="field-help">Corrects for the Earth's curve and atmospheric light bending. The default 0.85714 is standard for visible light; use 1 to ignore refraction or 0 to ignore curvature entirely.</p>
+      
+      
+      
+    </div><div class="field" id="opt-b">
+      <div class="field-head"><h3 class="field-label">Input band</h3><code class="flag">-b &lt;band&gt;</code></div>
+      <p class="field-help">Which band of the DEM holds the elevations.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Output values</h2><div class="field" id="opt-om">
+      <div class="field-head"><h3 class="field-label">Output mode</h3><code class="flag">-om &lt;mode&gt;</code></div>
+      <p class="field-help">What the output pixels contain.</p>
+      <ul class="ref-choices"><li><code>NORMAL</code> Default. Visible / invisible / out-of-range codes set by -vv, -iv and -ov.</li><li><code>DEM</code> For each pixel, the minimum height a target would need (above sea level) to be visible.</li><li><code>GROUND</code> Same as DEM, but measured from the ground surface rather than sea level.</li><li><code>ACCUM</code> Cumulative viewshed: observers are placed on a grid (spacing -os) and each pixel counts how many can see it.</li></ul>
+      
+      
+    </div><div class="field" id="opt-vv">
+      <div class="field-head"><h3 class="field-label">Visible value</h3><code class="flag">-vv &lt;value&gt;</code></div>
+      <p class="field-help">Pixel value written where the target can be seen.</p>
+      
+      
+      
+    </div><div class="field" id="opt-iv">
+      <div class="field-head"><h3 class="field-label">Invisible value</h3><code class="flag">-iv &lt;value&gt;</code></div>
+      <p class="field-help">Pixel value written where the target is hidden.</p>
+      
+      
+      
+    </div><div class="field" id="opt-ov">
+      <div class="field-head"><h3 class="field-label">Out-of-range value</h3><code class="flag">-ov &lt;value&gt;</code></div>
+      <p class="field-help">Pixel value for cells beyond the maximum distance (-md) or outside the DEM.</p>
+      
+      
+      
+    </div><div class="field" id="opt-a-nodata">
+      <div class="field-head"><h3 class="field-label">Output nodata value</h3><code class="flag">-a_nodata &lt;value&gt;</code></div>
+      <p class="field-help">Value used in the output for pixels that have no data.</p>
+      
+      
+      
+    </div><div class="field" id="opt-sd">
+      <div class="field-head"><h3 class="field-label">Standard-deviation raster</h3><code class="flag">-sd &lt;file&gt;</code></div>
+      <p class="field-help">A raster (same grid as the DEM) whose first band gives the uncertainty of each elevation. Pixels whose visibility depends on that uncertainty are flagged as 'maybe visible'.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Cumulative mode (ACCUM)</h2><div class="field" id="opt-os">
+      <div class="field-head"><h3 class="field-label">Observer spacing</h3><code class="flag">-os &lt;pixels&gt;</code></div>
+      <p class="field-help">In ACCUM mode, the distance in pixels between observers on the grid. Smaller spacing is more thorough but much slower.</p>
+      
+      
+      
+    </div><div class="field" id="opt-j">
+      <div class="field-head"><h3 class="field-label">Parallel jobs</h3><code class="flag">-j &lt;jobs&gt;</code></div>
+      <p class="field-help">In ACCUM mode, how many viewsheds to compute at the same time. Raise it on machines with many CPU cores.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Output format</h2><div class="field" id="opt-of">
+      <div class="field-head"><h3 class="field-label">Output format</h3><code class="flag">-of &lt;format&gt;</code></div>
+      <p class="field-help">Which file format (GDAL driver) to write. If left out, GDAL guesses from the output file extension, falling back to GeoTIFF.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Use COG for a cloud-optimized GeoTIFF that web maps and cloud storage can read efficiently.</p>
+      
+    </div><div class="field" id="opt-co">
+      <div class="field-head"><h3 class="field-label">Creation option</h3><code class="flag">-co &lt;option&gt;</code></div>
+      <p class="field-help">A format-specific setting for the output raster, such as compression or tiling. Add one per setting.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>For GeoTIFF, COMPRESS=DEFLATE (or ZSTD) plus TILED=YES gives much smaller, faster files. BIGTIFF=IF_SAFER avoids the 4 GB limit.</p>
+      
+    </div><div class="field" id="opt-q">
+      <div class="field-head"><h3 class="field-label">Quiet</h3><code class="flag" title="Also written --quiet">-q</code></div>
+      <p class="field-help">Don't print the progress bar or routine messages. Handy in scripts and batch jobs.</p>
+      
+      
+      <p class="field-gdal">Also written <code>--quiet</code>.</p>
+    </div></section><section class="group" data-expanded="true"><h2>General</h2><div class="field" id="opt-config">
+      <div class="field-head"><h3 class="field-label">Configuration option</h3><code class="flag">--config &lt;key=value&gt;</code></div>
+      <p class="field-help">Sets a GDAL configuration option for this run only, as KEY=VALUE. Used to tune caching, networking and driver behaviour.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>GDAL_CACHEMAX=1024 gives GDAL 1 GB of block cache. GDAL_NUM_THREADS=ALL_CPUS lets compression use every core. Older GDAL (before 3.8) writes this as --config KEY VALUE.</p>
+      
+    </div></section>
+    </section>
+    <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related</h2>
+      
+      <h3>In the new gdal CLI</h3><ul><li><a href="gdal-raster-viewshed/"><code>gdal raster viewshed</code>: Compute a viewshed</a></li></ul>
+      <h3>Similar tools</h3><ul><li><a href="gdaldem/"><code>gdaldem</code>: Terrain analysis (hillshade, slope…)</a></li><li><a href="gdal_contour/"><code>gdal_contour</code>: Contour lines from a DEM</a></li></ul>
+    </section>
+    <footer class="site-foot">
+      <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" rel="noopener">GDAL</a> is the work of its many contributors.</p>
+      <p><a href="tools/">All GDAL tools and commands</a> · <a href="how-to/">GDAL how-to guides</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">Source on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" rel="noopener">Improve an explanation</a></p>
+    </footer>
+    </main>
+
+    <aside class="dock" aria-label="Your command"></aside>
+  </div>
+
+  <dialog class="paste-dialog" aria-labelledby="paste-title">
+    <form method="dialog" class="paste-form">
+      <h2 id="paste-title">Read a command</h2>
+      <p>Paste any GDAL or OGR command. It opens in the form with each part explained.</p>
+      <textarea name="cmd" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="gdalwarp -t_srs EPSG:3857 -r bilinear input.tif output.tif"></textarea>
+      <p class="paste-error" role="alert" hidden></p>
+      <div class="paste-actions">
+        <button class="text-btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="solid-btn" value="open" type="submit">Open in the form</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

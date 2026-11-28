@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <title>gdal vector layer-algebra examples: Overlay two layers</title>
+  <meta name="description" content="Perform algebraic operation between 2 layers. 3 tested examples, 22 options explained.">
+  <link rel="canonical" href="https://capitalcoders.ca/gdal/gdal-vector-layer-algebra/">
+  <meta name="theme-color" content="#edf1ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121c21" media="(prefers-color-scheme: dark)">
+  <meta property="og:site_name" content="GDAL Command Studio">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="gdal vector layer-algebra examples: Overlay two layers">
+  <meta property="og:description" content="Perform algebraic operation between 2 layers. 3 tested examples, 22 options explained.">
+  <meta property="og:url" content="https://capitalcoders.ca/gdal/gdal-vector-layer-algebra/">
+  <meta property="og:image" content="https://capitalcoders.ca/gdal/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="modulepreload" href="assets/js/app.js">
+  <script>
+    (function () {
+      var t = localStorage.getItem('gcs-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"gdal vector layer-algebra: Overlay two layers","description":"Perform algebraic operation between 2 layers.","url":"https://capitalcoders.ca/gdal/gdal-vector-layer-algebra/","dateModified":"2026-11-28","inLanguage":"en","isPartOf":{"@id":"https://capitalcoders.ca/gdal/#website"},"about":{"@type":"SoftwareApplication","name":"GDAL","url":"https://gdal.org","applicationCategory":"GIS software"},"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GDAL Command Studio","item":"https://capitalcoders.ca/gdal/"},{"@type":"ListItem","position":2,"name":"New gdal CLI","item":"https://capitalcoders.ca/gdal/tools/"},{"@type":"ListItem","position":3,"name":"gdal vector layer-algebra","item":"https://capitalcoders.ca/gdal/gdal-vector-layer-algebra/"}]}]}</script>
+</head>
+<body data-view="tool">
+  <a class="skip" href="/gdal/gdal-vector-layer-algebra/#main">Skip to the content</a>
+  <header class="topbar">
+    <button class="icon-btn rail-toggle" type="button" aria-controls="rail" aria-expanded="false" title="Show tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Tools</span>
+    </button>
+    <a class="wordmark" href="./">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 22c4-6 8-2 12-8s9-4 12-8" />
+        <path d="M4 27c5-5 9-1 13-6s8-3 11-6" />
+        <path d="M4 17c3-5 7-3 10-8s7-4 10-5" />
+      </svg>
+      <span>GDAL <b>Command Studio</b></span>
+    </a>
+    <nav class="top-actions" aria-label="Site">
+      <a class="text-btn" href="how-to/">Guides</a>
+      <a class="text-btn" href="tools/">All tools</a>
+      <button class="text-btn" type="button" data-action="paste">Paste a command</button>
+      <a class="text-btn" href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      <button class="icon-btn" type="button" data-action="theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <span class="sr-only">Switch theme</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Tools">
+      <nav class="rail-nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="how-to/">How-to guides</a>
+        <a href="tools/">All tools</a>
+        <button type="button" data-action="paste">Paste a command</button>
+        <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      </nav>
+      <div class="catalog-switch" role="tablist" aria-label="Which commands">
+        <button role="tab" type="button" data-catalog="classic" aria-selected="false">Classic tools</button>
+        <button role="tab" type="button" data-catalog="modern" aria-selected="true">New <code>gdal</code> CLI</button>
+      </div>
+      <label class="rail-search">
+        <span class="sr-only">Find a tool</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" placeholder="Find a tool" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <kbd>/</kbd>
+      </label>
+      <nav class="rail-list" aria-label="Tool list"><section><h2>Any dataset</h2><ul><li><a href="gdal-dataset-check/"><span class="rail-title">Check a dataset for read errors</span><code>dataset check</code></a></li><li><a href="gdal-dataset-copy/"><span class="rail-title">Copy a dataset with all its files</span><code>dataset copy</code></a></li><li><a href="gdal-dataset-delete/"><span class="rail-title">Delete a dataset and its files</span><code>dataset delete</code></a></li><li><a href="gdal-dataset-identify/"><span class="rail-title">Identify file formats</span><code>dataset identify</code></a></li><li><a href="gdal-dataset-rename/"><span class="rail-title">Rename a dataset with all its files</span><code>dataset rename</code></a></li></ul></section><section><h2>Raster</h2><ul><li><a href="gdal-raster-as-features/"><span class="rail-title">Turn pixels into points or polygons</span><code>raster as-features</code></a></li><li><a href="gdal-raster-aspect/"><span class="rail-title">Make an aspect map</span><code>raster aspect</code></a></li><li><a href="gdal-raster-blend/"><span class="rail-title">Blend two rasters together</span><code>raster blend</code></a></li><li><a href="gdal-raster-calc/"><span class="rail-title">Calculate new pixel values (raster algebra)</span><code>raster calc</code></a></li><li><a href="gdal-raster-clean-collar/"><span class="rail-title">Clean scanned or compressed image borders</span><code>raster clean-collar</code></a></li><li><a href="gdal-raster-clip/"><span class="rail-title">Clip a raster</span><code>raster clip</code></a></li><li><a href="gdal-raster-color-map/"><span class="rail-title">Colourize a single-band raster</span><code>raster color-map</code></a></li><li><a href="gdal-raster-compare/"><span class="rail-title">Compare two rasters</span><code>raster compare</code></a></li><li><a href="gdal-raster-contour/"><span class="rail-title">Make contour lines from elevation</span><code>raster contour</code></a></li><li><a href="gdal-raster-convert/"><span class="rail-title">Convert a raster to another format</span><code>raster convert</code></a></li><li><a href="gdal-raster-create/"><span class="rail-title">Create a new raster</span><code>raster create</code></a></li><li><a href="gdal-raster-edit/"><span class="rail-title">Edit raster properties in place</span><code>raster edit</code></a></li><li><a href="gdal-raster-fill-nodata/"><span class="rail-title">Fill nodata holes</span><code>raster fill-nodata</code></a></li><li><a href="gdal-raster-footprint/"><span class="rail-title">Outline the data area of a raster</span><code>raster footprint</code></a></li><li><a href="gdal-raster-hillshade/"><span class="rail-title">Make a shaded relief (hillshade)</span><code>raster hillshade</code></a></li><li><a href="gdal-raster-index/"><span class="rail-title">Create an index of raster files</span><code>raster index</code></a></li><li><a href="gdal-raster-info/"><span class="rail-title">Inspect a raster</span><code>raster info</code></a></li><li><a href="gdal-raster-mosaic/"><span class="rail-title">Mosaic rasters into one</span><code>raster mosaic</code></a></li><li><a href="gdal-raster-neighbors/"><span class="rail-title">Focal statistics and filters</span><code>raster neighbors</code></a></li><li><a href="gdal-raster-nodata-to-alpha/"><span class="rail-title">Turn nodata into transparency</span><code>raster nodata-to-alpha</code></a></li><li><a href="gdal-raster-overview-add/"><span class="rail-title">Add overviews (pyramids)</span><code>raster overview add</code></a></li><li><a href="gdal-raster-overview-delete/"><span class="rail-title">Remove overviews</span><code>raster overview delete</code></a></li><li><a href="gdal-raster-overview-refresh/"><span class="rail-title">Refresh overviews</span><code>raster overview refresh</code></a></li><li><a href="gdal-raster-pansharpen/"><span class="rail-title">Pansharpen imagery</span><code>raster pansharpen</code></a></li><li><a href="gdal-raster-pixel-info/"><span class="rail-title">Read pixel values at locations</span><code>raster pixel-info</code></a></li><li><a href="gdal-raster-polygonize/"><span class="rail-title">Turn raster regions into polygons</span><code>raster polygonize</code></a></li><li><a href="gdal-raster-proximity/"><span class="rail-title">Make a distance map</span><code>raster proximity</code></a></li><li><a href="gdal-raster-reclassify/"><span class="rail-title">Reclassify raster values</span><code>raster reclassify</code></a></li><li><a href="gdal-raster-reproject/"><span class="rail-title">Reproject a raster</span><code>raster reproject</code></a></li><li><a href="gdal-raster-resize/"><span class="rail-title">Resize a raster</span><code>raster resize</code></a></li><li><a href="gdal-raster-rgb-to-palette/"><span class="rail-title">Convert RGB to a palette image</span><code>raster rgb-to-palette</code></a></li><li><a href="gdal-raster-roughness/"><span class="rail-title">Make a roughness map</span><code>raster roughness</code></a></li><li><a href="gdal-raster-scale/"><span class="rail-title">Rescale pixel values</span><code>raster scale</code></a></li><li><a href="gdal-raster-select/"><span class="rail-title">Select or reorder bands</span><code>raster select</code></a></li><li><a href="gdal-raster-set-type/"><span class="rail-title">Change the pixel data type</span><code>raster set-type</code></a></li><li><a href="gdal-raster-sieve/"><span class="rail-title">Remove small patches (sieve)</span><code>raster sieve</code></a></li><li><a href="gdal-raster-slope/"><span class="rail-title">Make a slope map</span><code>raster slope</code></a></li><li><a href="gdal-raster-stack/"><span class="rail-title">Stack rasters as bands</span><code>raster stack</code></a></li><li><a href="gdal-raster-tile/"><span class="rail-title">Cut a raster into map tiles</span><code>raster tile</code></a></li><li><a href="gdal-raster-tpi/"><span class="rail-title">Make a topographic position index</span><code>raster tpi</code></a></li><li><a href="gdal-raster-tri/"><span class="rail-title">Make a terrain ruggedness index</span><code>raster tri</code></a></li><li><a href="gdal-raster-unscale/"><span class="rail-title">Apply stored scale and offset</span><code>raster unscale</code></a></li><li><a href="gdal-raster-update/"><span class="rail-title">Update a raster with another</span><code>raster update</code></a></li><li><a href="gdal-raster-viewshed/"><span class="rail-title">Compute a viewshed</span><code>raster viewshed</code></a></li><li><a href="gdal-raster-zonal-stats/"><span class="rail-title">Summarize a raster by zones</span><code>raster zonal-stats</code></a></li></ul></section><section><h2>Vector</h2><ul><li><a href="gdal-vector-buffer/"><span class="rail-title">Buffer geometries</span><code>vector buffer</code></a></li><li><a href="gdal-vector-check-coverage/"><span class="rail-title">Check a polygon coverage</span><code>vector check-coverage</code></a></li><li><a href="gdal-vector-check-geometry/"><span class="rail-title">Find invalid geometries</span><code>vector check-geometry</code></a></li><li><a href="gdal-vector-clean-coverage/"><span class="rail-title">Fix gaps and overlaps in polygons</span><code>vector clean-coverage</code></a></li><li><a href="gdal-vector-clip/"><span class="rail-title">Clip vector data</span><code>vector clip</code></a></li><li><a href="gdal-vector-combine/"><span class="rail-title">Combine features into multi-geometries</span><code>vector combine</code></a></li><li><a href="gdal-vector-concat/"><span class="rail-title">Merge vector files into one</span><code>vector concat</code></a></li><li><a href="gdal-vector-concave-hull/"><span class="rail-title">Concave hull around geometries</span><code>vector concave-hull</code></a></li><li><a href="gdal-vector-convert/"><span class="rail-title">Convert vector data to another format</span><code>vector convert</code></a></li><li><a href="gdal-vector-convex-hull/"><span class="rail-title">Convex hull around geometries</span><code>vector convex-hull</code></a></li><li><a href="gdal-vector-create/"><span class="rail-title">Create an empty vector layer</span><code>vector create</code></a></li><li><a href="gdal-vector-dissolve/"><span class="rail-title">Dissolve internal boundaries</span><code>vector dissolve</code></a></li><li><a href="gdal-vector-edit/"><span class="rail-title">Edit vector layer properties</span><code>vector edit</code></a></li><li><a href="gdal-vector-explode-collections/"><span class="rail-title">Split multi-part features</span><code>vector explode-collections</code></a></li><li><a href="gdal-vector-export-schema/"><span class="rail-title">Export a layer's schema</span><code>vector export-schema</code></a></li><li><a href="gdal-vector-filter/"><span class="rail-title">Filter features</span><code>vector filter</code></a></li><li><a href="gdal-vector-grid-average/"><span class="rail-title">Grid points by moving average</span><code>vector grid average</code></a></li><li><a href="gdal-vector-grid-average-distance/"><span class="rail-title">Grid points by average distance</span><code>vector grid average-distance</code></a></li><li><a href="gdal-vector-grid-average-distance-points/"><span class="rail-title">Grid points by distance between points</span><code>vector grid average-distance-points</code></a></li><li><a href="gdal-vector-grid-count/"><span class="rail-title">Count points per grid cell</span><code>vector grid count</code></a></li><li><a href="gdal-vector-grid-invdist/"><span class="rail-title">Interpolate points by inverse distance</span><code>vector grid invdist</code></a></li><li><a href="gdal-vector-grid-invdistnn/"><span class="rail-title">Interpolate by inverse distance (nearest points)</span><code>vector grid invdistnn</code></a></li><li><a href="gdal-vector-grid-linear/"><span class="rail-title">Interpolate points linearly (triangulation)</span><code>vector grid linear</code></a></li><li><a href="gdal-vector-grid-maximum/"><span class="rail-title">Grid points by maximum value</span><code>vector grid maximum</code></a></li><li><a href="gdal-vector-grid-minimum/"><span class="rail-title">Grid points by minimum value</span><code>vector grid minimum</code></a></li><li><a href="gdal-vector-grid-nearest/"><span class="rail-title">Grid points by nearest neighbour</span><code>vector grid nearest</code></a></li><li><a href="gdal-vector-grid-range/"><span class="rail-title">Grid points by value range</span><code>vector grid range</code></a></li><li><a href="gdal-vector-index/"><span class="rail-title">Create an index of vector files</span><code>vector index</code></a></li><li><a href="gdal-vector-info/"><span class="rail-title">Inspect vector data</span><code>vector info</code></a></li><li><a href="gdal-vector-layer-algebra/" aria-current="page"><span class="rail-title">Overlay two layers</span><code>vector layer-algebra</code></a></li><li><a href="gdal-vector-make-point/"><span class="rail-title">Make points from coordinate fields</span><code>vector make-point</code></a></li><li><a href="gdal-vector-make-valid/"><span class="rail-title">Repair invalid geometries</span><code>vector make-valid</code></a></li><li><a href="gdal-vector-partition/"><span class="rail-title">Split vector data into files by field</span><code>vector partition</code></a></li><li><a href="gdal-vector-rasterize/"><span class="rail-title">Burn vector data into a raster</span><code>vector rasterize</code></a></li><li><a href="gdal-vector-rename-layer/"><span class="rail-title">Rename layers</span><code>vector rename-layer</code></a></li><li><a href="gdal-vector-reproject/"><span class="rail-title">Reproject vector data</span><code>vector reproject</code></a></li><li><a href="gdal-vector-segmentize/"><span class="rail-title">Add vertices along lines</span><code>vector segmentize</code></a></li><li><a href="gdal-vector-select/"><span class="rail-title">Keep or drop fields</span><code>vector select</code></a></li><li><a href="gdal-vector-set-field-type/"><span class="rail-title">Change field types</span><code>vector set-field-type</code></a></li><li><a href="gdal-vector-set-geom-type/"><span class="rail-title">Change geometry types</span><code>vector set-geom-type</code></a></li><li><a href="gdal-vector-simplify/"><span class="rail-title">Simplify geometries</span><code>vector simplify</code></a></li><li><a href="gdal-vector-simplify-coverage/"><span class="rail-title">Simplify neighbouring polygons</span><code>vector simplify-coverage</code></a></li><li><a href="gdal-vector-sort/"><span class="rail-title">Sort features spatially</span><code>vector sort</code></a></li><li><a href="gdal-vector-sql/"><span class="rail-title">Query vector data with SQL</span><code>vector sql</code></a></li><li><a href="gdal-vector-swap-xy/"><span class="rail-title">Swap X and Y coordinates</span><code>vector swap-xy</code></a></li><li><a href="gdal-vector-update/"><span class="rail-title">Update a vector dataset</span><code>vector update</code></a></li></ul></section><section><h2>Multidimensional</h2><ul><li><a href="gdal-mdim-convert/"><span class="rail-title">Convert a multidimensional dataset</span><code>mdim convert</code></a></li><li><a href="gdal-mdim-info/"><span class="rail-title">Inspect a multidimensional dataset</span><code>mdim info</code></a></li><li><a href="gdal-mdim-mosaic/"><span class="rail-title">Mosaic multidimensional datasets</span><code>mdim mosaic</code></a></li></ul></section><section><h2>Driver utilities</h2><ul><li><a href="gdal-driver-cog-validate/"><span class="rail-title">Check a Cloud Optimized GeoTIFF</span><code>driver cog validate</code></a></li><li><a href="gdal-driver-gpkg-repack/"><span class="rail-title">Compact a GeoPackage</span><code>driver gpkg repack</code></a></li><li><a href="gdal-driver-gpkg-validate/"><span class="rail-title">Check a GeoPackage against the standard</span><code>driver gpkg validate</code></a></li><li><a href="gdal-driver-gti-create/"><span class="rail-title">Create a GTI tile index</span><code>driver gti create</code></a></li><li><a href="gdal-driver-openfilegdb-repack/"><span class="rail-title">Compact a File Geodatabase</span><code>driver openfilegdb repack</code></a></li><li><a href="gdal-driver-parquet-create-metadata-file/"><span class="rail-title">Create a Parquet _metadata file</span><code>driver parquet create-metadata-file</code></a></li><li><a href="gdal-driver-pdf-list-layers/"><span class="rail-title">List layers in a geospatial PDF</span><code>driver pdf list-layers</code></a></li><li><a href="gdal-driver-rpftoc-create/"><span class="rail-title">Create an A.TOC index for CADRG</span><code>driver rpftoc create</code></a></li></ul></section><section><h2>Virtual file systems</h2><ul><li><a href="gdal-vsi-copy/"><span class="rail-title">Copy files (local or cloud)</span><code>vsi copy</code></a></li><li><a href="gdal-vsi-delete/"><span class="rail-title">Delete files (local or cloud)</span><code>vsi delete</code></a></li><li><a href="gdal-vsi-list/"><span class="rail-title">List files (local or cloud)</span><code>vsi list</code></a></li><li><a href="gdal-vsi-move/"><span class="rail-title">Move or rename files (local or cloud)</span><code>vsi move</code></a></li><li><a href="gdal-vsi-sozip-create/"><span class="rail-title">Create a seek-optimized zip</span><code>vsi sozip create</code></a></li><li><a href="gdal-vsi-sozip-list/"><span class="rail-title">List zip contents with SOZip info</span><code>vsi sozip list</code></a></li><li><a href="gdal-vsi-sozip-optimize/"><span class="rail-title">Make an existing zip seek-optimized</span><code>vsi sozip optimize</code></a></li><li><a href="gdal-vsi-sozip-validate/"><span class="rail-title">Check a seek-optimized zip</span><code>vsi sozip validate</code></a></li><li><a href="gdal-vsi-sync/"><span class="rail-title">Synchronize folders (local or cloud)</span><code>vsi sync</code></a></li></ul></section></nav>
+      <p class="rail-foot">32 classic tools and 116 <code>gdal</code> commands, from GDAL 3.13.3.</p>
+    </aside>
+    <div class="rail-backdrop" hidden></div>
+
+    <main id="main" class="main" tabindex="-1">
+<header class="tool-head">
+      <p class="tool-kind">New gdal CLI · Vector</p>
+      <h1><code class="h1-prog">gdal vector layer-algebra</code><span class="h1-title">Overlay two layers</span></h1>
+      
+      <p class="tool-summary">Perform algebraic operation between 2 layers.</p>
+      <details class="tool-about"><summary>When to use it</summary><p>Performs a geometric overlay between an input layer and a 'method' layer: intersection, union, erase, clip, identity, update or symmetric difference. Output features combine geometry and attributes from both layers, like overlay tools in desktop GIS.</p></details>
+      <p class="tool-links"><a href="https://gdal.org/programs/gdal_vector_layer_algebra.html" rel="noopener">GDAL documentation</a><a href="ogr_layer_algebra.py/">Classic equivalent: ogr_layer_algebra.py</a></p>
+    </header>
+    <details class="examples" open>
+      <summary><h2>gdal vector layer-algebra examples</h2><span class="examples-count">3 to try</span></summary>
+      <p class="examples-note">Choose one to load it into the form, then change the file names to your own.</p>
+      <ul class="examples-list"><li><a href="gdal-vector-layer-algebra/?cmd=gdal%20vector%20layer-algebra%20intersection%20parcels.gpkg%20flood_zone.gpkg%20parcels_in_flood_zone.gpkg" data-example="gdal vector layer-algebra intersection parcels.gpkg flood_zone.gpkg parcels_in_flood_zone.gpkg"><span class="example-title">Find where two layers overlap</span><span class="example-why">Keeps only the areas that are in both layers, with fields from each.</span><code class="example-cmd"><span class="tok tok-program">gdal</span> <span class="tok tok-program">vector</span> <span class="tok tok-program">layer-algebra</span> <span class="tok tok-value">intersection</span> <span class="tok tok-input">parcels.gpkg</span> <span class="tok tok-input">flood_zone.gpkg</span> <span class="tok tok-output">parcels_in_flood_zone.gpkg</span></code></a></li><li><a href="gdal-vector-layer-algebra/?cmd=gdal%20vector%20layer-algebra%20erase%20parcels.gpkg%20flood_zone.gpkg%20parcels_outside_flood.gpkg" data-example="gdal vector layer-algebra erase parcels.gpkg flood_zone.gpkg parcels_outside_flood.gpkg"><span class="example-title">Remove the flood zone from parcels</span><span class="example-why">Erase keeps the parts of parcels outside the flood zone.</span><code class="example-cmd"><span class="tok tok-program">gdal</span> <span class="tok tok-program">vector</span> <span class="tok tok-program">layer-algebra</span> <span class="tok tok-value">erase</span> <span class="tok tok-input">parcels.gpkg</span> <span class="tok tok-input">flood_zone.gpkg</span> <span class="tok tok-output">parcels_outside_flood.gpkg</span></code></a></li><li><a href="gdal-vector-layer-algebra/?cmd=gdal%20vector%20layer-algebra%20union%20--input-prefix%20parcel_%20--method-prefix%20flood_%20parcels.gpkg%20flood_zone.gpkg%20parcels_flood_union.gpkg" data-example="gdal vector layer-algebra union --input-prefix parcel_ --method-prefix flood_ parcels.gpkg flood_zone.gpkg parcels_flood_union.gpkg"><span class="example-title">Combine two layers with prefixed fields</span><span class="example-why">Union keeps all areas from both layers and prefixes fields so names do not clash.</span><code class="example-cmd"><span class="tok tok-program">gdal</span> <span class="tok tok-program">vector</span> <span class="tok tok-program">layer-algebra</span> <span class="tok tok-flag">--input-prefix</span> <span class="tok tok-value">parcel_</span> <span class="tok tok-flag">--method-prefix</span> <span class="tok tok-value">flood_</span> <span class="tok tok-value">union</span> <span class="tok tok-input">parcels.gpkg</span> <span class="tok tok-input">flood_zone.gpkg</span> <span class="tok tok-output">parcels_flood_union.gpkg</span></code></a></li></ul>
+    </details>
+    <section class="ref" aria-labelledby="ref-h">
+      <h2 id="ref-h">gdal vector layer-algebra options</h2>
+      <p class="ref-intro">22 options, each explained below. Usage:</p>
+      <pre class="usage"><code>gdal vector layer-algebra [options] &lt;operation&gt; &lt;input&gt; &lt;method&gt; &lt;output&gt;</code></pre>
+      <section class="group" data-expanded="true"><h2>Inputs &amp; outputs</h2><div class="field field-value" id="opt-pos-operation">
+      <div class="field-head"><h3 class="field-label">Operation</h3><code class="flag">value</code><span class="req">Required</span></div>
+      <p class="field-help">Which overlay to perform between the input layer and the method layer.</p>
+      <ul class="ref-choices"><li><code>union</code> Everything from both layers, split where they overlap.</li><li><code>intersection</code> Only areas covered by both layers.</li><li><code>sym-difference</code> Areas covered by exactly one of the layers.</li><li><code>identity</code> All of the input layer, split by the method layer where they overlap.</li><li><code>update</code> The input layer with overlapping areas replaced by the method layer's features.</li><li><code>clip</code> Parts of the input layer inside the method layer, keeping only input attributes.</li><li><code>erase</code> Parts of the input layer outside the method layer.</li></ul>
+      
+      
+    </div><div class="field field-input" id="opt-pos-input">
+      <div class="field-head"><h3 class="field-label">Input</h3><code class="flag" title="Also written -i">input</code><span class="req">Required</span></div>
+      <p class="field-help">The file (or files) to read. Any format GDAL understands works: a local path, a URL prefixed with /vsicurl/, a file inside a zip via /vsizip/, or a database connection string.</p>
+      
+      
+      <p class="field-gdal">Also written <code>-i</code>.</p>
+    </div><div class="field field-input" id="opt-pos-method">
+      <div class="field-head"><h3 class="field-label">Method</h3><code class="flag">input</code><span class="req">Required</span></div>
+      <p class="field-help">The second vector dataset, used to intersect, clip or erase the input.</p>
+      
+      
+      
+    </div><div class="field field-output" id="opt-pos-output">
+      <div class="field-head"><h3 class="field-label">Output</h3><code class="flag" title="Also written -o">output</code><span class="req">Required</span></div>
+      <p class="field-help">Where to write the result. The format is guessed from the file extension (.tif, .gpkg, .shp, .geojson…) unless you set Output format.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>By default GDAL refuses to replace an existing file; tick Overwrite to allow it.</p>
+      <p class="field-gdal">Also written <code>-o</code>.</p>
+    </div></section><section class="group" data-expanded="true"><h2>Options</h2><div class="field" id="opt-output-format">
+      <div class="field-head"><h3 class="field-label">Output format</h3><code class="flag" title="Also written -f, --of, --format">--output-format &lt;output_format&gt;</code></div>
+      <p class="field-help">The file format (GDAL driver short name) to write, such as GTiff, COG, GPKG, GeoJSON or 'ESRI Shapefile'. If left empty, GDAL picks a format from the output file extension.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>For commands that print a report, this switches between human-readable text and JSON. 'GDALG' saves the command itself as a small file that is re-run on the fly when opened.</p>
+      <p class="field-gdal">Also written <code>-f</code>, <code>--of</code>, <code>--format</code>.</p>
+    </div><div class="field" id="opt-creation-option">
+      <div class="field-head"><h3 class="field-label">Creation options</h3><code class="flag" title="Also written --co">--creation-option &lt;creation_options&gt;</code></div>
+      <p class="field-help">Format-specific KEY=VALUE settings for the new file, such as COMPRESS=DEFLATE or TILED=YES for GeoTIFF. The available keys depend on the output format.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>COMPRESS=DEFLATE (or ZSTD) with PREDICTOR=2 for integers or 3 for floats is a safe way to shrink GeoTIFFs without losing data.</p>
+      <p class="field-gdal">Also written <code>--co</code>.</p>
+    </div><div class="field" id="opt-layer-creation-option">
+      <div class="field-head"><h3 class="field-label">Layer creation options</h3><code class="flag" title="Also written --lco">--layer-creation-option &lt;layer_creation_options&gt;</code></div>
+      <p class="field-help">Format-specific KEY=VALUE settings for each new vector layer, for example SPATIAL_INDEX=YES or GEOMETRY_NAME=geom. The available keys depend on the output format.</p>
+      
+      
+      <p class="field-gdal">Also written <code>--lco</code>.</p>
+    </div><div class="field" id="opt-overwrite">
+      <div class="field-head"><h3 class="field-label">Overwrite</h3><code class="flag">--overwrite</code></div>
+      <p class="field-help">Replace the output file if it already exists. Without it, the command stops instead of destroying an existing file.</p>
+      
+      
+      
+    </div><div class="field" id="opt-update">
+      <div class="field-head"><h3 class="field-label">Update existing output</h3><code class="flag">--update</code></div>
+      <p class="field-help">Open the existing output dataset and add new layers to it, instead of creating a new file. Existing layers are left alone unless you also choose Overwrite layer or Append.</p>
+      
+      
+      
+    </div><div class="field" id="opt-overwrite-layer">
+      <div class="field-head"><h3 class="field-label">Overwrite layer</h3><code class="flag">--overwrite-layer</code></div>
+      <p class="field-help">If a layer with the same name already exists in the output, delete it and write the new one in its place. Other layers in the file are kept.</p>
+      
+      
+      
+    </div><div class="field" id="opt-append">
+      <div class="field-head"><h3 class="field-label">Append</h3><code class="flag">--append</code></div>
+      <p class="field-help">Add to an existing output instead of failing. For vector data the new features are added to the end of the existing layer; for rasters the result is added as an extra subdataset in formats that support several (such as GeoPackage).</p>
+      
+      
+      
+    </div><div class="field" id="opt-input-layer">
+      <div class="field-head"><h3 class="field-label">Input layer</h3><code class="flag">--input-layer &lt;input_layer&gt;</code></div>
+      <p class="field-help">Which layer(s) of the input to read. Files such as GeoPackage, FileGDB or PostGIS databases can hold many layers; leave empty to process them all.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Run 'gdal vector info' on the file to see its layer names.</p>
+      
+    </div><div class="field" id="opt-method-layer">
+      <div class="field-head"><h3 class="field-label">Method layer</h3><code class="flag">--method-layer &lt;method_layer&gt;</code></div>
+      <p class="field-help">Which layer of the method dataset to use.</p>
+      
+      
+      
+    </div><div class="field" id="opt-output-layer">
+      <div class="field-head"><h3 class="field-label">Output layer name</h3><code class="flag">--output-layer &lt;output_layer_name&gt;</code></div>
+      <p class="field-help">The name of the layer to create in the output. If left empty, GDAL uses the input layer name (or the output file name for single-layer formats).</p>
+      
+      
+      
+    </div><div class="field" id="opt-geometry-type">
+      <div class="field-head"><h3 class="field-label">Geometry type</h3><code class="flag">--geometry-type &lt;geometry_type&gt;</code></div>
+      <p class="field-help">Force the geometry type of the output layer.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Advanced</h2><div class="field" id="opt-open-option">
+      <div class="field-head"><h3 class="field-label">Open options</h3><code class="flag" title="Also written --oo">--open-option &lt;open_options&gt;</code></div>
+      <p class="field-help">Driver-specific KEY=VALUE settings applied when opening the input, for example X_POSSIBLE_NAMES=lon for a CSV file. The available keys depend on the input format.</p>
+      
+      
+      <p class="field-gdal">Also written <code>--oo</code>.</p>
+    </div><div class="field" id="opt-input-format">
+      <div class="field-head"><h3 class="field-label">Input format</h3><code class="flag" title="Also written --if">--input-format &lt;input_format&gt;</code></div>
+      <p class="field-help">Restrict which drivers GDAL may use to open the input. Normally GDAL detects the format by itself; set this only when detection picks the wrong driver.</p>
+      
+      
+      <p class="field-gdal">Also written <code>--if</code>.</p>
+    </div><div class="field" id="opt-input-prefix">
+      <div class="field-head"><h3 class="field-label">Input field prefix</h3><code class="flag">--input-prefix &lt;input_field_prefix&gt;</code></div>
+      <p class="field-help">Text added to the start of field names that come from the input layer, to avoid clashes.</p>
+      
+      
+      
+    </div><div class="field" id="opt-input-field">
+      <div class="field-head"><h3 class="field-label">Input fields</h3><code class="flag">--input-field &lt;input_fields&gt;</code></div>
+      <p class="field-help">Which input-layer fields to copy to the output.</p>
+      
+      
+      
+    </div><div class="field" id="opt-no-input-field">
+      <div class="field-head"><h3 class="field-label">No input fields</h3><code class="flag">--no-input-field</code></div>
+      <p class="field-help">Do not copy any fields from the input layer.</p>
+      
+      
+      
+    </div><div class="field" id="opt-all-input-field">
+      <div class="field-head"><h3 class="field-label">All input fields</h3><code class="flag">--all-input-field</code></div>
+      <p class="field-help">Copy every field from the input layer.</p>
+      
+      
+      
+    </div><div class="field" id="opt-method-prefix">
+      <div class="field-head"><h3 class="field-label">Method field prefix</h3><code class="flag">--method-prefix &lt;method_field_prefix&gt;</code></div>
+      <p class="field-help">Text added to the start of field names that come from the method layer.</p>
+      
+      
+      
+    </div><div class="field" id="opt-method-field">
+      <div class="field-head"><h3 class="field-label">Method fields</h3><code class="flag">--method-field &lt;method_fields&gt;</code></div>
+      <p class="field-help">Which method-layer fields to copy to the output.</p>
+      
+      
+      
+    </div><div class="field" id="opt-no-method-field">
+      <div class="field-head"><h3 class="field-label">No method fields</h3><code class="flag">--no-method-field</code></div>
+      <p class="field-help">Do not copy any fields from the method layer.</p>
+      
+      
+      
+    </div><div class="field" id="opt-all-method-field">
+      <div class="field-head"><h3 class="field-label">All method fields</h3><code class="flag">--all-method-field</code></div>
+      <p class="field-help">Copy every field from the method layer.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>General</h2><div class="field" id="opt-quiet">
+      <div class="field-head"><h3 class="field-label">Quiet</h3><code class="flag" title="Also written -q">--quiet</code></div>
+      <p class="field-help">Hide the progress bar and warning messages.</p>
+      
+      
+      <p class="field-gdal">Also written <code>-q</code>.</p>
+    </div></section>
+    </section>
+    <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related</h2>
+      
+      <h3>Classic equivalent</h3><ul><li><a href="ogr_layer_algebra.py/"><code>ogr_layer_algebra.py</code>: Overlay two vector layers</a></li></ul>
+      <h3>Similar tools</h3><ul><li><a href="gdal-vector-buffer/"><code>gdal vector buffer</code>: Buffer geometries</a></li><li><a href="gdal-vector-check-coverage/"><code>gdal vector check-coverage</code>: Check a polygon coverage</a></li><li><a href="gdal-vector-check-geometry/"><code>gdal vector check-geometry</code>: Find invalid geometries</a></li><li><a href="gdal-vector-clean-coverage/"><code>gdal vector clean-coverage</code>: Fix gaps and overlaps in polygons</a></li><li><a href="gdal-vector-clip/"><code>gdal vector clip</code>: Clip vector data</a></li><li><a href="gdal-vector-combine/"><code>gdal vector combine</code>: Combine features into multi-geometries</a></li><li><a href="gdal-vector-concat/"><code>gdal vector concat</code>: Merge vector files into one</a></li><li><a href="gdal-vector-concave-hull/"><code>gdal vector concave-hull</code>: Concave hull around geometries</a></li></ul>
+    </section>
+    <footer class="site-foot">
+      <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" rel="noopener">GDAL</a> is the work of its many contributors.</p>
+      <p><a href="tools/">All GDAL tools and commands</a> · <a href="how-to/">GDAL how-to guides</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">Source on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" rel="noopener">Improve an explanation</a></p>
+    </footer>
+    </main>
+
+    <aside class="dock" aria-label="Your command"></aside>
+  </div>
+
+  <dialog class="paste-dialog" aria-labelledby="paste-title">
+    <form method="dialog" class="paste-form">
+      <h2 id="paste-title">Read a command</h2>
+      <p>Paste any GDAL or OGR command. It opens in the form with each part explained.</p>
+      <textarea name="cmd" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="gdalwarp -t_srs EPSG:3857 -r bilinear input.tif output.tif"></textarea>
+      <p class="paste-error" role="alert" hidden></p>
+      <div class="paste-actions">
+        <button class="text-btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="solid-btn" value="open" type="submit">Open in the form</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

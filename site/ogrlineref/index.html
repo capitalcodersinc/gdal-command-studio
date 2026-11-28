@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <title>ogrlineref examples: Linear referencing</title>
+  <meta name="description" content="Builds and queries linear references along a line, such as kilometre posts on a road or chainage on a pipeline. 4 tested examples, 28 options explained.">
+  <link rel="canonical" href="https://capitalcoders.ca/gdal/ogrlineref/">
+  <meta name="theme-color" content="#edf1ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121c21" media="(prefers-color-scheme: dark)">
+  <meta property="og:site_name" content="GDAL Command Studio">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="ogrlineref examples: Linear referencing">
+  <meta property="og:description" content="Builds and queries linear references along a line, such as kilometre posts on a road or chainage on a pipeline. 4 tested examples, 28 options explained.">
+  <meta property="og:url" content="https://capitalcoders.ca/gdal/ogrlineref/">
+  <meta property="og:image" content="https://capitalcoders.ca/gdal/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="modulepreload" href="assets/js/app.js">
+  <script>
+    (function () {
+      var t = localStorage.getItem('gcs-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"ogrlineref: Linear referencing","description":"Builds and queries linear references along a line, such as kilometre posts on a road or chainage on a pipeline.","url":"https://capitalcoders.ca/gdal/ogrlineref/","dateModified":"2026-11-28","inLanguage":"en","isPartOf":{"@id":"https://capitalcoders.ca/gdal/#website"},"about":{"@type":"SoftwareApplication","name":"GDAL","url":"https://gdal.org","applicationCategory":"GIS software"},"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GDAL Command Studio","item":"https://capitalcoders.ca/gdal/"},{"@type":"ListItem","position":2,"name":"Raster analysis","item":"https://capitalcoders.ca/gdal/tools/"},{"@type":"ListItem","position":3,"name":"ogrlineref","item":"https://capitalcoders.ca/gdal/ogrlineref/"}]}]}</script>
+</head>
+<body data-view="tool">
+  <a class="skip" href="/gdal/ogrlineref/#main">Skip to the content</a>
+  <header class="topbar">
+    <button class="icon-btn rail-toggle" type="button" aria-controls="rail" aria-expanded="false" title="Show tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Tools</span>
+    </button>
+    <a class="wordmark" href="./">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 22c4-6 8-2 12-8s9-4 12-8" />
+        <path d="M4 27c5-5 9-1 13-6s8-3 11-6" />
+        <path d="M4 17c3-5 7-3 10-8s7-4 10-5" />
+      </svg>
+      <span>GDAL <b>Command Studio</b></span>
+    </a>
+    <nav class="top-actions" aria-label="Site">
+      <a class="text-btn" href="how-to/">Guides</a>
+      <a class="text-btn" href="tools/">All tools</a>
+      <button class="text-btn" type="button" data-action="paste">Paste a command</button>
+      <a class="text-btn" href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      <button class="icon-btn" type="button" data-action="theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <span class="sr-only">Switch theme</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Tools">
+      <nav class="rail-nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="how-to/">How-to guides</a>
+        <a href="tools/">All tools</a>
+        <button type="button" data-action="paste">Paste a command</button>
+        <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      </nav>
+      <div class="catalog-switch" role="tablist" aria-label="Which commands">
+        <button role="tab" type="button" data-catalog="classic" aria-selected="true">Classic tools</button>
+        <button role="tab" type="button" data-catalog="modern" aria-selected="false">New <code>gdal</code> CLI</button>
+      </div>
+      <label class="rail-search">
+        <span class="sr-only">Find a tool</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" placeholder="Find a tool" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <kbd>/</kbd>
+      </label>
+      <nav class="rail-list" aria-label="Tool list"><section><h2>Inspect</h2><ul><li><a href="gdalinfo/"><span class="rail-title">Inspect a raster</span><code>gdalinfo</code></a></li><li><a href="ogrinfo/"><span class="rail-title">Inspect vector data</span><code>ogrinfo</code></a></li><li><a href="gdallocationinfo/"><span class="rail-title">Read pixel values at a point</span><code>gdallocationinfo</code></a></li></ul></section><section><h2>Convert &amp; reproject rasters</h2><ul><li><a href="gdal_translate/"><span class="rail-title">Convert &amp; subset rasters</span><code>gdal_translate</code></a></li><li><a href="gdalwarp/"><span class="rail-title">Reproject, resample &amp; clip</span><code>gdalwarp</code></a></li><li><a href="gdal_edit.py/"><span class="rail-title">Edit raster metadata in place</span><code>gdal_edit.py</code></a></li><li><a href="gdal_create/"><span class="rail-title">Create an empty raster</span><code>gdal_create</code></a></li><li><a href="gdaladdo/"><span class="rail-title">Build overviews (pyramids)</span><code>gdaladdo</code></a></li><li><a href="gdal_rasterize/"><span class="rail-title">Burn vectors into a raster</span><code>gdal_rasterize</code></a></li><li><a href="nearblack/"><span class="rail-title">Clean black/white collars</span><code>nearblack</code></a></li></ul></section><section><h2>Mosaics, VRTs &amp; overviews</h2><ul><li><a href="gdalbuildvrt/"><span class="rail-title">Build a virtual mosaic (VRT)</span><code>gdalbuildvrt</code></a></li><li><a href="gdal_merge.py/"><span class="rail-title">Merge rasters into one file</span><code>gdal_merge.py</code></a></li><li><a href="gdaltindex/"><span class="rail-title">Raster tile index</span><code>gdaltindex</code></a></li><li><a href="ogrtindex/"><span class="rail-title">Build a vector tile index</span><code>ogrtindex</code></a></li></ul></section><section><h2>Terrain &amp; elevation</h2><ul><li><a href="gdaldem/"><span class="rail-title">Terrain analysis (hillshade, slope…)</span><code>gdaldem</code></a></li><li><a href="gdal_contour/"><span class="rail-title">Contour lines from a DEM</span><code>gdal_contour</code></a></li><li><a href="gdal_viewshed/"><span class="rail-title">Line-of-sight visibility</span><code>gdal_viewshed</code></a></li></ul></section><section><h2>Raster analysis</h2><ul><li><a href="gdal_fillnodata.py/"><span class="rail-title">Fill gaps (nodata)</span><code>gdal_fillnodata.py</code></a></li><li><a href="gdal_calc.py/"><span class="rail-title">Raster calculator</span><code>gdal_calc.py</code></a></li><li><a href="gdal_proximity.py/"><span class="rail-title">Distance-to-feature raster</span><code>gdal_proximity.py</code></a></li><li><a href="gdal_sieve.py/"><span class="rail-title">Remove small patches</span><code>gdal_sieve.py</code></a></li><li><a href="gdal_grid/"><span class="rail-title">Interpolate points to a grid</span><code>gdal_grid</code></a></li><li><a href="ogr_layer_algebra.py/"><span class="rail-title">Overlay two vector layers</span><code>ogr_layer_algebra.py</code></a></li><li><a href="ogrlineref/" aria-current="page"><span class="rail-title">Linear referencing</span><code>ogrlineref</code></a></li></ul></section><section><h2>Tiles &amp; indexes</h2><ul><li><a href="gdal_retile.py/"><span class="rail-title">Split into tiles &amp; pyramids</span><code>gdal_retile.py</code></a></li><li><a href="gdal2tiles.py/"><span class="rail-title">Web map tiles (XYZ/TMS)</span><code>gdal2tiles.py</code></a></li></ul></section><section><h2>Vector data</h2><ul><li><a href="gdal_polygonize.py/"><span class="rail-title">Raster to polygons</span><code>gdal_polygonize.py</code></a></li><li><a href="gdal_footprint/"><span class="rail-title">Outline of valid data</span><code>gdal_footprint</code></a></li><li><a href="ogr2ogr/"><span class="rail-title">Convert &amp; transform vector data</span><code>ogr2ogr</code></a></li><li><a href="ogrmerge.py/"><span class="rail-title">Merge vector files</span><code>ogrmerge.py</code></a></li></ul></section><section><h2>Coordinates &amp; projections</h2><ul><li><a href="gdalsrsinfo/"><span class="rail-title">Describe a coordinate system</span><code>gdalsrsinfo</code></a></li><li><a href="gdaltransform/"><span class="rail-title">Convert coordinates</span><code>gdaltransform</code></a></li></ul></section></nav>
+      <p class="rail-foot">32 classic tools and 116 <code>gdal</code> commands, from GDAL 3.13.3.</p>
+    </aside>
+    <div class="rail-backdrop" hidden></div>
+
+    <main id="main" class="main" tabindex="-1">
+<header class="tool-head">
+      <p class="tool-kind">Raster analysis</p>
+      <h1><code class="h1-prog">ogrlineref</code><span class="h1-title">Linear referencing</span></h1>
+      
+      <p class="tool-summary">Builds and queries linear references along a line, such as kilometre posts on a road or chainage on a pipeline.</p>
+      <details class="tool-about"><summary>When to use it</summary><p>ogrlineref works with positions measured along a line (&quot;km 12.4 of Highway 7&quot;) instead of x/y coordinates. First you create a linear-reference file from a line and a set of reference points with known distances (-create). Then you can ask: what is the distance along the line at this x/y (-get_pos)? Where on the map is distance 12.4 (-get_coord)? Give me the stretch between 10 and 15 (-get_subline).</p><p>Choose exactly one operation per run. Options apply depending on the operation: -create uses -l, -p and -o; the queries use -r plus coordinates or distances.</p></details>
+      <p class="tool-links"><a href="https://gdal.org/programs/ogrlineref.html" rel="noopener">GDAL documentation</a></p>
+    </header>
+    <details class="examples" open>
+      <summary><h2>ogrlineref examples</h2><span class="examples-count">4 to try</span></summary>
+      <p class="examples-note">Choose one to load it into the form, then change the file names to your own.</p>
+      <ul class="examples-list"><li><a href="ogrlineref/?cmd=ogrlineref%20-create%20-l%20route.shp%20-p%20markers.shp%20-pm%20km%20-s%201%20-o%20route_ref.shp" data-example="ogrlineref -create -l route.shp -p markers.shp -pm km -s 1 -o route_ref.shp"><span class="example-title">Build a linear reference from kilometre posts</span><span class="example-why">Cuts the route into 1 km pieces calibrated against marker points, so you can later work in 'km along the road'.</span><code class="example-cmd"><span class="tok tok-program">ogrlineref</span> <span class="tok tok-flag">-create</span> <span class="tok tok-flag">-l</span> <span class="tok tok-value">route.shp</span> <span class="tok tok-flag">-p</span> <span class="tok tok-value">markers.shp</span> <span class="tok tok-flag">-pm</span> <span class="tok tok-value">km</span> <span class="tok tok-flag">-s</span> <span class="tok tok-value">1</span> <span class="tok tok-flag">-o</span> <span class="tok tok-value">route_ref.shp</span></code></a></li><li><a href="ogrlineref/?cmd=ogrlineref%20-get_pos%20-r%20route_ref.shp%20-x%20505000%20-y%204794000" data-example="ogrlineref -get_pos -r route_ref.shp -x 505000 -y 4794000"><span class="example-title">Find the kilometre at a map location</span><span class="example-why">Tells you how far along the route a given x/y point is, for example where an incident was reported.</span><code class="example-cmd"><span class="tok tok-program">ogrlineref</span> <span class="tok tok-flag">-get_pos</span> <span class="tok tok-flag">-r</span> <span class="tok tok-value">route_ref.shp</span> <span class="tok tok-flag">-x</span> <span class="tok tok-value">505000</span> <span class="tok tok-flag">-y</span> <span class="tok tok-value">4794000</span></code></a></li><li><a href="ogrlineref/?cmd=ogrlineref%20-get_coord%20-r%20route_ref.shp%20-m%207.5" data-example="ogrlineref -get_coord -r route_ref.shp -m 7.5"><span class="example-title">Find the map location of a kilometre</span><span class="example-why">Gives the x/y coordinate of a distance along the route, such as km 7.5.</span><code class="example-cmd"><span class="tok tok-program">ogrlineref</span> <span class="tok tok-flag">-get_coord</span> <span class="tok tok-flag">-r</span> <span class="tok tok-value">route_ref.shp</span> <span class="tok tok-flag">-m</span> <span class="tok tok-value">7.5</span></code></a></li><li><a href="ogrlineref/?cmd=ogrlineref%20-get_subline%20-r%20route_ref.shp%20-mb%202%20-me%206%20-o%20section.shp" data-example="ogrlineref -get_subline -r route_ref.shp -mb 2 -me 6 -o section.shp"><span class="example-title">Cut out the stretch between two kilometres</span><span class="example-why">Saves the piece of the route from km 2 to km 6 as a new line, for example a section under construction.</span><code class="example-cmd"><span class="tok tok-program">ogrlineref</span> <span class="tok tok-flag">-get_subline</span> <span class="tok tok-flag">-r</span> <span class="tok tok-value">route_ref.shp</span> <span class="tok tok-flag">-mb</span> <span class="tok tok-value">2</span> <span class="tok tok-flag">-me</span> <span class="tok tok-value">6</span> <span class="tok tok-flag">-o</span> <span class="tok tok-value">section.shp</span></code></a></li></ul>
+    </details>
+    <section class="ref" aria-labelledby="ref-h">
+      <h2 id="ref-h">ogrlineref options</h2>
+      <p class="ref-intro">28 options, each explained below. Usage:</p>
+      <pre class="usage"><code>ogrlineref [options]</code></pre>
+      <section class="group" data-expanded="true"><h2>Operation</h2><div class="field" id="opt-create">
+      <div class="field-head"><h3 class="field-label">Create linear reference</h3><code class="flag">-create</code></div>
+      <p class="field-help">Build a linear-reference file: the line (-l) is cut into parts between the reference points (-p), each part storing its start and end distance. Written to -o.</p>
+      
+      
+      
+    </div><div class="field" id="opt-get-pos">
+      <div class="field-head"><h3 class="field-label">Get distance at a point</h3><code class="flag">-get_pos</code></div>
+      <p class="field-help">Report the distance along the line for the map coordinate given with -x and -y. Uses the reference file -r.</p>
+      
+      
+      
+    </div><div class="field" id="opt-get-coord">
+      <div class="field-head"><h3 class="field-label">Get point at a distance</h3><code class="flag">-get_coord</code></div>
+      <p class="field-help">Report the map coordinate at the distance along the line given with -m. Uses the reference file -r.</p>
+      
+      
+      
+    </div><div class="field" id="opt-get-subline">
+      <div class="field-head"><h3 class="field-label">Get a stretch of line</h3><code class="flag">-get_subline</code></div>
+      <p class="field-help">Extract the part of the line between distances -mb and -me and write it to -o. Uses the reference file -r.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Inputs for -create</h2><div class="field" id="opt-l">
+      <div class="field-head"><h3 class="field-label">Line dataset</h3><code class="flag">-l &lt;path&gt;</code></div>
+      <p class="field-help">The dataset holding the line(s) to reference, e.g. a road centreline.</p>
+      
+      
+      
+    </div><div class="field" id="opt-ln">
+      <div class="field-head"><h3 class="field-label">Line layer</h3><code class="flag">-ln &lt;layer&gt;</code></div>
+      <p class="field-help">Layer name in the line dataset. Defaults to the first layer.</p>
+      
+      
+      
+    </div><div class="field" id="opt-lf">
+      <div class="field-head"><h3 class="field-label">Line ID field</h3><code class="flag">-lf &lt;field&gt;</code></div>
+      <p class="field-help">Field that uniquely identifies each route in the line layer, so several routes can be processed at once.</p>
+      
+      
+      
+    </div><div class="field" id="opt-p">
+      <div class="field-head"><h3 class="field-label">Reference points dataset</h3><code class="flag">-p &lt;path&gt;</code></div>
+      <p class="field-help">The dataset of reference points (&quot;repers&quot;, e.g. kilometre posts) with their known distances along the line.</p>
+      
+      
+      
+    </div><div class="field" id="opt-pn">
+      <div class="field-head"><h3 class="field-label">Reference points layer</h3><code class="flag">-pn &lt;layer&gt;</code></div>
+      <p class="field-help">Layer name in the reference points dataset. Defaults to the first layer.</p>
+      
+      
+      
+    </div><div class="field" id="opt-pm">
+      <div class="field-head"><h3 class="field-label">Distance field</h3><code class="flag">-pm &lt;field&gt;</code></div>
+      <p class="field-help">Field in the reference points layer holding each point's distance along the line.</p>
+      
+      
+      
+    </div><div class="field" id="opt-pf">
+      <div class="field-head"><h3 class="field-label">Points route ID field</h3><code class="flag">-pf &lt;field&gt;</code></div>
+      <p class="field-help">Field in the reference points layer that matches the -lf route ID, linking each point to its line.</p>
+      
+      
+      
+    </div><div class="field" id="opt-s">
+      <div class="field-head"><h3 class="field-label">Part size</h3><code class="flag">-s &lt;step&gt;</code></div>
+      <p class="field-help">Length of the parts the line is cut into, in the line's linear units. Smaller parts give more precise lookups.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Reference file &amp; queries</h2><div class="field" id="opt-r">
+      <div class="field-head"><h3 class="field-label">Linear reference file</h3><code class="flag">-r &lt;path&gt;</code></div>
+      <p class="field-help">The linear-reference dataset created earlier with -create; used by -get_pos, -get_coord and -get_subline.</p>
+      
+      
+      
+    </div><div class="field" id="opt-rn">
+      <div class="field-head"><h3 class="field-label">Reference layer</h3><code class="flag">-rn &lt;layer&gt;</code></div>
+      <p class="field-help">Layer name in the linear-reference dataset.</p>
+      
+      
+      
+    </div><div class="field" id="opt-x">
+      <div class="field-head"><h3 class="field-label">X coordinate</h3><code class="flag">-x &lt;x&gt;</code></div>
+      <p class="field-help">X (easting/longitude) of the point to look up with -get_pos.</p>
+      
+      
+      
+    </div><div class="field" id="opt-y">
+      <div class="field-head"><h3 class="field-label">Y coordinate</h3><code class="flag">-y &lt;y&gt;</code></div>
+      <p class="field-help">Y (northing/latitude) of the point to look up with -get_pos.</p>
+      
+      
+      
+    </div><div class="field" id="opt-m">
+      <div class="field-head"><h3 class="field-label">Distance</h3><code class="flag">-m &lt;position&gt;</code></div>
+      <p class="field-help">Distance along the line to convert to a map coordinate with -get_coord.</p>
+      
+      
+      
+    </div><div class="field" id="opt-mb">
+      <div class="field-head"><h3 class="field-label">Start distance</h3><code class="flag">-mb &lt;position&gt;</code></div>
+      <p class="field-help">Start of the stretch to extract with -get_subline.</p>
+      
+      
+      
+    </div><div class="field" id="opt-me">
+      <div class="field-head"><h3 class="field-label">End distance</h3><code class="flag">-me &lt;position&gt;</code></div>
+      <p class="field-help">End of the stretch to extract with -get_subline.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Output</h2><div class="field" id="opt-o">
+      <div class="field-head"><h3 class="field-label">Output dataset</h3><code class="flag">-o &lt;path&gt;</code></div>
+      <p class="field-help">Where to write the result of -create (the linear-reference file) or -get_subline (the extracted line).</p>
+      
+      
+      
+    </div><div class="field" id="opt-on">
+      <div class="field-head"><h3 class="field-label">Output layer name</h3><code class="flag">-on &lt;layer&gt;</code></div>
+      <p class="field-help">Layer name in the output dataset.</p>
+      
+      
+      
+    </div><div class="field" id="opt-f">
+      <div class="field-head"><h3 class="field-label">Output format</h3><code class="flag">-f &lt;format&gt;</code></div>
+      <p class="field-help">Which format writes the output. Defaults to ESRI Shapefile.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Written as -f here because -of is used for the route ID field name below.</p>
+      
+    </div><div class="field" id="opt-of">
+      <div class="field-head"><h3 class="field-label">Output route ID field</h3><code class="flag">-of &lt;field&gt;</code></div>
+      <p class="field-help">Name of the field in the output that stores each line's unique route ID.</p>
+      
+      
+      
+    </div><div class="field" id="opt-dsco">
+      <div class="field-head"><h3 class="field-label">Dataset creation option</h3><code class="flag">-dsco &lt;option&gt;</code></div>
+      <p class="field-help">Format-specific setting for the output dataset, as NAME=VALUE.</p>
+      
+      
+      
+    </div><div class="field" id="opt-lco">
+      <div class="field-head"><h3 class="field-label">Layer creation option</h3><code class="flag">-lco &lt;option&gt;</code></div>
+      <p class="field-help">Format-specific setting for the output layer, as NAME=VALUE.</p>
+      
+      
+      
+    </div><div class="field" id="opt-progress">
+      <div class="field-head"><h3 class="field-label">Show progress</h3><code class="flag">-progress</code></div>
+      <p class="field-help">Print a progress bar.</p>
+      
+      
+      
+    </div><div class="field" id="opt-q">
+      <div class="field-head"><h3 class="field-label">Quiet</h3><code class="flag" title="Also written --quiet">-q</code></div>
+      <p class="field-help">Don't print progress or informational messages.</p>
+      
+      
+      <p class="field-gdal">Also written <code>--quiet</code>.</p>
+    </div></section><section class="group" data-expanded="true"><h2>General</h2><div class="field" id="opt-config">
+      <div class="field-head"><h3 class="field-label">Configuration option</h3><code class="flag">--config &lt;key=value&gt;</code></div>
+      <p class="field-help">Sets a GDAL configuration option for this run only, as KEY=VALUE. Used to tune caching, networking and driver behaviour.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>GDAL_CACHEMAX=1024 gives GDAL 1 GB of block cache. GDAL_NUM_THREADS=ALL_CPUS lets compression use every core. Older GDAL (before 3.8) writes this as --config KEY VALUE.</p>
+      
+    </div></section>
+    </section>
+    <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related</h2>
+      
+      
+      <h3>Similar tools</h3><ul><li><a href="gdal_fillnodata.py/"><code>gdal_fillnodata.py</code>: Fill gaps (nodata)</a></li><li><a href="gdal_calc.py/"><code>gdal_calc.py</code>: Raster calculator</a></li><li><a href="gdal_proximity.py/"><code>gdal_proximity.py</code>: Distance-to-feature raster</a></li><li><a href="gdal_sieve.py/"><code>gdal_sieve.py</code>: Remove small patches</a></li><li><a href="gdal_grid/"><code>gdal_grid</code>: Interpolate points to a grid</a></li><li><a href="ogr_layer_algebra.py/"><code>ogr_layer_algebra.py</code>: Overlay two vector layers</a></li></ul>
+    </section>
+    <footer class="site-foot">
+      <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" rel="noopener">GDAL</a> is the work of its many contributors.</p>
+      <p><a href="tools/">All GDAL tools and commands</a> · <a href="how-to/">GDAL how-to guides</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">Source on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" rel="noopener">Improve an explanation</a></p>
+    </footer>
+    </main>
+
+    <aside class="dock" aria-label="Your command"></aside>
+  </div>
+
+  <dialog class="paste-dialog" aria-labelledby="paste-title">
+    <form method="dialog" class="paste-form">
+      <h2 id="paste-title">Read a command</h2>
+      <p>Paste any GDAL or OGR command. It opens in the form with each part explained.</p>
+      <textarea name="cmd" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="gdalwarp -t_srs EPSG:3857 -r bilinear input.tif output.tif"></textarea>
+      <p class="paste-error" role="alert" hidden></p>
+      <div class="paste-actions">
+        <button class="text-btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="solid-btn" value="open" type="submit">Open in the form</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

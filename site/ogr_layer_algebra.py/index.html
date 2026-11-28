@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <title>ogr_layer_algebra.py examples: Overlay two vector layers</title>
+  <meta name="description" content="Performs GIS overlay operations — union, intersection, clip, erase, identity, update, symmetric difference —. 4 tested examples, 17 options explained.">
+  <link rel="canonical" href="https://capitalcoders.ca/gdal/ogr_layer_algebra.py/">
+  <meta name="theme-color" content="#edf1ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121c21" media="(prefers-color-scheme: dark)">
+  <meta property="og:site_name" content="GDAL Command Studio">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="ogr_layer_algebra.py examples: Overlay two vector layers">
+  <meta property="og:description" content="Performs GIS overlay operations — union, intersection, clip, erase, identity, update, symmetric difference —. 4 tested examples, 17 options explained.">
+  <meta property="og:url" content="https://capitalcoders.ca/gdal/ogr_layer_algebra.py/">
+  <meta property="og:image" content="https://capitalcoders.ca/gdal/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="modulepreload" href="assets/js/app.js">
+  <script>
+    (function () {
+      var t = localStorage.getItem('gcs-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"ogr_layer_algebra.py: Overlay two vector layers","description":"Performs GIS overlay operations — union, intersection, clip, erase, identity, update, symmetric difference — between an input layer and a method layer.","url":"https://capitalcoders.ca/gdal/ogr_layer_algebra.py/","dateModified":"2026-11-28","inLanguage":"en","isPartOf":{"@id":"https://capitalcoders.ca/gdal/#website"},"about":{"@type":"SoftwareApplication","name":"GDAL","url":"https://gdal.org","applicationCategory":"GIS software"},"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GDAL Command Studio","item":"https://capitalcoders.ca/gdal/"},{"@type":"ListItem","position":2,"name":"Raster analysis","item":"https://capitalcoders.ca/gdal/tools/"},{"@type":"ListItem","position":3,"name":"ogr_layer_algebra.py","item":"https://capitalcoders.ca/gdal/ogr_layer_algebra.py/"}]}]}</script>
+</head>
+<body data-view="tool">
+  <a class="skip" href="/gdal/ogr_layer_algebra.py/#main">Skip to the content</a>
+  <header class="topbar">
+    <button class="icon-btn rail-toggle" type="button" aria-controls="rail" aria-expanded="false" title="Show tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Tools</span>
+    </button>
+    <a class="wordmark" href="./">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 22c4-6 8-2 12-8s9-4 12-8" />
+        <path d="M4 27c5-5 9-1 13-6s8-3 11-6" />
+        <path d="M4 17c3-5 7-3 10-8s7-4 10-5" />
+      </svg>
+      <span>GDAL <b>Command Studio</b></span>
+    </a>
+    <nav class="top-actions" aria-label="Site">
+      <a class="text-btn" href="how-to/">Guides</a>
+      <a class="text-btn" href="tools/">All tools</a>
+      <button class="text-btn" type="button" data-action="paste">Paste a command</button>
+      <a class="text-btn" href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      <button class="icon-btn" type="button" data-action="theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <span class="sr-only">Switch theme</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Tools">
+      <nav class="rail-nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="how-to/">How-to guides</a>
+        <a href="tools/">All tools</a>
+        <button type="button" data-action="paste">Paste a command</button>
+        <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      </nav>
+      <div class="catalog-switch" role="tablist" aria-label="Which commands">
+        <button role="tab" type="button" data-catalog="classic" aria-selected="true">Classic tools</button>
+        <button role="tab" type="button" data-catalog="modern" aria-selected="false">New <code>gdal</code> CLI</button>
+      </div>
+      <label class="rail-search">
+        <span class="sr-only">Find a tool</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" placeholder="Find a tool" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <kbd>/</kbd>
+      </label>
+      <nav class="rail-list" aria-label="Tool list"><section><h2>Inspect</h2><ul><li><a href="gdalinfo/"><span class="rail-title">Inspect a raster</span><code>gdalinfo</code></a></li><li><a href="ogrinfo/"><span class="rail-title">Inspect vector data</span><code>ogrinfo</code></a></li><li><a href="gdallocationinfo/"><span class="rail-title">Read pixel values at a point</span><code>gdallocationinfo</code></a></li></ul></section><section><h2>Convert &amp; reproject rasters</h2><ul><li><a href="gdal_translate/"><span class="rail-title">Convert &amp; subset rasters</span><code>gdal_translate</code></a></li><li><a href="gdalwarp/"><span class="rail-title">Reproject, resample &amp; clip</span><code>gdalwarp</code></a></li><li><a href="gdal_edit.py/"><span class="rail-title">Edit raster metadata in place</span><code>gdal_edit.py</code></a></li><li><a href="gdal_create/"><span class="rail-title">Create an empty raster</span><code>gdal_create</code></a></li><li><a href="gdaladdo/"><span class="rail-title">Build overviews (pyramids)</span><code>gdaladdo</code></a></li><li><a href="gdal_rasterize/"><span class="rail-title">Burn vectors into a raster</span><code>gdal_rasterize</code></a></li><li><a href="nearblack/"><span class="rail-title">Clean black/white collars</span><code>nearblack</code></a></li></ul></section><section><h2>Mosaics, VRTs &amp; overviews</h2><ul><li><a href="gdalbuildvrt/"><span class="rail-title">Build a virtual mosaic (VRT)</span><code>gdalbuildvrt</code></a></li><li><a href="gdal_merge.py/"><span class="rail-title">Merge rasters into one file</span><code>gdal_merge.py</code></a></li><li><a href="gdaltindex/"><span class="rail-title">Raster tile index</span><code>gdaltindex</code></a></li><li><a href="ogrtindex/"><span class="rail-title">Build a vector tile index</span><code>ogrtindex</code></a></li></ul></section><section><h2>Terrain &amp; elevation</h2><ul><li><a href="gdaldem/"><span class="rail-title">Terrain analysis (hillshade, slope…)</span><code>gdaldem</code></a></li><li><a href="gdal_contour/"><span class="rail-title">Contour lines from a DEM</span><code>gdal_contour</code></a></li><li><a href="gdal_viewshed/"><span class="rail-title">Line-of-sight visibility</span><code>gdal_viewshed</code></a></li></ul></section><section><h2>Raster analysis</h2><ul><li><a href="gdal_fillnodata.py/"><span class="rail-title">Fill gaps (nodata)</span><code>gdal_fillnodata.py</code></a></li><li><a href="gdal_calc.py/"><span class="rail-title">Raster calculator</span><code>gdal_calc.py</code></a></li><li><a href="gdal_proximity.py/"><span class="rail-title">Distance-to-feature raster</span><code>gdal_proximity.py</code></a></li><li><a href="gdal_sieve.py/"><span class="rail-title">Remove small patches</span><code>gdal_sieve.py</code></a></li><li><a href="gdal_grid/"><span class="rail-title">Interpolate points to a grid</span><code>gdal_grid</code></a></li><li><a href="ogr_layer_algebra.py/" aria-current="page"><span class="rail-title">Overlay two vector layers</span><code>ogr_layer_algebra.py</code></a></li><li><a href="ogrlineref/"><span class="rail-title">Linear referencing</span><code>ogrlineref</code></a></li></ul></section><section><h2>Tiles &amp; indexes</h2><ul><li><a href="gdal_retile.py/"><span class="rail-title">Split into tiles &amp; pyramids</span><code>gdal_retile.py</code></a></li><li><a href="gdal2tiles.py/"><span class="rail-title">Web map tiles (XYZ/TMS)</span><code>gdal2tiles.py</code></a></li></ul></section><section><h2>Vector data</h2><ul><li><a href="gdal_polygonize.py/"><span class="rail-title">Raster to polygons</span><code>gdal_polygonize.py</code></a></li><li><a href="gdal_footprint/"><span class="rail-title">Outline of valid data</span><code>gdal_footprint</code></a></li><li><a href="ogr2ogr/"><span class="rail-title">Convert &amp; transform vector data</span><code>ogr2ogr</code></a></li><li><a href="ogrmerge.py/"><span class="rail-title">Merge vector files</span><code>ogrmerge.py</code></a></li></ul></section><section><h2>Coordinates &amp; projections</h2><ul><li><a href="gdalsrsinfo/"><span class="rail-title">Describe a coordinate system</span><code>gdalsrsinfo</code></a></li><li><a href="gdaltransform/"><span class="rail-title">Convert coordinates</span><code>gdaltransform</code></a></li></ul></section></nav>
+      <p class="rail-foot">32 classic tools and 116 <code>gdal</code> commands, from GDAL 3.13.3.</p>
+    </aside>
+    <div class="rail-backdrop" hidden></div>
+
+    <main id="main" class="main" tabindex="-1">
+<header class="tool-head">
+      <p class="tool-kind">Raster analysis</p>
+      <h1><code class="h1-prog">ogr_layer_algebra.py</code><span class="h1-title">Overlay two vector layers</span></h1>
+      <p class="tool-prog"><span class="badge" title="Installed with GDAL’s Python bindings">Python script</span></p>
+      <p class="tool-summary">Performs GIS overlay operations — union, intersection, clip, erase, identity, update, symmetric difference — between an input layer and a method layer.</p>
+      <details class="tool-about"><summary>When to use it</summary><p>ogr_layer_algebra.py takes two polygon (or line/point) layers and combines them geometrically, like the overlay tools in a desktop GIS. For example Intersection keeps only the areas covered by both layers, Erase removes the method layer's areas from the input, and Clip cuts the input to the method layer's outline. Attributes from both layers can be carried into the result.</p><p>All datasets are passed as named options (-input_ds, -method_ds, -output_ds) and the operation name is written as a plain word. It can be slow on large layers; for a simple clip, ogr2ogr -clipsrc is often quicker. The modern equivalent is gdal vector layer-algebra.</p></details>
+      <p class="tool-links"><a href="https://gdal.org/programs/ogr_layer_algebra.html" rel="noopener">GDAL documentation</a><a href="gdal-vector-layer-algebra/">Same job in the new CLI: gdal vector layer-algebra</a></p>
+    </header>
+    <details class="examples" open>
+      <summary><h2>ogr_layer_algebra.py examples</h2><span class="examples-count">4 to try</span></summary>
+      <p class="examples-note">Choose one to load it into the form, then change the file names to your own.</p>
+      <ul class="examples-list"><li><a href="ogr_layer_algebra.py/?cmd=ogr_layer_algebra.py%20Clip%20-input_ds%20roads.shp%20-method_ds%20boundary.shp%20-output_ds%20roads_clipped.shp" data-example="ogr_layer_algebra.py Clip -input_ds roads.shp -method_ds boundary.shp -output_ds roads_clipped.shp"><span class="example-title">Clip roads to a study area</span><span class="example-why">Keeps only the parts of the roads that fall inside the boundary polygon.</span><code class="example-cmd"><span class="tok tok-program">ogr_layer_algebra.py</span> <span class="tok tok-flag">-input_ds</span> <span class="tok tok-value">roads.shp</span> <span class="tok tok-flag">-method_ds</span> <span class="tok tok-value">boundary.shp</span> <span class="tok tok-flag">-output_ds</span> <span class="tok tok-value">roads_clipped.shp</span> <span class="tok tok-value">Clip</span></code></a></li><li><a href="ogr_layer_algebra.py/?cmd=ogr_layer_algebra.py%20Intersection%20-input_ds%20parcels.shp%20-method_ds%20floodzone.shp%20-output_ds%20parcels_flooded.shp%20-nlt%20POLYGON%20-input_fields%20pin%2Cowner%20-method_fields%20zone%2Crisk" data-example="ogr_layer_algebra.py Intersection -input_ds parcels.shp -method_ds floodzone.shp -output_ds parcels_flooded.shp -nlt POLYGON -input_fields pin,owner -method_fields zone,risk"><span class="example-title">Find the parts of parcels inside a flood zone</span><span class="example-why">Intersection cuts parcels where they overlap the flood zone and keeps chosen attributes from both layers (-nlt POLYGON tells the shapefile what it will hold).</span><code class="example-cmd"><span class="tok tok-program">ogr_layer_algebra.py</span> <span class="tok tok-flag">-input_ds</span> <span class="tok tok-value">parcels.shp</span> <span class="tok tok-flag">-method_ds</span> <span class="tok tok-value">floodzone.shp</span> <span class="tok tok-flag">-output_ds</span> <span class="tok tok-value">parcels_flooded.shp</span> <span class="tok tok-flag">-input_fields</span> <span class="tok tok-value">pin,owner</span> <span class="tok tok-flag">-method_fields</span> <span class="tok tok-value">zone,risk</span> <span class="tok tok-flag">-nlt</span> <span class="tok tok-value">POLYGON</span> <span class="tok tok-value">Intersection</span></code></a></li><li><a href="ogr_layer_algebra.py/?cmd=ogr_layer_algebra.py%20Erase%20-input_ds%20parcels.shp%20-method_ds%20floodzone.shp%20-output_ds%20parcels_dry.shp" data-example="ogr_layer_algebra.py Erase -input_ds parcels.shp -method_ds floodzone.shp -output_ds parcels_dry.shp"><span class="example-title">Remove flood-zone areas from parcels</span><span class="example-why">Erase subtracts the flood zone from every parcel, leaving only the land outside it.</span><code class="example-cmd"><span class="tok tok-program">ogr_layer_algebra.py</span> <span class="tok tok-flag">-input_ds</span> <span class="tok tok-value">parcels.shp</span> <span class="tok tok-flag">-method_ds</span> <span class="tok tok-value">floodzone.shp</span> <span class="tok tok-flag">-output_ds</span> <span class="tok tok-value">parcels_dry.shp</span> <span class="tok tok-value">Erase</span></code></a></li><li><a href="ogr_layer_algebra.py/?cmd=ogr_layer_algebra.py%20Union%20-input_ds%20parcels.shp%20-method_ds%20floodzone.shp%20-output_ds%20analysis.gpkg%20-output_lyr%20parcels_flood%20-f%20GPKG%20-nlt%20MULTIPOLYGON%20-opt%20PROMOTE_TO_MULTI%3DYES" data-example="ogr_layer_algebra.py Union -input_ds parcels.shp -method_ds floodzone.shp -output_ds analysis.gpkg -output_lyr parcels_flood -f GPKG -nlt MULTIPOLYGON -opt PROMOTE_TO_MULTI=YES"><span class="example-title">Overlay parcels and flood zones into a GeoPackage</span><span class="example-why">Union keeps every piece of both layers, split where they overlap, saved as a named layer in which every shape is a multipolygon.</span><code class="example-cmd"><span class="tok tok-program">ogr_layer_algebra.py</span> <span class="tok tok-flag">-input_ds</span> <span class="tok tok-value">parcels.shp</span> <span class="tok tok-flag">-method_ds</span> <span class="tok tok-value">floodzone.shp</span> <span class="tok tok-flag">-output_ds</span> <span class="tok tok-value">analysis.gpkg</span> <span class="tok tok-flag">-output_lyr</span> <span class="tok tok-value">parcels_flood</span> <span class="tok tok-flag">-opt</span> <span class="tok tok-value">PROMOTE_TO_MULTI=YES</span> <span class="tok tok-flag">-f</span> <span class="tok tok-value">GPKG</span> <span class="tok tok-flag">-nlt</span> <span class="tok tok-value">MULTIPOLYGON</span> <span class="tok tok-value">Union</span></code></a></li></ul>
+    </details>
+    <section class="ref" aria-labelledby="ref-h">
+      <h2 id="ref-h">ogr_layer_algebra.py options</h2>
+      <p class="ref-intro">17 options, each explained below. Usage:</p>
+      <pre class="usage"><code>ogr_layer_algebra.py [options] &lt;operation&gt;</code></pre>
+      <section class="group" data-expanded="true"><h2>Inputs &amp; outputs</h2><div class="field field-value" id="opt-pos-operation">
+      <div class="field-head"><h3 class="field-label">Operation</h3><code class="flag">value</code><span class="req">Required</span></div>
+      <p class="field-help">Which overlay to perform. One of: Union (everything from both layers, split where they overlap), Intersection (only areas in both), SymDifference (areas in one layer but not both), Identity (the input, split by the method layer), Update (the input with the method layer's features pasted over it), Clip (the input cut to the method layer's outline, input attributes only), Erase (the input with the method layer's areas removed).</p>
+      <ul class="ref-choices"><li><code>Union</code></li><li><code>Intersection</code></li><li><code>SymDifference</code></li><li><code>Identity</code></li><li><code>Update</code></li><li><code>Clip</code></li><li><code>Erase</code></li></ul>
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Layers</h2><div class="field" id="opt-input-ds">
+      <div class="field-head"><h3 class="field-label">Input dataset</h3><code class="flag">-input_ds &lt;path&gt;</code></div>
+      <p class="field-help">The dataset containing the main (input) layer. Required.</p>
+      
+      
+      
+    </div><div class="field" id="opt-input-lyr">
+      <div class="field-head"><h3 class="field-label">Input layer</h3><code class="flag">-input_lyr &lt;name&gt;</code></div>
+      <p class="field-help">Which layer of the input dataset to use. Defaults to the first layer.</p>
+      
+      
+      
+    </div><div class="field" id="opt-method-ds">
+      <div class="field-head"><h3 class="field-label">Method dataset</h3><code class="flag">-method_ds &lt;path&gt;</code></div>
+      <p class="field-help">The dataset containing the layer the input is combined with (e.g. the clip or erase shapes). Required.</p>
+      
+      
+      
+    </div><div class="field" id="opt-method-lyr">
+      <div class="field-head"><h3 class="field-label">Method layer</h3><code class="flag">-method_lyr &lt;name&gt;</code></div>
+      <p class="field-help">Which layer of the method dataset to use. Defaults to the first layer.</p>
+      
+      
+      
+    </div><div class="field" id="opt-output-ds">
+      <div class="field-head"><h3 class="field-label">Output dataset</h3><code class="flag">-output_ds &lt;path&gt;</code></div>
+      <p class="field-help">Where to write the result. Required. If it exists, the result is added as a new layer.</p>
+      
+      
+      
+    </div><div class="field" id="opt-output-lyr">
+      <div class="field-head"><h3 class="field-label">Output layer name</h3><code class="flag">-output_lyr &lt;name&gt;</code></div>
+      <p class="field-help">Name of the result layer. Defaults to the operation name.</p>
+      
+      
+      
+    </div><div class="field" id="opt-overwrite">
+      <div class="field-head"><h3 class="field-label">Overwrite output layer</h3><code class="flag">-overwrite</code></div>
+      <p class="field-help">Replace the output layer if it already exists.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Attributes</h2><div class="field" id="opt-input-fields">
+      <div class="field-head"><h3 class="field-label">Input fields to keep</h3><code class="flag">-input_fields &lt;fields&gt;</code></div>
+      <p class="field-help">Which attribute fields from the input layer go into the result: ALL (default), NONE, or a comma-separated list.</p>
+      
+      
+      
+    </div><div class="field" id="opt-method-fields">
+      <div class="field-head"><h3 class="field-label">Method fields to keep</h3><code class="flag">-method_fields &lt;fields&gt;</code></div>
+      <p class="field-help">Which attribute fields from the method layer go into the result: ALL, NONE, or a comma-separated list. Default ALL, except NONE for Update, Clip and Erase.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>If both -input_fields and -method_fields are NONE, all fields are added anyway.</p>
+      
+    </div><div class="field" id="opt-opt">
+      <div class="field-head"><h3 class="field-label">Operation option</h3><code class="flag">-opt &lt;option&gt;</code></div>
+      <p class="field-help">Fine-tune the overlay, as NAME=VALUE.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Options: SKIP_FAILURES=YES (carry on past geometry errors), PROMOTE_TO_MULTI=YES (write multi-part types), INPUT_PREFIX=in_ / METHOD_PREFIX=m_ (prefix field names to avoid clashes), KEEP_LOWER_DIMENSION_GEOMETRIES=NO (drop lines/points from polygon results), USE_PREPARED_GEOMETRIES=NO, PRETEST_CONTAINMENT=YES.</p>
+      
+    </div></section><section class="group" data-expanded="true"><h2>Output format</h2><div class="field" id="opt-f">
+      <div class="field-head"><h3 class="field-label">Output format</h3><code class="flag">-f &lt;format&gt;</code></div>
+      <p class="field-help">Which format writes the output. Defaults to ESRI Shapefile.</p>
+      
+      
+      
+    </div><div class="field" id="opt-dsco">
+      <div class="field-head"><h3 class="field-label">Dataset creation option</h3><code class="flag">-dsco &lt;option&gt;</code></div>
+      <p class="field-help">Format-specific setting for a new output dataset, as NAME=VALUE.</p>
+      
+      
+      
+    </div><div class="field" id="opt-lco">
+      <div class="field-head"><h3 class="field-label">Layer creation option</h3><code class="flag">-lco &lt;option&gt;</code></div>
+      <p class="field-help">Format-specific setting for the output layer, as NAME=VALUE.</p>
+      
+      
+      
+    </div><div class="field" id="opt-nlt">
+      <div class="field-head"><h3 class="field-label">Geometry type</h3><code class="flag">-nlt &lt;type&gt;</code></div>
+      <p class="field-help">Geometry type of the output layer. By default it is taken from the input layer.</p>
+      <ul class="ref-choices"><li><code>GEOMETRY</code> Any geometry type.</li><li><code>NONE</code> No geometry (attribute table only).</li><li><code>POINT</code></li><li><code>LINESTRING</code></li><li><code>POLYGON</code></li><li><code>GEOMETRYCOLLECTION</code></li><li><code>MULTIPOINT</code></li><li><code>MULTILINESTRING</code></li><li><code>MULTIPOLYGON</code> Multi-polygons — a safe choice for polygon overlays, which often produce multi-parts.</li><li><code>GEOMETRY25D</code></li><li><code>POINT25D</code></li><li><code>LINESTRING25D</code></li><li><code>POLYGON25D</code></li><li><code>GEOMETRYCOLLECTION25D</code></li><li><code>MULTIPOINT25D</code></li><li><code>MULTILINESTRING25D</code></li><li><code>MULTIPOLYGON25D</code></li></ul>
+      
+      
+    </div><div class="field" id="opt-a-srs">
+      <div class="field-head"><h3 class="field-label">Assign CRS</h3><code class="flag">-a_srs &lt;srs&gt;</code></div>
+      <p class="field-help">Coordinate system to label the output layer with. Both layers should already be in the same coordinate system — this does not reproject.</p>
+      
+      
+      
+    </div><div class="field" id="opt-q">
+      <div class="field-head"><h3 class="field-label">Quiet</h3><code class="flag" title="Also written -quiet">-q</code></div>
+      <p class="field-help">Don't print the progress bar.</p>
+      
+      
+      <p class="field-gdal">Also written <code>-quiet</code>.</p>
+    </div></section><section class="group" data-expanded="true"><h2>General</h2><div class="field" id="opt-config">
+      <div class="field-head"><h3 class="field-label">Configuration option</h3><code class="flag">--config &lt;key=value&gt;</code></div>
+      <p class="field-help">Sets a GDAL configuration option for this run only, as KEY=VALUE. Used to tune caching, networking and driver behaviour.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>GDAL_CACHEMAX=1024 gives GDAL 1 GB of block cache. GDAL_NUM_THREADS=ALL_CPUS lets compression use every core. Older GDAL (before 3.8) writes this as --config KEY VALUE.</p>
+      
+    </div></section>
+    </section>
+    <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related</h2>
+      
+      <h3>In the new gdal CLI</h3><ul><li><a href="gdal-vector-layer-algebra/"><code>gdal vector layer-algebra</code>: Overlay two layers</a></li></ul>
+      <h3>Similar tools</h3><ul><li><a href="gdal_fillnodata.py/"><code>gdal_fillnodata.py</code>: Fill gaps (nodata)</a></li><li><a href="gdal_calc.py/"><code>gdal_calc.py</code>: Raster calculator</a></li><li><a href="gdal_proximity.py/"><code>gdal_proximity.py</code>: Distance-to-feature raster</a></li><li><a href="gdal_sieve.py/"><code>gdal_sieve.py</code>: Remove small patches</a></li><li><a href="gdal_grid/"><code>gdal_grid</code>: Interpolate points to a grid</a></li><li><a href="ogrlineref/"><code>ogrlineref</code>: Linear referencing</a></li></ul>
+    </section>
+    <footer class="site-foot">
+      <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" rel="noopener">GDAL</a> is the work of its many contributors.</p>
+      <p><a href="tools/">All GDAL tools and commands</a> · <a href="how-to/">GDAL how-to guides</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">Source on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" rel="noopener">Improve an explanation</a></p>
+    </footer>
+    </main>
+
+    <aside class="dock" aria-label="Your command"></aside>
+  </div>
+
+  <dialog class="paste-dialog" aria-labelledby="paste-title">
+    <form method="dialog" class="paste-form">
+      <h2 id="paste-title">Read a command</h2>
+      <p>Paste any GDAL or OGR command. It opens in the form with each part explained.</p>
+      <textarea name="cmd" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="gdalwarp -t_srs EPSG:3857 -r bilinear input.tif output.tif"></textarea>
+      <p class="paste-error" role="alert" hidden></p>
+      <div class="paste-actions">
+        <button class="text-btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="solid-btn" value="open" type="submit">Open in the form</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

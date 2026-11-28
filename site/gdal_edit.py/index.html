@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <title>gdal_edit.py examples: Edit raster metadata in place</title>
+  <meta name="description" content="Python script that changes a raster's coordinate system, bounds, nodata, statistics or metadata directly in the. 5 tested examples, 23 options explained.">
+  <link rel="canonical" href="https://capitalcoders.ca/gdal/gdal_edit.py/">
+  <meta name="theme-color" content="#edf1ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121c21" media="(prefers-color-scheme: dark)">
+  <meta property="og:site_name" content="GDAL Command Studio">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="gdal_edit.py examples: Edit raster metadata in place">
+  <meta property="og:description" content="Python script that changes a raster's coordinate system, bounds, nodata, statistics or metadata directly in the. 5 tested examples, 23 options explained.">
+  <meta property="og:url" content="https://capitalcoders.ca/gdal/gdal_edit.py/">
+  <meta property="og:image" content="https://capitalcoders.ca/gdal/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="modulepreload" href="assets/js/app.js">
+  <script>
+    (function () {
+      var t = localStorage.getItem('gcs-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"gdal_edit.py: Edit raster metadata in place","description":"Python script that changes a raster's coordinate system, bounds, nodata, statistics or metadata directly in the existing file, without rewriting pixels.","url":"https://capitalcoders.ca/gdal/gdal_edit.py/","dateModified":"2026-11-28","inLanguage":"en","isPartOf":{"@id":"https://capitalcoders.ca/gdal/#website"},"about":{"@type":"SoftwareApplication","name":"GDAL","url":"https://gdal.org","applicationCategory":"GIS software"},"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GDAL Command Studio","item":"https://capitalcoders.ca/gdal/"},{"@type":"ListItem","position":2,"name":"Convert & reproject rasters","item":"https://capitalcoders.ca/gdal/tools/"},{"@type":"ListItem","position":3,"name":"gdal_edit.py","item":"https://capitalcoders.ca/gdal/gdal_edit.py/"}]}]}</script>
+</head>
+<body data-view="tool">
+  <a class="skip" href="/gdal/gdal_edit.py/#main">Skip to the content</a>
+  <header class="topbar">
+    <button class="icon-btn rail-toggle" type="button" aria-controls="rail" aria-expanded="false" title="Show tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Tools</span>
+    </button>
+    <a class="wordmark" href="./">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 22c4-6 8-2 12-8s9-4 12-8" />
+        <path d="M4 27c5-5 9-1 13-6s8-3 11-6" />
+        <path d="M4 17c3-5 7-3 10-8s7-4 10-5" />
+      </svg>
+      <span>GDAL <b>Command Studio</b></span>
+    </a>
+    <nav class="top-actions" aria-label="Site">
+      <a class="text-btn" href="how-to/">Guides</a>
+      <a class="text-btn" href="tools/">All tools</a>
+      <button class="text-btn" type="button" data-action="paste">Paste a command</button>
+      <a class="text-btn" href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      <button class="icon-btn" type="button" data-action="theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <span class="sr-only">Switch theme</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Tools">
+      <nav class="rail-nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="how-to/">How-to guides</a>
+        <a href="tools/">All tools</a>
+        <button type="button" data-action="paste">Paste a command</button>
+        <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      </nav>
+      <div class="catalog-switch" role="tablist" aria-label="Which commands">
+        <button role="tab" type="button" data-catalog="classic" aria-selected="true">Classic tools</button>
+        <button role="tab" type="button" data-catalog="modern" aria-selected="false">New <code>gdal</code> CLI</button>
+      </div>
+      <label class="rail-search">
+        <span class="sr-only">Find a tool</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" placeholder="Find a tool" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <kbd>/</kbd>
+      </label>
+      <nav class="rail-list" aria-label="Tool list"><section><h2>Inspect</h2><ul><li><a href="gdalinfo/"><span class="rail-title">Inspect a raster</span><code>gdalinfo</code></a></li><li><a href="ogrinfo/"><span class="rail-title">Inspect vector data</span><code>ogrinfo</code></a></li><li><a href="gdallocationinfo/"><span class="rail-title">Read pixel values at a point</span><code>gdallocationinfo</code></a></li></ul></section><section><h2>Convert &amp; reproject rasters</h2><ul><li><a href="gdal_translate/"><span class="rail-title">Convert &amp; subset rasters</span><code>gdal_translate</code></a></li><li><a href="gdalwarp/"><span class="rail-title">Reproject, resample &amp; clip</span><code>gdalwarp</code></a></li><li><a href="gdal_edit.py/" aria-current="page"><span class="rail-title">Edit raster metadata in place</span><code>gdal_edit.py</code></a></li><li><a href="gdal_create/"><span class="rail-title">Create an empty raster</span><code>gdal_create</code></a></li><li><a href="gdaladdo/"><span class="rail-title">Build overviews (pyramids)</span><code>gdaladdo</code></a></li><li><a href="gdal_rasterize/"><span class="rail-title">Burn vectors into a raster</span><code>gdal_rasterize</code></a></li><li><a href="nearblack/"><span class="rail-title">Clean black/white collars</span><code>nearblack</code></a></li></ul></section><section><h2>Mosaics, VRTs &amp; overviews</h2><ul><li><a href="gdalbuildvrt/"><span class="rail-title">Build a virtual mosaic (VRT)</span><code>gdalbuildvrt</code></a></li><li><a href="gdal_merge.py/"><span class="rail-title">Merge rasters into one file</span><code>gdal_merge.py</code></a></li><li><a href="gdaltindex/"><span class="rail-title">Raster tile index</span><code>gdaltindex</code></a></li><li><a href="ogrtindex/"><span class="rail-title">Build a vector tile index</span><code>ogrtindex</code></a></li></ul></section><section><h2>Terrain &amp; elevation</h2><ul><li><a href="gdaldem/"><span class="rail-title">Terrain analysis (hillshade, slope…)</span><code>gdaldem</code></a></li><li><a href="gdal_contour/"><span class="rail-title">Contour lines from a DEM</span><code>gdal_contour</code></a></li><li><a href="gdal_viewshed/"><span class="rail-title">Line-of-sight visibility</span><code>gdal_viewshed</code></a></li></ul></section><section><h2>Raster analysis</h2><ul><li><a href="gdal_fillnodata.py/"><span class="rail-title">Fill gaps (nodata)</span><code>gdal_fillnodata.py</code></a></li><li><a href="gdal_calc.py/"><span class="rail-title">Raster calculator</span><code>gdal_calc.py</code></a></li><li><a href="gdal_proximity.py/"><span class="rail-title">Distance-to-feature raster</span><code>gdal_proximity.py</code></a></li><li><a href="gdal_sieve.py/"><span class="rail-title">Remove small patches</span><code>gdal_sieve.py</code></a></li><li><a href="gdal_grid/"><span class="rail-title">Interpolate points to a grid</span><code>gdal_grid</code></a></li><li><a href="ogr_layer_algebra.py/"><span class="rail-title">Overlay two vector layers</span><code>ogr_layer_algebra.py</code></a></li><li><a href="ogrlineref/"><span class="rail-title">Linear referencing</span><code>ogrlineref</code></a></li></ul></section><section><h2>Tiles &amp; indexes</h2><ul><li><a href="gdal_retile.py/"><span class="rail-title">Split into tiles &amp; pyramids</span><code>gdal_retile.py</code></a></li><li><a href="gdal2tiles.py/"><span class="rail-title">Web map tiles (XYZ/TMS)</span><code>gdal2tiles.py</code></a></li></ul></section><section><h2>Vector data</h2><ul><li><a href="gdal_polygonize.py/"><span class="rail-title">Raster to polygons</span><code>gdal_polygonize.py</code></a></li><li><a href="gdal_footprint/"><span class="rail-title">Outline of valid data</span><code>gdal_footprint</code></a></li><li><a href="ogr2ogr/"><span class="rail-title">Convert &amp; transform vector data</span><code>ogr2ogr</code></a></li><li><a href="ogrmerge.py/"><span class="rail-title">Merge vector files</span><code>ogrmerge.py</code></a></li></ul></section><section><h2>Coordinates &amp; projections</h2><ul><li><a href="gdalsrsinfo/"><span class="rail-title">Describe a coordinate system</span><code>gdalsrsinfo</code></a></li><li><a href="gdaltransform/"><span class="rail-title">Convert coordinates</span><code>gdaltransform</code></a></li></ul></section></nav>
+      <p class="rail-foot">32 classic tools and 116 <code>gdal</code> commands, from GDAL 3.13.3.</p>
+    </aside>
+    <div class="rail-backdrop" hidden></div>
+
+    <main id="main" class="main" tabindex="-1">
+<header class="tool-head">
+      <p class="tool-kind">Convert &amp; reproject rasters</p>
+      <h1><code class="h1-prog">gdal_edit.py</code><span class="h1-title">Edit raster metadata in place</span></h1>
+      <p class="tool-prog"><span class="badge" title="Installed with GDAL’s Python bindings">Python script</span></p>
+      <p class="tool-summary">Python script that changes a raster's coordinate system, bounds, nodata, statistics or metadata directly in the existing file, without rewriting pixels.</p>
+      <details class="tool-about"><summary>When to use it</summary><p>gdal_edit.py fixes up a raster's descriptive information in place: assign the right coordinate system, set its position on the map, mark a nodata value, set scale/offset or units, recompute statistics, or add metadata. Because pixels are not rewritten it is instant even on huge files.</p><p>It only works with formats that support updating (GeoTIFF, Erdas .img, VRT and some others); for anything else, gdal_translate with -a_srs, -a_ullr, -a_nodata etc. produces a fixed copy. Note that assigning a coordinate system or bounds does not move pixels — to reproject use gdalwarp.</p></details>
+      <p class="tool-links"><a href="https://gdal.org/programs/gdal_edit.html" rel="noopener">GDAL documentation</a><a href="gdal-raster-edit/">Same job in the new CLI: gdal raster edit</a></p>
+    </header>
+    <details class="examples" open>
+      <summary><h2>gdal_edit.py examples</h2><span class="examples-count">5 to try</span></summary>
+      <p class="examples-note">Choose one to load it into the form, then change the file names to your own.</p>
+      <ul class="examples-list"><li><a href="gdal_edit.py/?cmd=gdal_edit.py%20-a_srs%20EPSG%3A32617%20dem.tif" data-example="gdal_edit.py -a_srs EPSG:32617 dem.tif"><span class="example-title">Set the coordinate system of a file</span><span class="example-why">Fixes a raster whose coordinate system is missing or wrong, editing the file in place without copying the pixels.</span><code class="example-cmd"><span class="tok tok-program">gdal_edit.py</span> <span class="tok tok-flag">-a_srs</span> <span class="tok tok-value">EPSG:32617</span> <span class="tok tok-input">dem.tif</span></code></a></li><li><a href="gdal_edit.py/?cmd=gdal_edit.py%20-a_nodata%20-9999%20dem.tif" data-example="gdal_edit.py -a_nodata -9999 dem.tif"><span class="example-title">Set which value means no data</span><span class="example-why">Tells GIS software to treat -9999 as empty, so those pixels are transparent and left out of statistics.</span><code class="example-cmd"><span class="tok tok-program">gdal_edit.py</span> <span class="tok tok-flag">-a_nodata</span> <span class="tok tok-value">-9999</span> <span class="tok tok-input">dem.tif</span></code></a></li><li><a href="gdal_edit.py/?cmd=gdal_edit.py%20-a_srs%20EPSG%3A32617%20-a_ullr%20500200%204799800%20501200%204798800%20scan.tif" data-example="gdal_edit.py -a_srs EPSG:32617 -a_ullr 500200 4799800 501200 4798800 scan.tif"><span class="example-title">Georeference an image in place from its corners</span><span class="example-why">Gives a scanned image a location by setting its corner coordinates and coordinate system directly in the file.</span><code class="example-cmd"><span class="tok tok-program">gdal_edit.py</span> <span class="tok tok-flag">-a_srs</span> <span class="tok tok-value">EPSG:32617</span> <span class="tok tok-flag">-a_ullr</span> <span class="tok tok-value">500200</span> <span class="tok tok-value">4799800</span> <span class="tok tok-value">501200</span> <span class="tok tok-value">4798800</span> <span class="tok tok-input">scan.tif</span></code></a></li><li><a href="gdal_edit.py/?cmd=gdal_edit.py%20-mo%20%22AUTHOR%3DSurvey%20team%22%20-mo%20DATE%3D2024-06-01%20dem.tif" data-example="gdal_edit.py -mo &quot;AUTHOR=Survey team&quot; -mo DATE=2024-06-01 dem.tif"><span class="example-title">Add descriptive metadata</span><span class="example-why">Stores notes such as the author and survey date inside the file so they travel with the data.</span><code class="example-cmd"><span class="tok tok-program">gdal_edit.py</span> <span class="tok tok-flag">-mo</span> <span class="tok tok-value">'AUTHOR=Survey team'</span> <span class="tok tok-flag">-mo</span> <span class="tok tok-value">DATE=2024-06-01</span> <span class="tok tok-input">dem.tif</span></code></a></li><li><a href="gdal_edit.py/?cmd=gdal_edit.py%20-stats%20dem.tif" data-example="gdal_edit.py -stats dem.tif"><span class="example-title">Store fresh statistics in the file</span><span class="example-why">Calculates the min, max, mean and standard deviation and saves them, so viewers can pick a good colour stretch straight away.</span><code class="example-cmd"><span class="tok tok-program">gdal_edit.py</span> <span class="tok tok-flag">-stats</span> <span class="tok tok-input">dem.tif</span></code></a></li></ul>
+    </details>
+    <section class="ref" aria-labelledby="ref-h">
+      <h2 id="ref-h">gdal_edit.py options</h2>
+      <p class="ref-intro">23 options, each explained below. Usage:</p>
+      <pre class="usage"><code>gdal_edit.py [options] &lt;raster_to_edit&gt;</code></pre>
+      <section class="group" data-expanded="true"><h2>Inputs &amp; outputs</h2><div class="field field-input" id="opt-pos-dataset">
+      <div class="field-head"><h3 class="field-label">Raster to edit</h3><code class="flag">input</code><span class="req">Required</span></div>
+      <p class="field-help">The existing raster file to modify. Changes are written into it (or into a .aux.xml sidecar with -ro).</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Georeferencing</h2><div class="field" id="opt-a-srs">
+      <div class="field-head"><h3 class="field-label">Assign coordinate system</h3><code class="flag">-a_srs &lt;coordinate_system&gt;</code></div>
+      <p class="field-help">Sets the file's coordinate system without moving pixels. Pass an empty string (&quot;&quot;) to remove it.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Use this when a file shows up in the wrong place because its projection is missing or wrong, not to reproject.</p>
+      
+    </div><div class="field" id="opt-a-ullr">
+      <div class="field-head"><h3 class="field-label">Assign bounds</h3><code class="flag">-a_ullr &lt;upper-left_x&gt; &lt;upper-left_y&gt; &lt;lower-right_x&gt; &lt;lower-right_y&gt;</code></div>
+      <p class="field-help">Places the raster on the map by setting the upper-left and lower-right corner coordinates.</p>
+      
+      
+      
+    </div><div class="field" id="opt-a-ulurll">
+      <div class="field-head"><h3 class="field-label">Assign rotated bounds</h3><code class="flag">-a_ulurll &lt;upper-left_x&gt; &lt;upper-left_y&gt; &lt;upper-right_x&gt; &lt;upper-right_y&gt; &lt;lower-left_x&gt; &lt;lower-left_y&gt;</code></div>
+      <p class="field-help">Sets the georeferencing from the upper-left, upper-right and lower-left corner coordinates, which allows a rotated image.</p>
+      
+      
+      
+    </div><div class="field" id="opt-tr">
+      <div class="field-head"><h3 class="field-label">Pixel size</h3><code class="flag">-tr &lt;pixel_width&gt; &lt;pixel_height&gt;</code></div>
+      <p class="field-help">Changes the pixel size in map units, keeping the top-left corner in place. The map extent changes accordingly.</p>
+      
+      
+      
+    </div><div class="field" id="opt-unsetgt">
+      <div class="field-head"><h3 class="field-label">Remove georeferencing</h3><code class="flag">-unsetgt</code></div>
+      <p class="field-help">Removes the geotransform (position on the map) from the file.</p>
+      
+      
+      
+    </div><div class="field" id="opt-unsetrpc">
+      <div class="field-head"><h3 class="field-label">Remove RPCs</h3><code class="flag">-unsetrpc</code></div>
+      <p class="field-help">Removes RPC (rational polynomial coefficient) georeferencing metadata.</p>
+      
+      
+      
+    </div><div class="field" id="opt-gcp">
+      <div class="field-head"><h3 class="field-label">Ground control point</h3><code class="flag">-gcp &lt;pixel&gt; &lt;line&gt; &lt;easting_/_x&gt; &lt;northing_/_y&gt; [&lt;elevation&gt;]</code></div>
+      <p class="field-help">Adds a ground control point tying a pixel/line position to map coordinates (easting, northing, optional elevation). Repeat for several. Uses the -a_srs coordinate system if given.</p>
+      
+      
+      
+    </div><div class="field" id="opt-a-coord-epoch">
+      <div class="field-head"><h3 class="field-label">Assign coordinate epoch</h3><code class="flag">-a_coord_epoch &lt;decimal_year&gt;</code></div>
+      <p class="field-help">Records the date (decimal year) of the coordinates, for dynamic datums such as ITRF.</p>
+      
+      
+      
+    </div><div class="field" id="opt-unsetepoch">
+      <div class="field-head"><h3 class="field-label">Remove coordinate epoch</h3><code class="flag">-unsetepoch</code></div>
+      <p class="field-help">Removes the coordinate epoch.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Nodata &amp; values</h2><div class="field" id="opt-a-nodata">
+      <div class="field-head"><h3 class="field-label">Set nodata value</h3><code class="flag">-a_nodata &lt;value&gt;</code></div>
+      <p class="field-help">Marks this value as 'no data' on all bands, so software treats those pixels as empty. Pixel values are not changed.</p>
+      
+      
+      
+    </div><div class="field" id="opt-unsetnodata">
+      <div class="field-head"><h3 class="field-label">Remove nodata</h3><code class="flag">-unsetnodata</code></div>
+      <p class="field-help">Removes the nodata setting, so every pixel is treated as valid data.</p>
+      
+      
+      
+    </div><div class="field" id="opt-scale">
+      <div class="field-head"><h3 class="field-label">Scale</h3><code class="flag">-scale &lt;scale&gt;</code></div>
+      <p class="field-help">Sets the band scale factor (real value = stored value × scale + offset). Give one value for all bands or one per band.</p>
+      
+      
+      
+    </div><div class="field" id="opt-offset">
+      <div class="field-head"><h3 class="field-label">Offset</h3><code class="flag">-offset &lt;offset&gt;</code></div>
+      <p class="field-help">Sets the band offset (real value = stored value × scale + offset). Give one value for all bands or one per band.</p>
+      
+      
+      
+    </div><div class="field" id="opt-units">
+      <div class="field-head"><h3 class="field-label">Units</h3><code class="flag">-units &lt;unit&gt;</code></div>
+      <p class="field-help">Sets the unit label of the bands, e.g. metre or ft.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Statistics</h2><div class="field" id="opt-stats">
+      <div class="field-head"><h3 class="field-label">Compute statistics</h3><code class="flag">-stats</code></div>
+      <p class="field-help">Calculates and stores exact min, max, mean and standard deviation for every band.</p>
+      
+      
+      
+    </div><div class="field" id="opt-approx-stats">
+      <div class="field-head"><h3 class="field-label">Approximate statistics</h3><code class="flag">-approx_stats</code></div>
+      <p class="field-help">Like -stats but calculated from a sample, which is much faster on large files.</p>
+      
+      
+      
+    </div><div class="field" id="opt-setstats">
+      <div class="field-head"><h3 class="field-label">Set statistics</h3><code class="flag">-setstats &lt;min&gt; &lt;max&gt; &lt;mean&gt; &lt;std_dev&gt;</code></div>
+      <p class="field-help">Stores statistics you supply. Use None for any value you want GDAL to compute instead.</p>
+      
+      
+      
+    </div><div class="field" id="opt-unsetstats">
+      <div class="field-head"><h3 class="field-label">Remove statistics</h3><code class="flag">-unsetstats</code></div>
+      <p class="field-help">Deletes stored statistics (and the STATISTICS_* metadata), for example after the pixel values have changed.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Metadata</h2><div class="field" id="opt-mo">
+      <div class="field-head"><h3 class="field-label">Set metadata item</h3><code class="flag">-mo &lt;key=value&gt;</code></div>
+      <p class="field-help">Adds or replaces a metadata item, as KEY=VALUE. Repeat for several.</p>
+      
+      
+      
+    </div><div class="field" id="opt-unsetmd">
+      <div class="field-head"><h3 class="field-label">Clear metadata</h3><code class="flag">-unsetmd</code></div>
+      <p class="field-help">Removes existing dataset metadata before applying any -mo items.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Opening the file</h2><div class="field" id="opt-ro">
+      <div class="field-head"><h3 class="field-label">Read-only mode</h3><code class="flag">-ro</code></div>
+      <p class="field-help">Opens the file read-only, so changes go into a .aux.xml sidecar file instead of the file itself. Useful for formats that cannot be updated.</p>
+      
+      
+      
+    </div><div class="field" id="opt-oo">
+      <div class="field-head"><h3 class="field-label">Open option</h3><code class="flag">-oo &lt;option&gt;</code></div>
+      <p class="field-help">Passes a format-specific open option to the input driver, as NAME=VALUE. Repeat for several options.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>General</h2><div class="field" id="opt-config">
+      <div class="field-head"><h3 class="field-label">Configuration option</h3><code class="flag">--config &lt;key=value&gt;</code></div>
+      <p class="field-help">Sets a GDAL configuration option for this run only, as KEY=VALUE. Used to tune caching, networking and driver behaviour.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>GDAL_CACHEMAX=1024 gives GDAL 1 GB of block cache. GDAL_NUM_THREADS=ALL_CPUS lets compression use every core. Older GDAL (before 3.8) writes this as --config KEY VALUE.</p>
+      
+    </div></section>
+    </section>
+    <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related</h2>
+      <h3>How-to guides using gdal_edit.py</h3><ul><li><a href="how-to/label-a-raster-that-has-no-crs/">Label a raster that has no CRS</a></li></ul>
+      <h3>In the new gdal CLI</h3><ul><li><a href="gdal-raster-edit/"><code>gdal raster edit</code>: Edit raster properties in place</a></li></ul>
+      <h3>Similar tools</h3><ul><li><a href="gdal_translate/"><code>gdal_translate</code>: Convert &amp; subset rasters</a></li><li><a href="gdalwarp/"><code>gdalwarp</code>: Reproject, resample &amp; clip</a></li><li><a href="gdal_create/"><code>gdal_create</code>: Create an empty raster</a></li><li><a href="gdaladdo/"><code>gdaladdo</code>: Build overviews (pyramids)</a></li><li><a href="gdal_rasterize/"><code>gdal_rasterize</code>: Burn vectors into a raster</a></li><li><a href="nearblack/"><code>nearblack</code>: Clean black/white collars</a></li></ul>
+    </section>
+    <footer class="site-foot">
+      <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" rel="noopener">GDAL</a> is the work of its many contributors.</p>
+      <p><a href="tools/">All GDAL tools and commands</a> · <a href="how-to/">GDAL how-to guides</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">Source on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" rel="noopener">Improve an explanation</a></p>
+    </footer>
+    </main>
+
+    <aside class="dock" aria-label="Your command"></aside>
+  </div>
+
+  <dialog class="paste-dialog" aria-labelledby="paste-title">
+    <form method="dialog" class="paste-form">
+      <h2 id="paste-title">Read a command</h2>
+      <p>Paste any GDAL or OGR command. It opens in the form with each part explained.</p>
+      <textarea name="cmd" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="gdalwarp -t_srs EPSG:3857 -r bilinear input.tif output.tif"></textarea>
+      <p class="paste-error" role="alert" hidden></p>
+      <div class="paste-actions">
+        <button class="text-btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="solid-btn" value="open" type="submit">Open in the form</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

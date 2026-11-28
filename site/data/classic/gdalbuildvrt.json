@@ -1,0 +1,610 @@
+{
+  "id": "gdalbuildvrt",
+  "title": "Build a virtual mosaic (VRT)",
+  "category": "mosaic",
+  "summary": "Creates a small VRT file that stitches many rasters into one virtual mosaic or band stack, without copying any pixels.",
+  "about": "A VRT (virtual raster) is a tiny XML file that points to other rasters and tells GDAL how to combine them. gdalbuildvrt makes one from a list of files: by default they are laid side by side as tiles of one big mosaic; with -separate each file becomes a band of a multi-band stack. Any GDAL tool or QGIS can then open the VRT as if it were a single raster, which is perfect for working with hundreds of tiles.\n\nBuilding a VRT is instant because no pixels are copied. When you need a real file, run gdal_translate on the VRT. All inputs should share the same coordinate system and band layout; reproject them with gdalwarp first if not.",
+  "docs": "https://gdal.org/programs/gdalbuildvrt.html",
+  "modern": "gdal raster mosaic",
+  "since": null,
+  "python": false,
+  "positionals": [
+    {
+      "name": "dst",
+      "label": "Output VRT",
+      "kind": "output",
+      "required": true,
+      "repeat": false,
+      "placeholder": "mosaic.vrt",
+      "help": "The .vrt file to create. It stores paths to the inputs, so keep them where they are (relative paths are used when possible)."
+    },
+    {
+      "name": "src",
+      "label": "Input rasters",
+      "kind": "input",
+      "required": false,
+      "repeat": true,
+      "placeholder": "tiles/*.tif",
+      "help": "The rasters to include. Wildcards like tiles/*.tif work in most shells. Can be left empty when -input_file_list is used."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Layout",
+      "options": [
+        {
+          "flag": "-separate",
+          "aliases": [],
+          "label": "Stack as bands",
+          "help": "Puts each input file into its own band of the VRT instead of mosaicking them side by side. Use it to combine single-band files (e.g. red, green, blue) into one multi-band raster.",
+          "tip": "The band order follows the order of the input files.",
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-pixel-function"
+          ],
+          "example": "-separate"
+        },
+        {
+          "flag": "-b",
+          "aliases": [],
+          "label": "Band",
+          "help": "Uses only this band from each input. Repeat to pick several bands.",
+          "tip": null,
+          "essential": true,
+          "repeat": true,
+          "args": [
+            {
+              "name": "band",
+              "type": "bands",
+              "label": "Band number",
+              "placeholder": "1"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-b 1"
+        },
+        {
+          "flag": "-input_file_list",
+          "aliases": [],
+          "label": "Input file list",
+          "help": "Reads input file names from a text file, one per line. Useful when there are too many files for the command line.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "file",
+              "type": "file",
+              "label": "List file",
+              "placeholder": "files.txt"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-input_file_list files.txt"
+        },
+        {
+          "flag": "-sd",
+          "aliases": [],
+          "label": "Subdataset number",
+          "help": "For inputs made of several subdatasets (NetCDF, HDF), uses the nth subdataset of each (starting at 1).",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "n",
+              "type": "number",
+              "label": "Subdataset index",
+              "placeholder": "1",
+              "integer": true,
+              "min": 1
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-sd 1"
+        },
+        {
+          "flag": "-pixel-function",
+          "aliases": [],
+          "label": "Pixel function",
+          "help": "Instead of 'last file wins', combines overlapping inputs with a function such as sum, mean, min, max or median.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "function",
+              "type": "string",
+              "label": "Function",
+              "placeholder": "mean"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-separate"
+          ],
+          "example": "-pixel-function mean"
+        },
+        {
+          "flag": "-pixel-function-arg",
+          "aliases": [],
+          "label": "Pixel function argument",
+          "help": "Extra parameter for the -pixel-function, as NAME=VALUE. Repeat for several.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "arg",
+              "type": "string",
+              "label": "NAME=VALUE",
+              "placeholder": "propagateNoData=true"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-pixel-function-arg propagateNoData=true"
+        }
+      ]
+    },
+    {
+      "title": "Resolution & extent",
+      "options": [
+        {
+          "flag": "-resolution",
+          "aliases": [],
+          "label": "Resolution rule",
+          "help": "How to pick the output pixel size when inputs have different resolutions.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "mode",
+              "type": "enum",
+              "choices": [
+                "average",
+                "highest",
+                "lowest",
+                "common",
+                "same",
+                "user"
+              ],
+              "choiceHelp": {
+                "average": "Average of all input resolutions (default).",
+                "highest": "The finest (smallest) pixel size among the inputs; keeps all detail.",
+                "lowest": "The coarsest (largest) pixel size among the inputs.",
+                "common": "The largest pixel size that every input resolution is a whole multiple of.",
+                "same": "Fail unless every input has the same resolution.",
+                "user": "Use the resolution given with -tr."
+              }
+            }
+          ],
+          "default": "average",
+          "conflicts": [],
+          "example": "-resolution highest"
+        },
+        {
+          "flag": "-tr",
+          "aliases": [],
+          "label": "Target resolution",
+          "help": "Sets the output pixel width and height in map units.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "xres",
+              "type": "number",
+              "label": "Pixel width",
+              "placeholder": "10"
+            },
+            {
+              "name": "yres",
+              "type": "number",
+              "label": "Pixel height",
+              "placeholder": "10"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-tr 10 10"
+        },
+        {
+          "flag": "-tap",
+          "aliases": [],
+          "label": "Align to resolution grid",
+          "help": "Snaps the VRT extent to whole multiples of the resolution so it lines up with other grids. Requires -tr.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-tap"
+        },
+        {
+          "flag": "-te",
+          "aliases": [],
+          "label": "Extent",
+          "help": "Limits the VRT to this bounding box in the inputs' coordinate system.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "xmin",
+              "type": "number",
+              "label": "Min X (west)"
+            },
+            {
+              "name": "ymin",
+              "type": "number",
+              "label": "Min Y (south)"
+            },
+            {
+              "name": "xmax",
+              "type": "number",
+              "label": "Max X (east)"
+            },
+            {
+              "name": "ymax",
+              "type": "number",
+              "label": "Max Y (north)"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-te 500000 4590000 510000 4600000"
+        },
+        {
+          "flag": "-r",
+          "aliases": [],
+          "label": "Resampling method",
+          "help": "How pixels are resampled when an input's resolution differs from the VRT's.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "method",
+              "type": "enum",
+              "choices": [
+                "nearest",
+                "bilinear",
+                "cubic",
+                "cubicspline",
+                "lanczos",
+                "average",
+                "mode"
+              ],
+              "choiceHelp": {
+                "nearest": "Takes the value of the single closest input pixel. Never invents new values, so use it for categories (land cover, class codes, masks). Fastest.",
+                "bilinear": "Weighted average of the 4 surrounding pixels. Smooth result for continuous data such as elevation or temperature.",
+                "cubic": "Cubic curve through the 16 surrounding pixels. Smooth but a bit sharper than bilinear; a good default for imagery and elevation.",
+                "cubicspline": "Smoother cubic B-spline over 16 pixels. Very smooth, slightly blurry.",
+                "lanczos": "Lanczos windowed sinc over 36 pixels. Sharpest result for photos, but slowest and can create faint halos near hard edges.",
+                "average": "Mean of every input pixel that falls in the output pixel (ignoring nodata). The best choice when making continuous data coarser.",
+                "mode": "The most common value among contributing pixels. The best choice when making categorical data coarser."
+              }
+            }
+          ],
+          "default": "nearest",
+          "conflicts": [],
+          "example": "-r bilinear"
+        },
+        {
+          "flag": "-a_srs",
+          "aliases": [],
+          "label": "Assign coordinate system",
+          "help": "Labels the VRT with this coordinate system. Inputs are not reprojected.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "label": "Coordinate system",
+              "placeholder": "EPSG:4326"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-a_srs EPSG:32633"
+        },
+        {
+          "flag": "-allow_projection_difference",
+          "aliases": [],
+          "label": "Allow different projections",
+          "help": "Accepts inputs whose coordinate systems differ, but does not reproject them, so they may be misplaced. Use with care.",
+          "tip": "Usually it is better to reproject the inputs with gdalwarp (or build a warped VRT) first.",
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-allow_projection_difference"
+        }
+      ]
+    },
+    {
+      "title": "Nodata & masks",
+      "options": [
+        {
+          "flag": "-srcnodata",
+          "aliases": [],
+          "label": "Source nodata",
+          "help": "Value(s) in the inputs to treat as transparent, so lower tiles show through where tiles overlap. One value for all bands or a space-separated list per band; 'None' ignores the inputs' nodata.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "values",
+              "type": "string",
+              "label": "Value(s)",
+              "placeholder": "0"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-srcnodata 0"
+        },
+        {
+          "flag": "-vrtnodata",
+          "aliases": [],
+          "label": "VRT nodata",
+          "help": "Nodata value reported by the VRT bands (one value or a space-separated list). 'None' reports none.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "values",
+              "type": "string",
+              "label": "Value(s)",
+              "placeholder": "0"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-vrtnodata 0"
+        },
+        {
+          "flag": "-hidenodata",
+          "aliases": [],
+          "label": "Hide nodata",
+          "help": "Fills empty areas with the nodata value but does not report it as nodata, so viewers show it as a normal color (e.g. black background).",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-hidenodata"
+        },
+        {
+          "flag": "-addalpha",
+          "aliases": [],
+          "label": "Add alpha band",
+          "help": "Adds a transparency band that marks areas not covered by any input as transparent.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-addalpha"
+        },
+        {
+          "flag": "-ignore_srcmaskband",
+          "aliases": [],
+          "label": "Ignore source masks",
+          "help": "Ignores mask bands of the inputs when deciding which pixels are valid.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-ignore_srcmaskband"
+        },
+        {
+          "flag": "-nodata_max_mask_threshold",
+          "aliases": [],
+          "label": "Mask threshold",
+          "help": "Where an input's mask value is at or below this threshold, the pixel is replaced with the -vrtnodata value.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "threshold",
+              "type": "number",
+              "label": "Threshold",
+              "placeholder": "0"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-nodata_max_mask_threshold 0"
+        }
+      ]
+    },
+    {
+      "title": "Output",
+      "options": [
+        {
+          "flag": "-overwrite",
+          "aliases": [],
+          "label": "Overwrite",
+          "help": "Replaces the VRT if it already exists.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-overwrite"
+        },
+        {
+          "flag": "-co",
+          "aliases": [],
+          "label": "Creation option",
+          "help": "VRT creation option as NAME=VALUE. Repeat for several.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "placeholder": "NAME=VALUE",
+              "source": "creation"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-co BLOCKXSIZE=512"
+        },
+        {
+          "flag": "-write_absolute_path",
+          "aliases": [],
+          "label": "Absolute paths",
+          "help": "Stores full absolute paths to the input files instead of relative ones, so the VRT keeps working if moved (but breaks if the inputs move).",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-write_absolute_path"
+        },
+        {
+          "flag": "-strict",
+          "aliases": [],
+          "label": "Strict",
+          "help": "Treats warnings about problematic inputs as errors and stops.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-non_strict"
+          ],
+          "example": "-strict"
+        },
+        {
+          "flag": "-non_strict",
+          "aliases": [],
+          "label": "Skip bad inputs",
+          "help": "Skips input files that cause warnings and carries on with the rest.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-strict"
+          ],
+          "example": "-non_strict"
+        }
+      ]
+    },
+    {
+      "title": "Advanced",
+      "options": [
+        {
+          "flag": "-tile_index",
+          "aliases": [],
+          "label": "Tile index field",
+          "help": "When an input is a vector tile index (from gdaltindex), the field that holds the raster file names. Default 'location'.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "field",
+              "type": "string",
+              "label": "Field name",
+              "placeholder": "location"
+            }
+          ],
+          "default": "location",
+          "conflicts": [],
+          "example": "-tile_index location"
+        },
+        {
+          "flag": "-oo",
+          "aliases": [],
+          "label": "Open option",
+          "help": "Passes a format-specific open option to the input driver, as NAME=VALUE. Repeat for several options.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "placeholder": "NAME=VALUE",
+              "source": "open"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-oo NAME=VALUE"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "--quiet"
+          ],
+          "label": "Quiet",
+          "help": "Hides the progress bar and informational messages.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "Make a virtual mosaic of tiles",
+      "why": "Creates a tiny .vrt file that acts as one seamless raster over all the tiles, without copying any pixels.",
+      "cmd": "gdalbuildvrt mosaic.vrt tiles/*.tif"
+    },
+    {
+      "title": "Stack separate bands into one image",
+      "why": "Combines single-band red, green and blue files into a three-band virtual image, one input per band.",
+      "cmd": "gdalbuildvrt -separate rgb.vrt red.tif green.tif blue.tif"
+    },
+    {
+      "title": "Build a mosaic from a list of files",
+      "why": "Reads the input file names from a text file, one per line, which avoids command-line length limits with thousands of tiles.",
+      "cmd": "gdalbuildvrt -input_file_list tiles.txt mosaic.vrt"
+    },
+    {
+      "title": "Mosaic at a coarser resolution with nodata",
+      "why": "Builds the mosaic at 20 m pixels, ignoring -9999 in the inputs so empty areas don't cover real data.",
+      "cmd": "gdalbuildvrt -tr 20 20 -r average -srcnodata -9999 -vrtnodata -9999 mosaic_20m.vrt tiles/*.tif"
+    },
+    {
+      "title": "Mosaic only an area of interest",
+      "why": "Limits the virtual mosaic to a bounding box and adds an alpha band so areas without data are transparent.",
+      "cmd": "gdalbuildvrt -te 500500 4798500 501500 4799500 -addalpha subset.vrt tiles/*.tif"
+    }
+  ]
+}

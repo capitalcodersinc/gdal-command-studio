@@ -1,0 +1,554 @@
+{
+  "id": "ogrlineref",
+  "title": "Linear referencing",
+  "category": "analysis",
+  "summary": "Builds and queries linear references along a line, such as kilometre posts on a road or chainage on a pipeline.",
+  "about": "ogrlineref works with positions measured along a line (\"km 12.4 of Highway 7\") instead of x/y coordinates. First you create a linear-reference file from a line and a set of reference points with known distances (-create). Then you can ask: what is the distance along the line at this x/y (-get_pos)? Where on the map is distance 12.4 (-get_coord)? Give me the stretch between 10 and 15 (-get_subline).\n\nChoose exactly one operation per run. Options apply depending on the operation: -create uses -l, -p and -o; the queries use -r plus coordinates or distances.",
+  "docs": "https://gdal.org/programs/ogrlineref.html",
+  "modern": null,
+  "since": null,
+  "python": false,
+  "positionals": [],
+  "groups": [
+    {
+      "title": "Operation",
+      "options": [
+        {
+          "flag": "-create",
+          "aliases": [],
+          "label": "Create linear reference",
+          "help": "Build a linear-reference file: the line (-l) is cut into parts between the reference points (-p), each part storing its start and end distance. Written to -o.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-get_pos",
+            "-get_coord",
+            "-get_subline"
+          ],
+          "example": "-create"
+        },
+        {
+          "flag": "-get_pos",
+          "aliases": [],
+          "label": "Get distance at a point",
+          "help": "Report the distance along the line for the map coordinate given with -x and -y. Uses the reference file -r.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-create",
+            "-get_coord",
+            "-get_subline"
+          ],
+          "example": "-get_pos"
+        },
+        {
+          "flag": "-get_coord",
+          "aliases": [],
+          "label": "Get point at a distance",
+          "help": "Report the map coordinate at the distance along the line given with -m. Uses the reference file -r.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-create",
+            "-get_pos",
+            "-get_subline"
+          ],
+          "example": "-get_coord"
+        },
+        {
+          "flag": "-get_subline",
+          "aliases": [],
+          "label": "Get a stretch of line",
+          "help": "Extract the part of the line between distances -mb and -me and write it to -o. Uses the reference file -r.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-create",
+            "-get_pos",
+            "-get_coord"
+          ],
+          "example": "-get_subline"
+        }
+      ]
+    },
+    {
+      "title": "Inputs for -create",
+      "options": [
+        {
+          "flag": "-l",
+          "aliases": [],
+          "label": "Line dataset",
+          "help": "The dataset holding the line(s) to reference, e.g. a road centreline.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "path",
+              "type": "file",
+              "placeholder": "roads.shp"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-l roads.shp"
+        },
+        {
+          "flag": "-ln",
+          "aliases": [],
+          "label": "Line layer",
+          "help": "Layer name in the line dataset. Defaults to the first layer.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "layer",
+              "type": "string",
+              "placeholder": "roads"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-ln roads"
+        },
+        {
+          "flag": "-lf",
+          "aliases": [],
+          "label": "Line ID field",
+          "help": "Field that uniquely identifies each route in the line layer, so several routes can be processed at once.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "field",
+              "type": "string",
+              "placeholder": "route_id"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-lf route_id"
+        },
+        {
+          "flag": "-p",
+          "aliases": [],
+          "label": "Reference points dataset",
+          "help": "The dataset of reference points (\"repers\", e.g. kilometre posts) with their known distances along the line.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "path",
+              "type": "file",
+              "placeholder": "km_posts.shp"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-p km_posts.shp"
+        },
+        {
+          "flag": "-pn",
+          "aliases": [],
+          "label": "Reference points layer",
+          "help": "Layer name in the reference points dataset. Defaults to the first layer.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "layer",
+              "type": "string",
+              "placeholder": "km_posts"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-pn km_posts"
+        },
+        {
+          "flag": "-pm",
+          "aliases": [],
+          "label": "Distance field",
+          "help": "Field in the reference points layer holding each point's distance along the line.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "field",
+              "type": "string",
+              "placeholder": "km"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-pm km"
+        },
+        {
+          "flag": "-pf",
+          "aliases": [],
+          "label": "Points route ID field",
+          "help": "Field in the reference points layer that matches the -lf route ID, linking each point to its line.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "field",
+              "type": "string",
+              "placeholder": "route_id"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-pf route_id"
+        },
+        {
+          "flag": "-s",
+          "aliases": [],
+          "label": "Part size",
+          "help": "Length of the parts the line is cut into, in the line's linear units. Smaller parts give more precise lookups.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "step",
+              "type": "number",
+              "min": 0,
+              "placeholder": "1000"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-s 1000"
+        }
+      ]
+    },
+    {
+      "title": "Reference file & queries",
+      "options": [
+        {
+          "flag": "-r",
+          "aliases": [],
+          "label": "Linear reference file",
+          "help": "The linear-reference dataset created earlier with -create; used by -get_pos, -get_coord and -get_subline.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "path",
+              "type": "file",
+              "placeholder": "roads_ref.shp"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-r roads_ref.shp"
+        },
+        {
+          "flag": "-rn",
+          "aliases": [],
+          "label": "Reference layer",
+          "help": "Layer name in the linear-reference dataset.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "layer",
+              "type": "string",
+              "placeholder": "roads_ref"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-rn roads_ref"
+        },
+        {
+          "flag": "-x",
+          "aliases": [],
+          "label": "X coordinate",
+          "help": "X (easting/longitude) of the point to look up with -get_pos.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "x",
+              "type": "number",
+              "placeholder": "-75.69"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-x -75.69"
+        },
+        {
+          "flag": "-y",
+          "aliases": [],
+          "label": "Y coordinate",
+          "help": "Y (northing/latitude) of the point to look up with -get_pos.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "y",
+              "type": "number",
+              "placeholder": "45.42"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-y 45.42"
+        },
+        {
+          "flag": "-m",
+          "aliases": [],
+          "label": "Distance",
+          "help": "Distance along the line to convert to a map coordinate with -get_coord.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "position",
+              "type": "number",
+              "placeholder": "12.4"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-m 12.4"
+        },
+        {
+          "flag": "-mb",
+          "aliases": [],
+          "label": "Start distance",
+          "help": "Start of the stretch to extract with -get_subline.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "position",
+              "type": "number",
+              "placeholder": "10"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-mb 10"
+        },
+        {
+          "flag": "-me",
+          "aliases": [],
+          "label": "End distance",
+          "help": "End of the stretch to extract with -get_subline.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "position",
+              "type": "number",
+              "placeholder": "15"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-me 15"
+        }
+      ]
+    },
+    {
+      "title": "Output",
+      "options": [
+        {
+          "flag": "-o",
+          "aliases": [],
+          "label": "Output dataset",
+          "help": "Where to write the result of -create (the linear-reference file) or -get_subline (the extracted line).",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "path",
+              "type": "file",
+              "placeholder": "roads_ref.shp"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-o roads_ref.shp"
+        },
+        {
+          "flag": "-on",
+          "aliases": [],
+          "label": "Output layer name",
+          "help": "Layer name in the output dataset.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "layer",
+              "type": "string",
+              "placeholder": "roads_ref"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-on roads_ref"
+        },
+        {
+          "flag": "-f",
+          "aliases": [],
+          "label": "Output format",
+          "help": "Which format writes the output. Defaults to ESRI Shapefile.",
+          "tip": "Written as -f here because -of is used for the route ID field name below.",
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "vector"
+            }
+          ],
+          "default": "ESRI Shapefile",
+          "conflicts": [],
+          "example": "-f GPKG"
+        },
+        {
+          "flag": "-of",
+          "aliases": [],
+          "label": "Output route ID field",
+          "help": "Name of the field in the output that stores each line's unique route ID.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "field",
+              "type": "string",
+              "placeholder": "route_id"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-of route_id"
+        },
+        {
+          "flag": "-dsco",
+          "aliases": [],
+          "label": "Dataset creation option",
+          "help": "Format-specific setting for the output dataset, as NAME=VALUE.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "creation",
+              "placeholder": "NAME=VALUE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-dsco SPATIALITE=YES"
+        },
+        {
+          "flag": "-lco",
+          "aliases": [],
+          "label": "Layer creation option",
+          "help": "Format-specific setting for the output layer, as NAME=VALUE.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "layer-creation",
+              "placeholder": "NAME=VALUE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-lco SPATIAL_INDEX=YES"
+        },
+        {
+          "flag": "-progress",
+          "aliases": [],
+          "label": "Show progress",
+          "help": "Print a progress bar.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-progress"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "--quiet"
+          ],
+          "label": "Quiet",
+          "help": "Don't print progress or informational messages.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "Build a linear reference from kilometre posts",
+      "why": "Cuts the route into 1 km pieces calibrated against marker points, so you can later work in 'km along the road'.",
+      "cmd": "ogrlineref -create -l route.shp -p markers.shp -pm km -s 1 -o route_ref.shp"
+    },
+    {
+      "title": "Find the kilometre at a map location",
+      "why": "Tells you how far along the route a given x/y point is, for example where an incident was reported.",
+      "cmd": "ogrlineref -get_pos -r route_ref.shp -x 505000 -y 4794000"
+    },
+    {
+      "title": "Find the map location of a kilometre",
+      "why": "Gives the x/y coordinate of a distance along the route, such as km 7.5.",
+      "cmd": "ogrlineref -get_coord -r route_ref.shp -m 7.5"
+    },
+    {
+      "title": "Cut out the stretch between two kilometres",
+      "why": "Saves the piece of the route from km 2 to km 6 as a new line, for example a section under construction.",
+      "cmd": "ogrlineref -get_subline -r route_ref.shp -mb 2 -me 6 -o section.shp"
+    }
+  ]
+}

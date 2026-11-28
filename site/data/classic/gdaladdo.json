@@ -1,0 +1,319 @@
+{
+  "id": "gdaladdo",
+  "title": "Build overviews (pyramids)",
+  "category": "raster",
+  "summary": "Adds overviews — pre-computed, lower-resolution copies — to a raster so it displays quickly when zoomed out.",
+  "about": "When you look at a large raster zoomed out, software has to read every pixel to draw a small picture, which is slow. gdaladdo builds overviews (also called pyramids): copies of the image at 1/2, 1/4, 1/8… resolution, stored inside the file (GeoTIFF, Erdas .img…) or in a separate .ovr file. After that, viewers like QGIS and web tile servers draw it almost instantly at any zoom.\n\nRun it once after creating a big raster. Choose the resampling method to suit the data, and keep in mind that it modifies the file in place unless you use -ro. If you are making a Cloud Optimized GeoTIFF, gdal_translate -of COG builds overviews for you.",
+  "docs": "https://gdal.org/programs/gdaladdo.html",
+  "modern": "gdal raster overview add",
+  "since": null,
+  "python": false,
+  "positionals": [
+    {
+      "name": "file",
+      "label": "Raster file",
+      "kind": "input",
+      "required": true,
+      "repeat": false,
+      "placeholder": "input.tif",
+      "help": "The raster to add overviews to (or remove them from with -clean). It is modified in place unless -ro is used."
+    },
+    {
+      "name": "levels",
+      "label": "Overview levels",
+      "kind": "input",
+      "required": false,
+      "repeat": true,
+      "placeholder": "2 4 8 16",
+      "help": "Reduction factors for each overview, e.g. 2 4 8 16 (half, quarter… size). If omitted, GDAL picks powers of two until the smallest overview is under 256 pixels (see -minsize)."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Overviews",
+      "options": [
+        {
+          "flag": "-r",
+          "aliases": [],
+          "label": "Resampling method",
+          "help": "How the pixels of each smaller copy are computed from the full-resolution image.",
+          "tip": "The default, nearest, makes imagery look jagged. Use average (or cubic/lanczos) for photos and elevation, and nearest or mode for classified data.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "method",
+              "type": "enum",
+              "choices": [
+                "nearest",
+                "average",
+                "rms",
+                "gauss",
+                "bilinear",
+                "cubic",
+                "cubicspline",
+                "lanczos",
+                "average_magphase",
+                "mode"
+              ],
+              "choiceHelp": {
+                "nearest": "Takes the value of the single closest input pixel. Never invents new values, so use it for categories (land cover, class codes, masks). Fastest.",
+                "bilinear": "Weighted average of the 4 surrounding pixels. Smooth result for continuous data such as elevation or temperature.",
+                "cubic": "Cubic curve through the 16 surrounding pixels. Smooth but a bit sharper than bilinear; a good default for imagery and elevation.",
+                "cubicspline": "Smoother cubic B-spline over 16 pixels. Very smooth, slightly blurry.",
+                "lanczos": "Lanczos windowed sinc over 36 pixels. Sharpest result for photos, but slowest and can create faint halos near hard edges.",
+                "average": "Mean of every input pixel that falls in the output pixel (ignoring nodata). The best choice when making continuous data coarser.",
+                "rms": "Root mean square of all contributing pixels.",
+                "mode": "The most common value among contributing pixels. The best choice when making categorical data coarser.",
+                "gauss": "Gaussian blur before shrinking. Smooth overviews with less aliasing on imagery.",
+                "average_magphase": "Averages complex (radar) data in magnitude/phase space rather than real/imaginary parts."
+              }
+            }
+          ],
+          "default": "nearest",
+          "conflicts": [],
+          "example": "-r average"
+        },
+        {
+          "flag": "-minsize",
+          "aliases": [],
+          "label": "Smallest overview size",
+          "help": "When no levels are given, keeps adding overview levels until the smallest one is no larger than this many pixels wide and tall.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "size",
+              "type": "number",
+              "label": "Pixels",
+              "placeholder": "256",
+              "optional": true,
+              "integer": true,
+              "min": 1
+            }
+          ],
+          "default": "256",
+          "conflicts": [],
+          "example": "-minsize 128"
+        },
+        {
+          "flag": "-b",
+          "aliases": [],
+          "label": "Band",
+          "help": "Builds overviews only for this band. Repeat for several. Only works for external (.ovr) overviews or formats that allow per-band overviews.",
+          "tip": null,
+          "essential": true,
+          "repeat": true,
+          "args": [
+            {
+              "name": "band",
+              "type": "bands",
+              "label": "Band number",
+              "placeholder": "1"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-b 1"
+        },
+        {
+          "flag": "-ro",
+          "aliases": [],
+          "label": "External overviews (read-only)",
+          "help": "Opens the file read-only and writes overviews to a separate .ovr file next to it, leaving the original file untouched.",
+          "tip": "Use this for files you must not modify, files on read-only storage, or formats that cannot hold overviews internally.",
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-ro"
+        },
+        {
+          "flag": "-clean",
+          "aliases": [],
+          "label": "Remove overviews",
+          "help": "Deletes all existing overviews instead of building new ones.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "--partial-refresh-from-source-timestamp",
+            "--partial-refresh-from-projwin",
+            "--partial-refresh-from-source-extent"
+          ],
+          "example": "-clean"
+        }
+      ]
+    },
+    {
+      "title": "Partial refresh",
+      "options": [
+        {
+          "flag": "--partial-refresh-from-source-timestamp",
+          "aliases": [],
+          "label": "Refresh from changed sources",
+          "help": "For a VRT with external overviews: rebuilds only the parts of the overviews covered by source files that are newer than the overview file.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-clean",
+            "--partial-refresh-from-projwin",
+            "--partial-refresh-from-source-extent"
+          ],
+          "example": "--partial-refresh-from-source-timestamp"
+        },
+        {
+          "flag": "--partial-refresh-from-projwin",
+          "aliases": [],
+          "label": "Refresh a map area",
+          "help": "Rebuilds the existing overviews only inside this box (upper-left and lower-right corners in the raster's coordinates). Useful after editing part of a large image.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "ulx",
+              "type": "number",
+              "label": "Upper-left X"
+            },
+            {
+              "name": "uly",
+              "type": "number",
+              "label": "Upper-left Y"
+            },
+            {
+              "name": "lrx",
+              "type": "number",
+              "label": "Lower-right X"
+            },
+            {
+              "name": "lry",
+              "type": "number",
+              "label": "Lower-right Y"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-clean",
+            "--partial-refresh-from-source-timestamp",
+            "--partial-refresh-from-source-extent"
+          ],
+          "example": "--partial-refresh-from-projwin 500000 4600000 510000 4590000"
+        },
+        {
+          "flag": "--partial-refresh-from-source-extent",
+          "aliases": [],
+          "label": "Refresh from given files",
+          "help": "Rebuilds the existing overviews only inside the area covered by the listed files (comma-separated). Handy after replacing a few tiles of a mosaic.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "files",
+              "type": "string",
+              "label": "File(s), comma-separated",
+              "placeholder": "tile1.tif,tile2.tif"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-clean",
+            "--partial-refresh-from-source-timestamp",
+            "--partial-refresh-from-projwin"
+          ],
+          "example": "--partial-refresh-from-source-extent tile1.tif,tile2.tif"
+        }
+      ]
+    },
+    {
+      "title": "Compression & settings",
+      "options": [
+        {
+          "flag": "--config",
+          "aliases": [],
+          "label": "Configuration option",
+          "help": "Sets a GDAL configuration option as KEY=VALUE for this run. For external (.ovr) GeoTIFF overviews this is how you choose compression and layout. Repeat for several.",
+          "tip": "Useful keys: COMPRESS_OVERVIEW (JPEG, LZW, DEFLATE, ZSTD…), PREDICTOR_OVERVIEW=2, PHOTOMETRIC_OVERVIEW=YCBCR with JPEG for RGB photos, INTERLEAVE_OVERVIEW, BIGTIFF_OVERVIEW=YES for huge files, and USE_RRD=YES for Erdas .aux overviews.",
+          "essential": true,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "placeholder": "COMPRESS_OVERVIEW=DEFLATE",
+              "source": "config"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "--config COMPRESS_OVERVIEW=DEFLATE"
+        },
+        {
+          "flag": "-oo",
+          "aliases": [],
+          "label": "Open option",
+          "help": "Passes a format-specific open option to the input driver, as NAME=VALUE. Repeat for several options.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "placeholder": "NAME=VALUE",
+              "source": "open"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-oo NAME=VALUE"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "--quiet"
+          ],
+          "label": "Quiet",
+          "help": "Hides the progress bar and informational messages.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "Add overviews with automatic levels",
+      "why": "Builds lower-resolution copies inside the file so it draws quickly when zoomed out in QGIS or a web map.",
+      "cmd": "gdaladdo ortho.tif"
+    },
+    {
+      "title": "Add averaged overviews at chosen levels",
+      "why": "Uses averaging, which suits continuous data like elevation, and builds 1/2, 1/4, 1/8 and 1/16 size levels.",
+      "cmd": "gdaladdo -r average dem.tif 2 4 8 16"
+    },
+    {
+      "title": "Build compressed overviews in a separate file",
+      "why": "Writes the overviews to a .ovr file next to the image without touching the original, compressing them to save space.",
+      "cmd": "gdaladdo -ro -r average --config COMPRESS_OVERVIEW=DEFLATE ortho.tif 2 4 8"
+    },
+    {
+      "title": "Remove all overviews",
+      "why": "Deletes existing overviews, for example before rebuilding them with a different resampling method.",
+      "cmd": "gdaladdo -clean ortho.tif"
+    }
+  ]
+}

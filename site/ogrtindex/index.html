@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <title>ogrtindex examples: Build a vector tile index</title>
+  <meta name="description" content="Creates a polygon layer with one footprint per input vector file, recording where each file is — a tile index that. 3 tested examples, 11 options explained.">
+  <link rel="canonical" href="https://capitalcoders.ca/gdal/ogrtindex/">
+  <meta name="theme-color" content="#edf1ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121c21" media="(prefers-color-scheme: dark)">
+  <meta property="og:site_name" content="GDAL Command Studio">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="ogrtindex examples: Build a vector tile index">
+  <meta property="og:description" content="Creates a polygon layer with one footprint per input vector file, recording where each file is — a tile index that. 3 tested examples, 11 options explained.">
+  <meta property="og:url" content="https://capitalcoders.ca/gdal/ogrtindex/">
+  <meta property="og:image" content="https://capitalcoders.ca/gdal/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="modulepreload" href="assets/js/app.js">
+  <script>
+    (function () {
+      var t = localStorage.getItem('gcs-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"ogrtindex: Build a vector tile index","description":"Creates a polygon layer with one footprint per input vector file, recording where each file is — a tile index that MapServer and GDAL can use.","url":"https://capitalcoders.ca/gdal/ogrtindex/","dateModified":"2026-11-28","inLanguage":"en","isPartOf":{"@id":"https://capitalcoders.ca/gdal/#website"},"about":{"@type":"SoftwareApplication","name":"GDAL","url":"https://gdal.org","applicationCategory":"GIS software"},"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GDAL Command Studio","item":"https://capitalcoders.ca/gdal/"},{"@type":"ListItem","position":2,"name":"Mosaics, VRTs & overviews","item":"https://capitalcoders.ca/gdal/tools/"},{"@type":"ListItem","position":3,"name":"ogrtindex","item":"https://capitalcoders.ca/gdal/ogrtindex/"}]}]}</script>
+</head>
+<body data-view="tool">
+  <a class="skip" href="/gdal/ogrtindex/#main">Skip to the content</a>
+  <header class="topbar">
+    <button class="icon-btn rail-toggle" type="button" aria-controls="rail" aria-expanded="false" title="Show tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Tools</span>
+    </button>
+    <a class="wordmark" href="./">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 22c4-6 8-2 12-8s9-4 12-8" />
+        <path d="M4 27c5-5 9-1 13-6s8-3 11-6" />
+        <path d="M4 17c3-5 7-3 10-8s7-4 10-5" />
+      </svg>
+      <span>GDAL <b>Command Studio</b></span>
+    </a>
+    <nav class="top-actions" aria-label="Site">
+      <a class="text-btn" href="how-to/">Guides</a>
+      <a class="text-btn" href="tools/">All tools</a>
+      <button class="text-btn" type="button" data-action="paste">Paste a command</button>
+      <a class="text-btn" href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      <button class="icon-btn" type="button" data-action="theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <span class="sr-only">Switch theme</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Tools">
+      <nav class="rail-nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="how-to/">How-to guides</a>
+        <a href="tools/">All tools</a>
+        <button type="button" data-action="paste">Paste a command</button>
+        <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      </nav>
+      <div class="catalog-switch" role="tablist" aria-label="Which commands">
+        <button role="tab" type="button" data-catalog="classic" aria-selected="true">Classic tools</button>
+        <button role="tab" type="button" data-catalog="modern" aria-selected="false">New <code>gdal</code> CLI</button>
+      </div>
+      <label class="rail-search">
+        <span class="sr-only">Find a tool</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" placeholder="Find a tool" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <kbd>/</kbd>
+      </label>
+      <nav class="rail-list" aria-label="Tool list"><section><h2>Inspect</h2><ul><li><a href="gdalinfo/"><span class="rail-title">Inspect a raster</span><code>gdalinfo</code></a></li><li><a href="ogrinfo/"><span class="rail-title">Inspect vector data</span><code>ogrinfo</code></a></li><li><a href="gdallocationinfo/"><span class="rail-title">Read pixel values at a point</span><code>gdallocationinfo</code></a></li></ul></section><section><h2>Convert &amp; reproject rasters</h2><ul><li><a href="gdal_translate/"><span class="rail-title">Convert &amp; subset rasters</span><code>gdal_translate</code></a></li><li><a href="gdalwarp/"><span class="rail-title">Reproject, resample &amp; clip</span><code>gdalwarp</code></a></li><li><a href="gdal_edit.py/"><span class="rail-title">Edit raster metadata in place</span><code>gdal_edit.py</code></a></li><li><a href="gdal_create/"><span class="rail-title">Create an empty raster</span><code>gdal_create</code></a></li><li><a href="gdaladdo/"><span class="rail-title">Build overviews (pyramids)</span><code>gdaladdo</code></a></li><li><a href="gdal_rasterize/"><span class="rail-title">Burn vectors into a raster</span><code>gdal_rasterize</code></a></li><li><a href="nearblack/"><span class="rail-title">Clean black/white collars</span><code>nearblack</code></a></li></ul></section><section><h2>Mosaics, VRTs &amp; overviews</h2><ul><li><a href="gdalbuildvrt/"><span class="rail-title">Build a virtual mosaic (VRT)</span><code>gdalbuildvrt</code></a></li><li><a href="gdal_merge.py/"><span class="rail-title">Merge rasters into one file</span><code>gdal_merge.py</code></a></li><li><a href="gdaltindex/"><span class="rail-title">Raster tile index</span><code>gdaltindex</code></a></li><li><a href="ogrtindex/" aria-current="page"><span class="rail-title">Build a vector tile index</span><code>ogrtindex</code></a></li></ul></section><section><h2>Terrain &amp; elevation</h2><ul><li><a href="gdaldem/"><span class="rail-title">Terrain analysis (hillshade, slope…)</span><code>gdaldem</code></a></li><li><a href="gdal_contour/"><span class="rail-title">Contour lines from a DEM</span><code>gdal_contour</code></a></li><li><a href="gdal_viewshed/"><span class="rail-title">Line-of-sight visibility</span><code>gdal_viewshed</code></a></li></ul></section><section><h2>Raster analysis</h2><ul><li><a href="gdal_fillnodata.py/"><span class="rail-title">Fill gaps (nodata)</span><code>gdal_fillnodata.py</code></a></li><li><a href="gdal_calc.py/"><span class="rail-title">Raster calculator</span><code>gdal_calc.py</code></a></li><li><a href="gdal_proximity.py/"><span class="rail-title">Distance-to-feature raster</span><code>gdal_proximity.py</code></a></li><li><a href="gdal_sieve.py/"><span class="rail-title">Remove small patches</span><code>gdal_sieve.py</code></a></li><li><a href="gdal_grid/"><span class="rail-title">Interpolate points to a grid</span><code>gdal_grid</code></a></li><li><a href="ogr_layer_algebra.py/"><span class="rail-title">Overlay two vector layers</span><code>ogr_layer_algebra.py</code></a></li><li><a href="ogrlineref/"><span class="rail-title">Linear referencing</span><code>ogrlineref</code></a></li></ul></section><section><h2>Tiles &amp; indexes</h2><ul><li><a href="gdal_retile.py/"><span class="rail-title">Split into tiles &amp; pyramids</span><code>gdal_retile.py</code></a></li><li><a href="gdal2tiles.py/"><span class="rail-title">Web map tiles (XYZ/TMS)</span><code>gdal2tiles.py</code></a></li></ul></section><section><h2>Vector data</h2><ul><li><a href="gdal_polygonize.py/"><span class="rail-title">Raster to polygons</span><code>gdal_polygonize.py</code></a></li><li><a href="gdal_footprint/"><span class="rail-title">Outline of valid data</span><code>gdal_footprint</code></a></li><li><a href="ogr2ogr/"><span class="rail-title">Convert &amp; transform vector data</span><code>ogr2ogr</code></a></li><li><a href="ogrmerge.py/"><span class="rail-title">Merge vector files</span><code>ogrmerge.py</code></a></li></ul></section><section><h2>Coordinates &amp; projections</h2><ul><li><a href="gdalsrsinfo/"><span class="rail-title">Describe a coordinate system</span><code>gdalsrsinfo</code></a></li><li><a href="gdaltransform/"><span class="rail-title">Convert coordinates</span><code>gdaltransform</code></a></li></ul></section></nav>
+      <p class="rail-foot">32 classic tools and 116 <code>gdal</code> commands, from GDAL 3.13.3.</p>
+    </aside>
+    <div class="rail-backdrop" hidden></div>
+
+    <main id="main" class="main" tabindex="-1">
+<header class="tool-head">
+      <p class="tool-kind">Mosaics, VRTs &amp; overviews</p>
+      <h1><code class="h1-prog">ogrtindex</code><span class="h1-title">Build a vector tile index</span></h1>
+      
+      <p class="tool-summary">Creates a polygon layer with one footprint per input vector file, recording where each file is — a tile index that MapServer and GDAL can use.</p>
+      <details class="tool-about"><summary>When to use it</summary><p>When a large vector dataset is split into many files (tiles), ogrtindex creates an index: one rectangle per file showing its extent, with a field holding the file's path. MapServer can then treat all the tiles as a single layer and only open the files it needs.</p><p>The output comes first, then the input files. By default all inputs must have the same fields and coordinate system. For indexing rasters use gdaltindex instead.</p></details>
+      <p class="tool-links"><a href="https://gdal.org/programs/ogrtindex.html" rel="noopener">GDAL documentation</a><a href="gdal-vector-index/">Same job in the new CLI: gdal vector index</a></p>
+    </header>
+    <details class="examples" open>
+      <summary><h2>ogrtindex examples</h2><span class="examples-count">3 to try</span></summary>
+      <p class="examples-note">Choose one to load it into the form, then change the file names to your own.</p>
+      <ul class="examples-list"><li><a href="ogrtindex/?cmd=ogrtindex%20tile_index.shp%20tiles%2F*.shp" data-example="ogrtindex tile_index.shp tiles/*.shp"><span class="example-title">Index a folder of vector tiles</span><span class="example-why">Creates one outline per file with its path, so you can see at a glance which file covers which area.</span><code class="example-cmd"><span class="tok tok-program">ogrtindex</span> <span class="tok tok-output">tile_index.shp</span> <span class="tok tok-input">tiles/*.shp</span></code></a></li><li><a href="ogrtindex/?cmd=ogrtindex%20-of%20GPKG%20-tileindex%20path%20tile_index.gpkg%20tiles%2F*.shp" data-example="ogrtindex -of GPKG -tileindex path tile_index.gpkg tiles/*.shp"><span class="example-title">Write the index to a GeoPackage with a custom path field</span><span class="example-why">Stores the file paths in a field called path inside a single GeoPackage instead of a shapefile.</span><code class="example-cmd"><span class="tok tok-program">ogrtindex</span> <span class="tok tok-flag">-of</span> <span class="tok tok-value">GPKG</span> <span class="tok tok-flag">-tileindex</span> <span class="tok tok-value">path</span> <span class="tok tok-output">tile_index.gpkg</span> <span class="tok tok-input">tiles/*.shp</span></code></a></li><li><a href="ogrtindex/?cmd=ogrtindex%20-write_absolute_path%20-t_srs%20EPSG%3A4326%20-src_srs_name%20src_srs%20tile_index.gpkg%20tiles%2F*.shp" data-example="ogrtindex -write_absolute_path -t_srs EPSG:4326 -src_srs_name src_srs tile_index.gpkg tiles/*.shp"><span class="example-title">Store full paths and a common coordinate system</span><span class="example-why">Absolute paths keep the index working when it's opened from another folder, and reprojecting lets tiles in different systems share one index.</span><code class="example-cmd"><span class="tok tok-program">ogrtindex</span> <span class="tok tok-flag">-write_absolute_path</span> <span class="tok tok-flag">-t_srs</span> <span class="tok tok-value">EPSG:4326</span> <span class="tok tok-flag">-src_srs_name</span> <span class="tok tok-value">src_srs</span> <span class="tok tok-output">tile_index.gpkg</span> <span class="tok tok-input">tiles/*.shp</span></code></a></li></ul>
+    </details>
+    <section class="ref" aria-labelledby="ref-h">
+      <h2 id="ref-h">ogrtindex options</h2>
+      <p class="ref-intro">11 options, each explained below. Usage:</p>
+      <pre class="usage"><code>ogrtindex [options] &lt;output_index_written_first&gt; &lt;input_datasets&gt;…</code></pre>
+      <section class="group" data-expanded="true"><h2>Inputs &amp; outputs</h2><div class="field field-output" id="opt-pos-dst">
+      <div class="field-head"><h3 class="field-label">Output index (written first)</h3><code class="flag">output</code><span class="req">Required</span></div>
+      <p class="field-help">The tile index file to create or add to. Note it comes BEFORE the inputs. If it already exists, new entries are appended.</p>
+      
+      
+      
+    </div><div class="field field-input" id="opt-pos-src">
+      <div class="field-head"><h3 class="field-label">Input datasets</h3><code class="flag">input</code><span class="req">Required</span></div>
+      <p class="field-help">The vector files to index, separated by spaces. Wildcards such as tiles/*.shp are expanded by your shell.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Index output</h2><div class="field" id="opt-of">
+      <div class="field-head"><h3 class="field-label">Output format</h3><code class="flag" title="Also written -f">-of &lt;format&gt;</code></div>
+      <p class="field-help">Format of the index file. Guessed from the extension if left out; Shapefile is traditional for MapServer.</p>
+      
+      
+      <p class="field-gdal">Also written <code>-f</code>.</p>
+    </div><div class="field" id="opt-tileindex">
+      <div class="field-head"><h3 class="field-label">Location field name</h3><code class="flag">-tileindex &lt;field&gt;</code></div>
+      <p class="field-help">Name of the field that stores each file's path. Default LOCATION.</p>
+      
+      
+      
+    </div><div class="field" id="opt-write-absolute-path">
+      <div class="field-head"><h3 class="field-label">Write absolute paths</h3><code class="flag">-write_absolute_path</code></div>
+      <p class="field-help">Store full absolute paths to the input files rather than paths as given on the command line.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Use if the index will be read from a different working directory.</p>
+      
+    </div></section><section class="group" data-expanded="true"><h2>Layers</h2><div class="field" id="opt-lnum">
+      <div class="field-head"><h3 class="field-label">Layer number</h3><code class="flag">-lnum &lt;n&gt;</code></div>
+      <p class="field-help">Index only the layer with this number (0-based) from each input file. Repeat to add several. By default all layers are indexed.</p>
+      
+      
+      
+    </div><div class="field" id="opt-lname">
+      <div class="field-head"><h3 class="field-label">Layer name</h3><code class="flag">-lname &lt;name&gt;</code></div>
+      <p class="field-help">Index only the layer with this name from each input file. Repeat to add several.</p>
+      
+      
+      
+    </div><div class="field" id="opt-accept-different-schemas">
+      <div class="field-head"><h3 class="field-label">Accept different schemas</h3><code class="flag">-accept_different_schemas</code></div>
+      <p class="field-help">Allow inputs whose fields differ. By default ogrtindex refuses, because MapServer expects all tiles to share one schema.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Coordinate systems</h2><div class="field" id="opt-t-srs">
+      <div class="field-head"><h3 class="field-label">Index CRS</h3><code class="flag">-t_srs &lt;srs&gt;</code></div>
+      <p class="field-help">Reproject each file's extent into this coordinate system before writing it to the index, so tiles in different projections can share one index.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Combine with -src_srs_name so readers know each tile's original projection.</p>
+      
+    </div><div class="field" id="opt-skip-different-projection">
+      <div class="field-head"><h3 class="field-label">Skip other projections</h3><code class="flag">-skip_different_projection</code></div>
+      <p class="field-help">Leave out files whose coordinate system differs from the first file's, instead of adding them.</p>
+      
+      
+      
+    </div><div class="field" id="opt-src-srs-name">
+      <div class="field-head"><h3 class="field-label">Source CRS field</h3><code class="flag">-src_srs_name &lt;field&gt;</code></div>
+      <p class="field-help">Add a field with this name that stores each tile's own coordinate system.</p>
+      
+      
+      
+    </div><div class="field" id="opt-src-srs-format">
+      <div class="field-head"><h3 class="field-label">Source CRS format</h3><code class="flag">-src_srs_format &lt;format&gt;</code></div>
+      <p class="field-help">How the -src_srs_name field writes the coordinate system.</p>
+      <ul class="ref-choices"><li><code>AUTO</code> EPSG code when there is one, otherwise WKT (or PROJ string if WKT is too long). Default.</li><li><code>WKT</code> Always well-known text.</li><li><code>EPSG</code> Always an EPSG:xxxx code.</li><li><code>PROJ</code> Always a PROJ string.</li></ul>
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>General</h2><div class="field" id="opt-config">
+      <div class="field-head"><h3 class="field-label">Configuration option</h3><code class="flag">--config &lt;key=value&gt;</code></div>
+      <p class="field-help">Sets a GDAL configuration option for this run only, as KEY=VALUE. Used to tune caching, networking and driver behaviour.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>GDAL_CACHEMAX=1024 gives GDAL 1 GB of block cache. GDAL_NUM_THREADS=ALL_CPUS lets compression use every core. Older GDAL (before 3.8) writes this as --config KEY VALUE.</p>
+      
+    </div></section>
+    </section>
+    <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related</h2>
+      
+      <h3>In the new gdal CLI</h3><ul><li><a href="gdal-vector-index/"><code>gdal vector index</code>: Create an index of vector files</a></li></ul>
+      <h3>Similar tools</h3><ul><li><a href="gdalbuildvrt/"><code>gdalbuildvrt</code>: Build a virtual mosaic (VRT)</a></li><li><a href="gdal_merge.py/"><code>gdal_merge.py</code>: Merge rasters into one file</a></li><li><a href="gdaltindex/"><code>gdaltindex</code>: Raster tile index</a></li></ul>
+    </section>
+    <footer class="site-foot">
+      <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" rel="noopener">GDAL</a> is the work of its many contributors.</p>
+      <p><a href="tools/">All GDAL tools and commands</a> · <a href="how-to/">GDAL how-to guides</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">Source on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" rel="noopener">Improve an explanation</a></p>
+    </footer>
+    </main>
+
+    <aside class="dock" aria-label="Your command"></aside>
+  </div>
+
+  <dialog class="paste-dialog" aria-labelledby="paste-title">
+    <form method="dialog" class="paste-form">
+      <h2 id="paste-title">Read a command</h2>
+      <p>Paste any GDAL or OGR command. It opens in the form with each part explained.</p>
+      <textarea name="cmd" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="gdalwarp -t_srs EPSG:3857 -r bilinear input.tif output.tif"></textarea>
+      <p class="paste-error" role="alert" hidden></p>
+      <div class="paste-actions">
+        <button class="text-btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="solid-btn" value="open" type="submit">Open in the form</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <title>GDAL how-to guides: copy-ready commands for common GIS jobs</title>
+  <meta name="description" content="36 step-by-step GDAL and OGR commands: reproject, clip, convert, compress, mosaic, hillshade, contours and more, each explained part by part.">
+  <link rel="canonical" href="https://capitalcoders.ca/gdal/how-to/">
+  <meta name="theme-color" content="#edf1ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121c21" media="(prefers-color-scheme: dark)">
+  <meta property="og:site_name" content="GDAL Command Studio">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="GDAL how-to guides: copy-ready commands for common GIS jobs">
+  <meta property="og:description" content="36 step-by-step GDAL and OGR commands: reproject, clip, convert, compress, mosaic, hillshade, contours and more, each explained part by part.">
+  <meta property="og:url" content="https://capitalcoders.ca/gdal/how-to/">
+  <meta property="og:image" content="https://capitalcoders.ca/gdal/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="modulepreload" href="assets/js/app.js">
+  <script>
+    (function () {
+      var t = localStorage.getItem('gcs-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GDAL Command Studio","item":"https://capitalcoders.ca/gdal/"},{"@type":"ListItem","position":2,"name":"How-to guides","item":"https://capitalcoders.ca/gdal/how-to/"}]}</script>
+</head>
+<body data-view="article">
+  <a class="skip" href="/gdal/how-to/#main">Skip to the content</a>
+  <header class="topbar">
+    <button class="icon-btn rail-toggle" type="button" aria-controls="rail" aria-expanded="false" title="Show tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Tools</span>
+    </button>
+    <a class="wordmark" href="./">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 22c4-6 8-2 12-8s9-4 12-8" />
+        <path d="M4 27c5-5 9-1 13-6s8-3 11-6" />
+        <path d="M4 17c3-5 7-3 10-8s7-4 10-5" />
+      </svg>
+      <span>GDAL <b>Command Studio</b></span>
+    </a>
+    <nav class="top-actions" aria-label="Site">
+      <a class="text-btn" href="how-to/">Guides</a>
+      <a class="text-btn" href="tools/">All tools</a>
+      <button class="text-btn" type="button" data-action="paste">Paste a command</button>
+      <a class="text-btn" href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      <button class="icon-btn" type="button" data-action="theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <span class="sr-only">Switch theme</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Tools">
+      <nav class="rail-nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="how-to/">How-to guides</a>
+        <a href="tools/">All tools</a>
+        <button type="button" data-action="paste">Paste a command</button>
+        <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      </nav>
+      <div class="catalog-switch" role="tablist" aria-label="Which commands">
+        <button role="tab" type="button" data-catalog="classic" aria-selected="true">Classic tools</button>
+        <button role="tab" type="button" data-catalog="modern" aria-selected="false">New <code>gdal</code> CLI</button>
+      </div>
+      <label class="rail-search">
+        <span class="sr-only">Find a tool</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" placeholder="Find a tool" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <kbd>/</kbd>
+      </label>
+      <nav class="rail-list" aria-label="Tool list"><section><h2>Inspect</h2><ul><li><a href="gdalinfo/"><span class="rail-title">Inspect a raster</span><code>gdalinfo</code></a></li><li><a href="ogrinfo/"><span class="rail-title">Inspect vector data</span><code>ogrinfo</code></a></li><li><a href="gdallocationinfo/"><span class="rail-title">Read pixel values at a point</span><code>gdallocationinfo</code></a></li></ul></section><section><h2>Convert &amp; reproject rasters</h2><ul><li><a href="gdal_translate/"><span class="rail-title">Convert &amp; subset rasters</span><code>gdal_translate</code></a></li><li><a href="gdalwarp/"><span class="rail-title">Reproject, resample &amp; clip</span><code>gdalwarp</code></a></li><li><a href="gdal_edit.py/"><span class="rail-title">Edit raster metadata in place</span><code>gdal_edit.py</code></a></li><li><a href="gdal_create/"><span class="rail-title">Create an empty raster</span><code>gdal_create</code></a></li><li><a href="gdaladdo/"><span class="rail-title">Build overviews (pyramids)</span><code>gdaladdo</code></a></li><li><a href="gdal_rasterize/"><span class="rail-title">Burn vectors into a raster</span><code>gdal_rasterize</code></a></li><li><a href="nearblack/"><span class="rail-title">Clean black/white collars</span><code>nearblack</code></a></li></ul></section><section><h2>Mosaics, VRTs &amp; overviews</h2><ul><li><a href="gdalbuildvrt/"><span class="rail-title">Build a virtual mosaic (VRT)</span><code>gdalbuildvrt</code></a></li><li><a href="gdal_merge.py/"><span class="rail-title">Merge rasters into one file</span><code>gdal_merge.py</code></a></li><li><a href="gdaltindex/"><span class="rail-title">Raster tile index</span><code>gdaltindex</code></a></li><li><a href="ogrtindex/"><span class="rail-title">Build a vector tile index</span><code>ogrtindex</code></a></li></ul></section><section><h2>Terrain &amp; elevation</h2><ul><li><a href="gdaldem/"><span class="rail-title">Terrain analysis (hillshade, slope…)</span><code>gdaldem</code></a></li><li><a href="gdal_contour/"><span class="rail-title">Contour lines from a DEM</span><code>gdal_contour</code></a></li><li><a href="gdal_viewshed/"><span class="rail-title">Line-of-sight visibility</span><code>gdal_viewshed</code></a></li></ul></section><section><h2>Raster analysis</h2><ul><li><a href="gdal_fillnodata.py/"><span class="rail-title">Fill gaps (nodata)</span><code>gdal_fillnodata.py</code></a></li><li><a href="gdal_calc.py/"><span class="rail-title">Raster calculator</span><code>gdal_calc.py</code></a></li><li><a href="gdal_proximity.py/"><span class="rail-title">Distance-to-feature raster</span><code>gdal_proximity.py</code></a></li><li><a href="gdal_sieve.py/"><span class="rail-title">Remove small patches</span><code>gdal_sieve.py</code></a></li><li><a href="gdal_grid/"><span class="rail-title">Interpolate points to a grid</span><code>gdal_grid</code></a></li><li><a href="ogr_layer_algebra.py/"><span class="rail-title">Overlay two vector layers</span><code>ogr_layer_algebra.py</code></a></li><li><a href="ogrlineref/"><span class="rail-title">Linear referencing</span><code>ogrlineref</code></a></li></ul></section><section><h2>Tiles &amp; indexes</h2><ul><li><a href="gdal_retile.py/"><span class="rail-title">Split into tiles &amp; pyramids</span><code>gdal_retile.py</code></a></li><li><a href="gdal2tiles.py/"><span class="rail-title">Web map tiles (XYZ/TMS)</span><code>gdal2tiles.py</code></a></li></ul></section><section><h2>Vector data</h2><ul><li><a href="gdal_polygonize.py/"><span class="rail-title">Raster to polygons</span><code>gdal_polygonize.py</code></a></li><li><a href="gdal_footprint/"><span class="rail-title">Outline of valid data</span><code>gdal_footprint</code></a></li><li><a href="ogr2ogr/"><span class="rail-title">Convert &amp; transform vector data</span><code>ogr2ogr</code></a></li><li><a href="ogrmerge.py/"><span class="rail-title">Merge vector files</span><code>ogrmerge.py</code></a></li></ul></section><section><h2>Coordinates &amp; projections</h2><ul><li><a href="gdalsrsinfo/"><span class="rail-title">Describe a coordinate system</span><code>gdalsrsinfo</code></a></li><li><a href="gdaltransform/"><span class="rail-title">Convert coordinates</span><code>gdaltransform</code></a></li></ul></section></nav>
+      <p class="rail-foot">32 classic tools and 116 <code>gdal</code> commands, from GDAL 3.13.3.</p>
+    </aside>
+    <div class="rail-backdrop" hidden></div>
+
+    <main id="main" class="main" tabindex="-1">
+<article class="howto">
+    <h1>GDAL how-to guides</h1>
+    <p class="tool-summary">Copy-ready GDAL and OGR commands for everyday GIS jobs, each with a plain-English explanation of every part.</p>
+    <div class="recipe-cats"><section class="recipe-cat"><h3>Look inside a file</h3><ul><li class="recipe" data-search="see a raster's size, crs and statistics the first thing to run on any raster you didn't make. gdalinfo -stats input.tif"><a href="how-to/see-a-rasters-size-crs-and-statistics/">
+    <span class="recipe-title">See a raster's size, CRS and statistics</span>
+    <span class="recipe-why">The first thing to run on any raster you didn't make.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdalinfo</span> <span class="tok tok-flag">-stats</span> <span class="tok tok-input">input.tif</span></code></a></li><li class="recipe" data-search="list the layers and fields in vector data shows each layer's geometry type, feature count, extent and field names. ogrinfo -so -al input.gpkg"><a href="how-to/list-the-layers-and-fields-in-vector-data/">
+    <span class="recipe-title">List the layers and fields in vector data</span>
+    <span class="recipe-why">Shows each layer's geometry type, feature count, extent and field names.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">ogrinfo</span> <span class="tok tok-flag">-so</span> <span class="tok tok-flag">-al</span> <span class="tok tok-input">input.gpkg</span></code></a></li><li class="recipe" data-search="read the value at a coordinate longitude and latitude in, pixel value out. gdallocationinfo -wgs84 dem.tif -75.6972 45.4215"><a href="how-to/read-the-value-at-a-coordinate/">
+    <span class="recipe-title">Read the value at a coordinate</span>
+    <span class="recipe-why">Longitude and latitude in, pixel value out.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdallocationinfo</span> <span class="tok tok-flag">-wgs84</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-input">-75.6972</span> <span class="tok tok-input">45.4215</span></code></a></li><li class="recipe" data-search="describe a coordinate system prints the definition of an epsg code in several formats. gdalsrsinfo epsg:3978"><a href="how-to/describe-a-coordinate-system/">
+    <span class="recipe-title">Describe a coordinate system</span>
+    <span class="recipe-why">Prints the definition of an EPSG code in several formats.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdalsrsinfo</span> <span class="tok tok-input">EPSG:3978</span></code></a></li><li class="recipe" data-search="inspect a geotiff on the web without downloading it gdal reads just the header over http. gdalinfo /vsicurl/https://example.com/data/elevation.tif"><a href="how-to/inspect-a-geotiff-on-the-web-without-downloading-it/">
+    <span class="recipe-title">Inspect a GeoTIFF on the web without downloading it</span>
+    <span class="recipe-why">GDAL reads just the header over HTTP.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdalinfo</span> <span class="tok tok-input">/vsicurl/https://example.com/data/elevation.tif</span></code></a></li></ul></section><section class="recipe-cat"><h3>Convert &amp; compress</h3><ul><li class="recipe" data-search="make a cloud optimized geotiff one file that web viewers and cloud tools can read in pieces. gdal_translate -of cog -co compress=deflate -co predictor=yes -co bigtiff=if_safer input.tif output_cog.tif"><a href="how-to/make-a-cloud-optimized-geotiff/">
+    <span class="recipe-title">Make a Cloud Optimized GeoTIFF</span>
+    <span class="recipe-why">One file that web viewers and cloud tools can read in pieces.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdal_translate</span> <span class="tok tok-flag">-of</span> <span class="tok tok-value">COG</span> <span class="tok tok-flag">-co</span> <span class="tok tok-value">COMPRESS=DEFLATE</span> <span class="tok tok-flag">-co</span> <span class="tok tok-value">PREDICTOR=YES</span> <span class="tok tok-flag">-co</span> <span class="tok tok-value">BIGTIFF=IF_SAFER</span> <span class="tok tok-input">input.tif</span> <span class="tok tok-output">output_cog.tif</span></code></a></li><li class="recipe" data-search="shrink a geotiff without losing data zstd with a predictor is fast and often halves the size of elevation data. gdal_translate -co compress=zstd -co predictor=2 -co tiled=yes input.tif compressed.tif"><a href="how-to/shrink-a-geotiff-without-losing-data/">
+    <span class="recipe-title">Shrink a GeoTIFF without losing data</span>
+    <span class="recipe-why">ZSTD with a predictor is fast and often halves the size of elevation data.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdal_translate</span> <span class="tok tok-flag">-co</span> <span class="tok tok-value">COMPRESS=ZSTD</span> <span class="tok tok-flag">-co</span> <span class="tok tok-value">PREDICTOR=2</span> <span class="tok tok-flag">-co</span> <span class="tok tok-value">TILED=YES</span> <span class="tok tok-input">input.tif</span> <span class="tok tok-output">compressed.tif</span></code></a></li><li class="recipe" data-search="turn a raster into a png preview stretches the values to 0–255 so it looks right in any image viewer. gdal_translate -of png -ot byte -scale input.tif preview.png"><a href="how-to/turn-a-raster-into-a-png-preview/">
+    <span class="recipe-title">Turn a raster into a PNG preview</span>
+    <span class="recipe-why">Stretches the values to 0–255 so it looks right in any image viewer.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdal_translate</span> <span class="tok tok-flag">-of</span> <span class="tok tok-value">PNG</span> <span class="tok tok-flag">-ot</span> <span class="tok tok-value">Byte</span> <span class="tok tok-flag">-scale</span> <span class="tok tok-input">input.tif</span> <span class="tok tok-output">preview.png</span></code></a></li><li class="recipe" data-search="convert a shapefile to geopackage one file instead of five, no 10-character field names, no 2 gb limit. ogr2ogr -f gpkg output.gpkg input.shp"><a href="how-to/convert-a-shapefile-to-geopackage/">
+    <span class="recipe-title">Convert a shapefile to GeoPackage</span>
+    <span class="recipe-why">One file instead of five, no 10-character field names, no 2 GB limit.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">ogr2ogr</span> <span class="tok tok-flag">-f</span> <span class="tok tok-value">GPKG</span> <span class="tok tok-output">output.gpkg</span> <span class="tok tok-input">input.shp</span></code></a></li><li class="recipe" data-search="export vector data as geojson for the web geojson should be in longitude/latitude, so this reprojects on the way out. ogr2ogr -f geojson -t_srs epsg:4326 output.geojson input.gpkg"><a href="how-to/export-vector-data-as-geojson-for-the-web/">
+    <span class="recipe-title">Export vector data as GeoJSON for the web</span>
+    <span class="recipe-why">GeoJSON should be in longitude/latitude, so this reprojects on the way out.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">ogr2ogr</span> <span class="tok tok-flag">-f</span> <span class="tok tok-value">GeoJSON</span> <span class="tok tok-flag">-t_srs</span> <span class="tok tok-value">EPSG:4326</span> <span class="tok tok-output">output.geojson</span> <span class="tok tok-input">input.gpkg</span></code></a></li><li class="recipe" data-search="turn a csv of coordinates into points finds the lon/lat columns and tags the result with wgs 84. ogr2ogr -f gpkg points.gpkg points.csv -oo x_possible_names=lon* -oo y_possible_names=lat* -a_srs epsg:4326 -nln points"><a href="how-to/turn-a-csv-of-coordinates-into-points/">
+    <span class="recipe-title">Turn a CSV of coordinates into points</span>
+    <span class="recipe-why">Finds the lon/lat columns and tags the result with WGS 84.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">ogr2ogr</span> <span class="tok tok-flag">-f</span> <span class="tok tok-value">GPKG</span> <span class="tok tok-flag">-nln</span> <span class="tok tok-value">points</span> <span class="tok tok-flag">-a_srs</span> <span class="tok tok-value">EPSG:4326</span> <span class="tok tok-flag">-oo</span> <span class="tok tok-value">'X_POSSIBLE_NAMES=lon*'</span> <span class="tok tok-flag">-oo</span> <span class="tok tok-value">'Y_POSSIBLE_NAMES=lat*'</span> <span class="tok tok-output">points.gpkg</span> <span class="tok tok-input">points.csv</span></code></a></li></ul></section><section class="recipe-cat"><h3>Reproject</h3><ul><li class="recipe" data-search="reproject a raster for a web map web mercator is what leaflet, mapbox and openstreetmap tiles use. gdalwarp -t_srs epsg:3857 -r bilinear dem.tif dem_3857.tif"><a href="how-to/reproject-a-raster-for-a-web-map/">
+    <span class="recipe-title">Reproject a raster for a web map</span>
+    <span class="recipe-why">Web Mercator is what Leaflet, Mapbox and OpenStreetMap tiles use.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdalwarp</span> <span class="tok tok-flag">-t_srs</span> <span class="tok tok-value">EPSG:3857</span> <span class="tok tok-flag">-r</span> <span class="tok tok-value">bilinear</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">dem_3857.tif</span></code></a></li><li class="recipe" data-search="reproject to utm on a clean 10 m grid aligned pixels mean rasters from different sources stack exactly. gdalwarp -t_srs epsg:32617 -tr 10 10 -tap -r cubic input.tif utm.tif"><a href="how-to/reproject-to-utm-on-a-clean-10-m-grid/">
+    <span class="recipe-title">Reproject to UTM on a clean 10 m grid</span>
+    <span class="recipe-why">Aligned pixels mean rasters from different sources stack exactly.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdalwarp</span> <span class="tok tok-flag">-t_srs</span> <span class="tok tok-value">EPSG:32617</span> <span class="tok tok-flag">-tr</span> <span class="tok tok-value">10</span> <span class="tok tok-value">10</span> <span class="tok tok-flag">-tap</span> <span class="tok tok-flag">-r</span> <span class="tok tok-value">cubic</span> <span class="tok tok-input">input.tif</span> <span class="tok tok-output">utm.tif</span></code></a></li><li class="recipe" data-search="reproject a vector layer rewrites every coordinate into the new system. ogr2ogr -t_srs epsg:3978 output.gpkg input.gpkg"><a href="how-to/reproject-a-vector-layer/">
+    <span class="recipe-title">Reproject a vector layer</span>
+    <span class="recipe-why">Rewrites every coordinate into the new system.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">ogr2ogr</span> <span class="tok tok-flag">-t_srs</span> <span class="tok tok-value">EPSG:3978</span> <span class="tok tok-output">output.gpkg</span> <span class="tok tok-input">input.gpkg</span></code></a></li><li class="recipe" data-search="label a raster that has no crs edits the file in place. it doesn't move any pixels. gdal_edit.py -a_srs epsg:4326 input.tif"><a href="how-to/label-a-raster-that-has-no-crs/">
+    <span class="recipe-title">Label a raster that has no CRS</span>
+    <span class="recipe-why">Edits the file in place. It doesn't move any pixels.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdal_edit.py</span> <span class="tok tok-flag">-a_srs</span> <span class="tok tok-value">EPSG:4326</span> <span class="tok tok-input">input.tif</span></code></a></li></ul></section><section class="recipe-cat"><h3>Clip &amp; filter</h3><ul><li class="recipe" data-search="clip a raster to a polygon everything outside the boundary becomes nodata, and the file shrinks to fit. gdalwarp -cutline boundary.gpkg -crop_to_cutline -dstnodata 0 input.tif clipped.tif"><a href="how-to/clip-a-raster-to-a-polygon/">
+    <span class="recipe-title">Clip a raster to a polygon</span>
+    <span class="recipe-why">Everything outside the boundary becomes nodata, and the file shrinks to fit.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdalwarp</span> <span class="tok tok-flag">-dstnodata</span> <span class="tok tok-value">0</span> <span class="tok tok-flag">-cutline</span> <span class="tok tok-value">boundary.gpkg</span> <span class="tok tok-flag">-crop_to_cutline</span> <span class="tok tok-input">input.tif</span> <span class="tok tok-output">clipped.tif</span></code></a></li><li class="recipe" data-search="cut a rectangle out of a raster corners are upper-left then lower-right, in the raster's own coordinates. gdal_translate -projwin -76.0 45.5 -75.5 45.2 input.tif subset.tif"><a href="how-to/cut-a-rectangle-out-of-a-raster/">
+    <span class="recipe-title">Cut a rectangle out of a raster</span>
+    <span class="recipe-why">Corners are upper-left then lower-right, in the raster's own coordinates.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdal_translate</span> <span class="tok tok-flag">-projwin</span> <span class="tok tok-value">-76.0</span> <span class="tok tok-value">45.5</span> <span class="tok tok-value">-75.5</span> <span class="tok tok-value">45.2</span> <span class="tok tok-input">input.tif</span> <span class="tok tok-output">subset.tif</span></code></a></li><li class="recipe" data-search="keep some bands and reorder them turns band order 1-2-3 into 3-2-1, e.g. to fix bgr imagery. gdal_translate -b 3 -b 2 -b 1 input.tif rgb.tif"><a href="how-to/keep-some-bands-and-reorder-them/">
+    <span class="recipe-title">Keep some bands and reorder them</span>
+    <span class="recipe-why">Turns band order 1-2-3 into 3-2-1, e.g. to fix BGR imagery.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdal_translate</span> <span class="tok tok-flag">-b</span> <span class="tok tok-value">3</span> <span class="tok tok-flag">-b</span> <span class="tok tok-value">2</span> <span class="tok tok-flag">-b</span> <span class="tok tok-value">1</span> <span class="tok tok-input">input.tif</span> <span class="tok tok-output">rgb.tif</span></code></a></li><li class="recipe" data-search="keep only features that match a condition an sql where clause on the attribute table. ogr2ogr -where &quot;population &gt; 10000&quot; big_cities.gpkg cities.gpkg"><a href="how-to/keep-only-features-that-match-a-condition/">
+    <span class="recipe-title">Keep only features that match a condition</span>
+    <span class="recipe-why">An SQL WHERE clause on the attribute table.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">ogr2ogr</span> <span class="tok tok-flag">-where</span> <span class="tok tok-value">'population &gt; 10000'</span> <span class="tok tok-output">big_cities.gpkg</span> <span class="tok tok-input">cities.gpkg</span></code></a></li><li class="recipe" data-search="clip vector data to a bounding box cuts features at the box edge instead of keeping whole features. ogr2ogr -spat -76.0 45.2 -75.5 45.5 -clipsrc spat_extent output.gpkg input.gpkg"><a href="how-to/clip-vector-data-to-a-bounding-box/">
+    <span class="recipe-title">Clip vector data to a bounding box</span>
+    <span class="recipe-why">Cuts features at the box edge instead of keeping whole features.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">ogr2ogr</span> <span class="tok tok-flag">-spat</span> <span class="tok tok-value">-76.0</span> <span class="tok tok-value">45.2</span> <span class="tok tok-value">-75.5</span> <span class="tok tok-value">45.5</span> <span class="tok tok-flag">-clipsrc</span> <span class="tok tok-value">spat_extent</span> <span class="tok tok-output">output.gpkg</span> <span class="tok tok-input">input.gpkg</span></code></a></li></ul></section><section class="recipe-cat"><h3>Mosaics &amp; overviews</h3><ul><li class="recipe" data-search="stitch tiles into one virtual raster a tiny .vrt file that acts like one big image. nothing is copied. gdalbuildvrt mosaic.vrt tiles/*.tif"><a href="how-to/stitch-tiles-into-one-virtual-raster/">
+    <span class="recipe-title">Stitch tiles into one virtual raster</span>
+    <span class="recipe-why">A tiny .vrt file that acts like one big image. Nothing is copied.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdalbuildvrt</span> <span class="tok tok-output">mosaic.vrt</span> <span class="tok tok-input">tiles/*.tif</span></code></a></li><li class="recipe" data-search="merge tiles into a single geotiff writes one real file from many. gdal_merge.py -o merged.tif -co compress=deflate tile_1.tif tile_2.tif tile_3.tif"><a href="how-to/merge-tiles-into-a-single-geotiff/">
+    <span class="recipe-title">Merge tiles into a single GeoTIFF</span>
+    <span class="recipe-why">Writes one real file from many.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdal_merge.py</span> <span class="tok tok-flag">-o</span> <span class="tok tok-value">merged.tif</span> <span class="tok tok-flag">-co</span> <span class="tok tok-value">COMPRESS=DEFLATE</span> <span class="tok tok-input">tile_1.tif</span> <span class="tok tok-input">tile_2.tif</span> <span class="tok tok-input">tile_3.tif</span></code></a></li><li class="recipe" data-search="add overviews so big rasters display fast builds zoomed-out copies inside the file, which gis apps use when zoomed out. gdaladdo -r average input.tif 2 4 8 16 32"><a href="how-to/add-overviews-so-big-rasters-display-fast/">
+    <span class="recipe-title">Add overviews so big rasters display fast</span>
+    <span class="recipe-why">Builds zoomed-out copies inside the file, which GIS apps use when zoomed out.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdaladdo</span> <span class="tok tok-flag">-r</span> <span class="tok tok-value">average</span> <span class="tok tok-input">input.tif</span> <span class="tok tok-input">2</span> <span class="tok tok-input">4</span> <span class="tok tok-input">8</span> <span class="tok tok-input">16</span> <span class="tok tok-input">32</span></code></a></li></ul></section><section class="recipe-cat"><h3>Terrain</h3><ul><li class="recipe" data-search="shade a dem to show relief multidirectional lighting shows ridges facing any direction. gdaldem hillshade -multidirectional -compute_edges dem.tif hillshade.tif"><a href="how-to/shade-a-dem-to-show-relief/">
+    <span class="recipe-title">Shade a DEM to show relief</span>
+    <span class="recipe-why">Multidirectional lighting shows ridges facing any direction.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdaldem</span> <span class="tok tok-mode">hillshade</span> <span class="tok tok-flag">-multidirectional</span> <span class="tok tok-flag">-compute_edges</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">hillshade.tif</span></code></a></li><li class="recipe" data-search="work out slope in degrees 0 is flat, 90 is a cliff. gdaldem slope -compute_edges dem.tif slope.tif"><a href="how-to/work-out-slope-in-degrees/">
+    <span class="recipe-title">Work out slope in degrees</span>
+    <span class="recipe-why">0 is flat, 90 is a cliff.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdaldem</span> <span class="tok tok-mode">slope</span> <span class="tok tok-flag">-compute_edges</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">slope.tif</span></code></a></li><li class="recipe" data-search="colour a dem by elevation colors.txt lists elevation and rgb pairs, one per line. gdaldem color-relief dem.tif colors.txt relief.tif"><a href="how-to/colour-a-dem-by-elevation/">
+    <span class="recipe-title">Colour a DEM by elevation</span>
+    <span class="recipe-why">colors.txt lists elevation and RGB pairs, one per line.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdaldem</span> <span class="tok tok-mode">color-relief</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-input">colors.txt</span> <span class="tok tok-output">relief.tif</span></code></a></li><li class="recipe" data-search="draw contour lines every 10 m each line gets its height in an 'elev' field. gdal_contour -a elev -i 10 dem.tif contours.gpkg"><a href="how-to/draw-contour-lines-every-10-m/">
+    <span class="recipe-title">Draw contour lines every 10 m</span>
+    <span class="recipe-why">Each line gets its height in an 'elev' field.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdal_contour</span> <span class="tok tok-flag">-i</span> <span class="tok tok-value">10</span> <span class="tok tok-flag">-a</span> <span class="tok tok-value">elev</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">contours.gpkg</span></code></a></li></ul></section><section class="recipe-cat"><h3>Raster analysis</h3><ul><li class="recipe" data-search="calculate ndvi from two bands vegetation index: (nir − red) ÷ (nir + red). gdal_calc.py -a nir.tif -b red.tif --outfile=ndvi.tif --type=float32 --calc=&quot;(a.astype(float)-b)/(a+b)&quot;"><a href="how-to/calculate-ndvi-from-two-bands/">
+    <span class="recipe-title">Calculate NDVI from two bands</span>
+    <span class="recipe-why">Vegetation index: (NIR − red) ÷ (NIR + red).</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdal_calc.py</span> <span class="tok tok-flag">'--calc=(A.astype(float)-B)/(A+B)'</span> <span class="tok tok-flag">--outfile=ndvi.tif</span> <span class="tok tok-flag">--type=Float32</span> <span class="tok tok-flag">-A</span> <span class="tok tok-value">nir.tif</span> <span class="tok tok-flag">-B</span> <span class="tok tok-value">red.tif</span></code></a></li><li class="recipe" data-search="turn a classified raster into polygons joins neighbouring pixels with the same value into shapes. gdal_polygonize.py landcover.tif -f gpkg landcover.gpkg"><a href="how-to/turn-a-classified-raster-into-polygons/">
+    <span class="recipe-title">Turn a classified raster into polygons</span>
+    <span class="recipe-why">Joins neighbouring pixels with the same value into shapes.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdal_polygonize.py</span> <span class="tok tok-flag">-of</span> <span class="tok tok-value">GPKG</span> <span class="tok tok-input">landcover.tif</span> <span class="tok tok-output">landcover.gpkg</span></code></a></li><li class="recipe" data-search="burn polygons into a raster uses each polygon's 'value' field as the pixel value. gdal_rasterize -a value -tr 10 10 -ot byte -a_nodata 0 zones.gpkg zones.tif"><a href="how-to/burn-polygons-into-a-raster/">
+    <span class="recipe-title">Burn polygons into a raster</span>
+    <span class="recipe-why">Uses each polygon's 'value' field as the pixel value.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdal_rasterize</span> <span class="tok tok-flag">-a</span> <span class="tok tok-value">value</span> <span class="tok tok-flag">-tr</span> <span class="tok tok-value">10</span> <span class="tok tok-value">10</span> <span class="tok tok-flag">-a_nodata</span> <span class="tok tok-value">0</span> <span class="tok tok-flag">-ot</span> <span class="tok tok-value">Byte</span> <span class="tok tok-input">zones.gpkg</span> <span class="tok tok-output">zones.tif</span></code></a></li><li class="recipe" data-search="fill small holes in a dem interpolates nodata gaps from the edges, up to 20 pixels away. gdal_fillnodata.py -md 20 dem.tif dem_filled.tif"><a href="how-to/fill-small-holes-in-a-dem/">
+    <span class="recipe-title">Fill small holes in a DEM</span>
+    <span class="recipe-why">Interpolates nodata gaps from the edges, up to 20 pixels away.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdal_fillnodata.py</span> <span class="tok tok-flag">-md</span> <span class="tok tok-value">20</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">dem_filled.tif</span></code></a></li></ul></section><section class="recipe-cat"><h3>Web tiles</h3><ul><li class="recipe" data-search="make map tiles and a leaflet viewer writes a z/x/y folder of png tiles plus a web page to view them. gdal2tiles.py --zoom=10-16 --processes=4 --webviewer=leaflet input.tif tiles/"><a href="how-to/make-map-tiles-and-a-leaflet-viewer/">
+    <span class="recipe-title">Make map tiles and a Leaflet viewer</span>
+    <span class="recipe-why">Writes a z/x/y folder of PNG tiles plus a web page to view them.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdal2tiles.py</span> <span class="tok tok-flag">-z</span> <span class="tok tok-value">10-16</span> <span class="tok tok-flag">--processes</span> <span class="tok tok-value">4</span> <span class="tok tok-flag">-w</span> <span class="tok tok-value">leaflet</span> <span class="tok tok-input">input.tif</span> <span class="tok tok-output">tiles/</span></code></a></li></ul></section><section class="recipe-cat"><h3>The new gdal command</h3><ul><li class="recipe" data-search="reproject a raster (new cli) the same job as gdalwarp with clearer option names. gdal raster reproject --output-crs epsg:3857 --resampling bilinear dem.tif dem_3857.tif"><a href="how-to/reproject-a-raster/">
+    <span class="recipe-title">Reproject a raster (new CLI)</span>
+    <span class="recipe-why">The same job as gdalwarp with clearer option names.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdal</span> <span class="tok tok-program">raster</span> <span class="tok tok-program">reproject</span> <span class="tok tok-flag">--output-crs</span> <span class="tok tok-value">EPSG:3857</span> <span class="tok tok-flag">--resampling</span> <span class="tok tok-value">bilinear</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">dem_3857.tif</span></code></a></li><li class="recipe" data-search="convert vector data (new cli) the new ogr2ogr, with input before output like every other tool. gdal vector convert input.shp output.gpkg"><a href="how-to/convert-vector-data/">
+    <span class="recipe-title">Convert vector data (new CLI)</span>
+    <span class="recipe-why">The new ogr2ogr, with input before output like every other tool.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdal</span> <span class="tok tok-program">vector</span> <span class="tok tok-program">convert</span> <span class="tok tok-input">input.shp</span> <span class="tok tok-output">output.gpkg</span></code></a></li><li class="recipe" data-search="make a cog (new cli)  gdal raster convert --output-format cog --creation-option compress=deflate input.tif output_cog.tif"><a href="how-to/make-a-cog/">
+    <span class="recipe-title">Make a COG (new CLI)</span>
+    
+    <code class="recipe-cmd"><span class="tok tok-program">gdal</span> <span class="tok tok-program">raster</span> <span class="tok tok-program">convert</span> <span class="tok tok-flag">--output-format</span> <span class="tok tok-value">COG</span> <span class="tok tok-flag">--creation-option</span> <span class="tok tok-value">COMPRESS=DEFLATE</span> <span class="tok tok-input">input.tif</span> <span class="tok tok-output">output_cog.tif</span></code></a></li><li class="recipe" data-search="clip a raster to a box (new cli) xmin, ymin, xmax, ymax in one comma-separated value. gdal raster clip --bbox -76.0,45.2,-75.5,45.5 input.tif clipped.tif"><a href="how-to/clip-a-raster-to-a-box/">
+    <span class="recipe-title">Clip a raster to a box (new CLI)</span>
+    <span class="recipe-why">xmin, ymin, xmax, ymax in one comma-separated value.</span>
+    <code class="recipe-cmd"><span class="tok tok-program">gdal</span> <span class="tok tok-program">raster</span> <span class="tok tok-program">clip</span> <span class="tok tok-flag">--bbox</span> <span class="tok tok-value">-76.0,45.2,-75.5,45.5</span> <span class="tok tok-input">input.tif</span> <span class="tok tok-output">clipped.tif</span></code></a></li></ul></section></div>
+  </article>
+  <footer class="site-foot">
+      <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" rel="noopener">GDAL</a> is the work of its many contributors.</p>
+      <p><a href="tools/">All GDAL tools and commands</a> · <a href="how-to/">GDAL how-to guides</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">Source on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" rel="noopener">Improve an explanation</a></p>
+    </footer>
+    </main>
+
+    <aside class="dock" aria-label="Your command"></aside>
+  </div>
+
+  <dialog class="paste-dialog" aria-labelledby="paste-title">
+    <form method="dialog" class="paste-form">
+      <h2 id="paste-title">Read a command</h2>
+      <p>Paste any GDAL or OGR command. It opens in the form with each part explained.</p>
+      <textarea name="cmd" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="gdalwarp -t_srs EPSG:3857 -r bilinear input.tif output.tif"></textarea>
+      <p class="paste-error" role="alert" hidden></p>
+      <div class="paste-actions">
+        <button class="text-btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="solid-btn" value="open" type="submit">Open in the form</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

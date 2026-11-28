@@ -1,0 +1,4 @@
+# Only used when this folder is the root of a site. On capitalcoders.ca add the Sitemap line to the root robots.txt.
+User-agent: *
+Allow: /
+Sitemap: https://capitalcoders.ca/gdal/sitemap.xml

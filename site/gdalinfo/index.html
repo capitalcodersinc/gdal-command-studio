@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <title>gdalinfo examples: Inspect a raster</title>
+  <meta name="description" content="Prints a report about a raster: format, size, coordinate system, extent, bands, nodata, metadata and optional. 5 tested examples, 21 options explained.">
+  <link rel="canonical" href="https://capitalcoders.ca/gdal/gdalinfo/">
+  <meta name="theme-color" content="#edf1ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121c21" media="(prefers-color-scheme: dark)">
+  <meta property="og:site_name" content="GDAL Command Studio">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="gdalinfo examples: Inspect a raster">
+  <meta property="og:description" content="Prints a report about a raster: format, size, coordinate system, extent, bands, nodata, metadata and optional. 5 tested examples, 21 options explained.">
+  <meta property="og:url" content="https://capitalcoders.ca/gdal/gdalinfo/">
+  <meta property="og:image" content="https://capitalcoders.ca/gdal/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="modulepreload" href="assets/js/app.js">
+  <script>
+    (function () {
+      var t = localStorage.getItem('gcs-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"gdalinfo: Inspect a raster","description":"Prints a report about a raster: format, size, coordinate system, extent, bands, nodata, metadata and optional statistics.","url":"https://capitalcoders.ca/gdal/gdalinfo/","dateModified":"2026-11-28","inLanguage":"en","isPartOf":{"@id":"https://capitalcoders.ca/gdal/#website"},"about":{"@type":"SoftwareApplication","name":"GDAL","url":"https://gdal.org","applicationCategory":"GIS software"},"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GDAL Command Studio","item":"https://capitalcoders.ca/gdal/"},{"@type":"ListItem","position":2,"name":"Inspect","item":"https://capitalcoders.ca/gdal/tools/"},{"@type":"ListItem","position":3,"name":"gdalinfo","item":"https://capitalcoders.ca/gdal/gdalinfo/"}]}]}</script>
+</head>
+<body data-view="tool">
+  <a class="skip" href="/gdal/gdalinfo/#main">Skip to the content</a>
+  <header class="topbar">
+    <button class="icon-btn rail-toggle" type="button" aria-controls="rail" aria-expanded="false" title="Show tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Tools</span>
+    </button>
+    <a class="wordmark" href="./">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 22c4-6 8-2 12-8s9-4 12-8" />
+        <path d="M4 27c5-5 9-1 13-6s8-3 11-6" />
+        <path d="M4 17c3-5 7-3 10-8s7-4 10-5" />
+      </svg>
+      <span>GDAL <b>Command Studio</b></span>
+    </a>
+    <nav class="top-actions" aria-label="Site">
+      <a class="text-btn" href="how-to/">Guides</a>
+      <a class="text-btn" href="tools/">All tools</a>
+      <button class="text-btn" type="button" data-action="paste">Paste a command</button>
+      <a class="text-btn" href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      <button class="icon-btn" type="button" data-action="theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <span class="sr-only">Switch theme</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Tools">
+      <nav class="rail-nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="how-to/">How-to guides</a>
+        <a href="tools/">All tools</a>
+        <button type="button" data-action="paste">Paste a command</button>
+        <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      </nav>
+      <div class="catalog-switch" role="tablist" aria-label="Which commands">
+        <button role="tab" type="button" data-catalog="classic" aria-selected="true">Classic tools</button>
+        <button role="tab" type="button" data-catalog="modern" aria-selected="false">New <code>gdal</code> CLI</button>
+      </div>
+      <label class="rail-search">
+        <span class="sr-only">Find a tool</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" placeholder="Find a tool" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <kbd>/</kbd>
+      </label>
+      <nav class="rail-list" aria-label="Tool list"><section><h2>Inspect</h2><ul><li><a href="gdalinfo/" aria-current="page"><span class="rail-title">Inspect a raster</span><code>gdalinfo</code></a></li><li><a href="ogrinfo/"><span class="rail-title">Inspect vector data</span><code>ogrinfo</code></a></li><li><a href="gdallocationinfo/"><span class="rail-title">Read pixel values at a point</span><code>gdallocationinfo</code></a></li></ul></section><section><h2>Convert &amp; reproject rasters</h2><ul><li><a href="gdal_translate/"><span class="rail-title">Convert &amp; subset rasters</span><code>gdal_translate</code></a></li><li><a href="gdalwarp/"><span class="rail-title">Reproject, resample &amp; clip</span><code>gdalwarp</code></a></li><li><a href="gdal_edit.py/"><span class="rail-title">Edit raster metadata in place</span><code>gdal_edit.py</code></a></li><li><a href="gdal_create/"><span class="rail-title">Create an empty raster</span><code>gdal_create</code></a></li><li><a href="gdaladdo/"><span class="rail-title">Build overviews (pyramids)</span><code>gdaladdo</code></a></li><li><a href="gdal_rasterize/"><span class="rail-title">Burn vectors into a raster</span><code>gdal_rasterize</code></a></li><li><a href="nearblack/"><span class="rail-title">Clean black/white collars</span><code>nearblack</code></a></li></ul></section><section><h2>Mosaics, VRTs &amp; overviews</h2><ul><li><a href="gdalbuildvrt/"><span class="rail-title">Build a virtual mosaic (VRT)</span><code>gdalbuildvrt</code></a></li><li><a href="gdal_merge.py/"><span class="rail-title">Merge rasters into one file</span><code>gdal_merge.py</code></a></li><li><a href="gdaltindex/"><span class="rail-title">Raster tile index</span><code>gdaltindex</code></a></li><li><a href="ogrtindex/"><span class="rail-title">Build a vector tile index</span><code>ogrtindex</code></a></li></ul></section><section><h2>Terrain &amp; elevation</h2><ul><li><a href="gdaldem/"><span class="rail-title">Terrain analysis (hillshade, slope…)</span><code>gdaldem</code></a></li><li><a href="gdal_contour/"><span class="rail-title">Contour lines from a DEM</span><code>gdal_contour</code></a></li><li><a href="gdal_viewshed/"><span class="rail-title">Line-of-sight visibility</span><code>gdal_viewshed</code></a></li></ul></section><section><h2>Raster analysis</h2><ul><li><a href="gdal_fillnodata.py/"><span class="rail-title">Fill gaps (nodata)</span><code>gdal_fillnodata.py</code></a></li><li><a href="gdal_calc.py/"><span class="rail-title">Raster calculator</span><code>gdal_calc.py</code></a></li><li><a href="gdal_proximity.py/"><span class="rail-title">Distance-to-feature raster</span><code>gdal_proximity.py</code></a></li><li><a href="gdal_sieve.py/"><span class="rail-title">Remove small patches</span><code>gdal_sieve.py</code></a></li><li><a href="gdal_grid/"><span class="rail-title">Interpolate points to a grid</span><code>gdal_grid</code></a></li><li><a href="ogr_layer_algebra.py/"><span class="rail-title">Overlay two vector layers</span><code>ogr_layer_algebra.py</code></a></li><li><a href="ogrlineref/"><span class="rail-title">Linear referencing</span><code>ogrlineref</code></a></li></ul></section><section><h2>Tiles &amp; indexes</h2><ul><li><a href="gdal_retile.py/"><span class="rail-title">Split into tiles &amp; pyramids</span><code>gdal_retile.py</code></a></li><li><a href="gdal2tiles.py/"><span class="rail-title">Web map tiles (XYZ/TMS)</span><code>gdal2tiles.py</code></a></li></ul></section><section><h2>Vector data</h2><ul><li><a href="gdal_polygonize.py/"><span class="rail-title">Raster to polygons</span><code>gdal_polygonize.py</code></a></li><li><a href="gdal_footprint/"><span class="rail-title">Outline of valid data</span><code>gdal_footprint</code></a></li><li><a href="ogr2ogr/"><span class="rail-title">Convert &amp; transform vector data</span><code>ogr2ogr</code></a></li><li><a href="ogrmerge.py/"><span class="rail-title">Merge vector files</span><code>ogrmerge.py</code></a></li></ul></section><section><h2>Coordinates &amp; projections</h2><ul><li><a href="gdalsrsinfo/"><span class="rail-title">Describe a coordinate system</span><code>gdalsrsinfo</code></a></li><li><a href="gdaltransform/"><span class="rail-title">Convert coordinates</span><code>gdaltransform</code></a></li></ul></section></nav>
+      <p class="rail-foot">32 classic tools and 116 <code>gdal</code> commands, from GDAL 3.13.3.</p>
+    </aside>
+    <div class="rail-backdrop" hidden></div>
+
+    <main id="main" class="main" tabindex="-1">
+<header class="tool-head">
+      <p class="tool-kind">Inspect</p>
+      <h1><code class="h1-prog">gdalinfo</code><span class="h1-title">Inspect a raster</span></h1>
+      
+      <p class="tool-summary">Prints a report about a raster: format, size, coordinate system, extent, bands, nodata, metadata and optional statistics.</p>
+      <details class="tool-about"><summary>When to use it</summary><p>gdalinfo is the first thing to run on any raster you have not seen before. It tells you how big it is, what coordinate system it uses, where it sits on the map, how many bands it has, what data type the pixels are and which value means 'no data'. It never changes the file (except that -stats can save computed statistics in a small .aux.xml sidecar).</p><p>Add -stats to see the real value range of each band, or -json to get machine-readable output for scripts. For vector files use ogrinfo instead.</p></details>
+      <p class="tool-links"><a href="https://gdal.org/programs/gdalinfo.html" rel="noopener">GDAL documentation</a><a href="gdal-raster-info/">Same job in the new CLI: gdal raster info</a></p>
+    </header>
+    <details class="examples" open>
+      <summary><h2>gdalinfo examples</h2><span class="examples-count">5 to try</span></summary>
+      <p class="examples-note">Choose one to load it into the form, then change the file names to your own.</p>
+      <ul class="examples-list"><li><a href="gdalinfo/?cmd=gdalinfo%20dem.tif" data-example="gdalinfo dem.tif"><span class="example-title">See what's in a raster</span><span class="example-why">Run this first on any new file to learn its size, coordinate system, extent, bands and nodata value.</span><code class="example-cmd"><span class="tok tok-program">gdalinfo</span> <span class="tok tok-input">dem.tif</span></code></a></li><li><a href="gdalinfo/?cmd=gdalinfo%20-stats%20dem.tif" data-example="gdalinfo -stats dem.tif"><span class="example-title">Get the real value range of each band</span><span class="example-why">Reads every pixel to report the true minimum, maximum, mean and standard deviation, for example to check elevations look sensible.</span><code class="example-cmd"><span class="tok tok-program">gdalinfo</span> <span class="tok tok-flag">-stats</span> <span class="tok tok-input">dem.tif</span></code></a></li><li><a href="gdalinfo/?cmd=gdalinfo%20-approx_stats%20-nomd%20ortho.tif" data-example="gdalinfo -approx_stats -nomd ortho.tif"><span class="example-title">Get quick approximate statistics for a big image</span><span class="example-why">Estimates statistics from overviews or a sample of pixels, which is much faster on large images, and skips the long metadata listing.</span><code class="example-cmd"><span class="tok tok-program">gdalinfo</span> <span class="tok tok-flag">-approx_stats</span> <span class="tok tok-flag">-nomd</span> <span class="tok tok-input">ortho.tif</span></code></a></li><li><a href="gdalinfo/?cmd=gdalinfo%20-hist%20dem.tif" data-example="gdalinfo -hist dem.tif"><span class="example-title">See how values are distributed</span><span class="example-why">Prints a histogram for each band so you can see where most of the values fall before choosing a colour stretch or classification.</span><code class="example-cmd"><span class="tok tok-program">gdalinfo</span> <span class="tok tok-flag">-hist</span> <span class="tok tok-input">dem.tif</span></code></a></li><li><a href="gdalinfo/?cmd=gdalinfo%20-json%20-checksum%20dem.tif" data-example="gdalinfo -json -checksum dem.tif"><span class="example-title">Get the report as JSON for a script</span><span class="example-why">Machine-readable output that a Python or JavaScript script can parse, including a checksum to tell whether two files hold the same pixels.</span><code class="example-cmd"><span class="tok tok-program">gdalinfo</span> <span class="tok tok-flag">-checksum</span> <span class="tok tok-flag">-json</span> <span class="tok tok-input">dem.tif</span></code></a></li></ul>
+    </details>
+    <section class="ref" aria-labelledby="ref-h">
+      <h2 id="ref-h">gdalinfo options</h2>
+      <p class="ref-intro">21 options, each explained below. Usage:</p>
+      <pre class="usage"><code>gdalinfo [options] &lt;input_raster&gt;</code></pre>
+      <section class="group" data-expanded="true"><h2>Inputs &amp; outputs</h2><div class="field field-input" id="opt-pos-dataset">
+      <div class="field-head"><h3 class="field-label">Input raster</h3><code class="flag">input</code><span class="req">Required</span></div>
+      <p class="field-help">Any raster GDAL can read: a file path, a URL prefixed with /vsicurl/, a file inside a zip with /vsizip/, or a subdataset name such as NETCDF:&quot;file.nc&quot;:temperature.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Statistics</h2><div class="field" id="opt-stats">
+      <div class="field-head"><h3 class="field-label">Compute statistics</h3><code class="flag">-stats</code></div>
+      <p class="field-help">Reports the minimum, maximum, mean and standard deviation of every band, reading every pixel if needed. The results are saved in a .aux.xml file next to the raster so later runs are instant.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>On very large files use -approx_stats instead; it is far faster and usually close enough.</p>
+      
+    </div><div class="field" id="opt-approx-stats">
+      <div class="field-head"><h3 class="field-label">Approximate statistics</h3><code class="flag">-approx_stats</code></div>
+      <p class="field-help">Like -stats, but computes them from overviews or a sample of the image, so it is much faster on big files. Values may be slightly off.</p>
+      
+      
+      
+    </div><div class="field" id="opt-mm">
+      <div class="field-head"><h3 class="field-label">Compute min/max</h3><code class="flag">-mm</code></div>
+      <p class="field-help">Reads the whole image to report the true minimum and maximum value of each band, without saving anything.</p>
+      
+      
+      
+    </div><div class="field" id="opt-hist">
+      <div class="field-head"><h3 class="field-label">Histogram</h3><code class="flag">-hist</code></div>
+      <p class="field-help">Prints a histogram (counts of pixels per value bucket) for every band. Computes it if not already stored.</p>
+      
+      
+      
+    </div><div class="field" id="opt-checksum">
+      <div class="field-head"><h3 class="field-label">Checksum</h3><code class="flag">-checksum</code></div>
+      <p class="field-help">Prints a checksum number for each band. Two rasters with the same checksum almost certainly have identical pixels, which is handy for checking a conversion did not change data.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Output style</h2><div class="field" id="opt-json">
+      <div class="field-head"><h3 class="field-label">JSON output</h3><code class="flag">-json</code></div>
+      <p class="field-help">Prints the report as JSON instead of plain text, ready to be read by scripts and other programs.</p>
+      
+      
+      
+    </div><div class="field" id="opt-proj4">
+      <div class="field-head"><h3 class="field-label">Show PROJ string</h3><code class="flag">-proj4</code></div>
+      <p class="field-help">Also prints the coordinate system as a short PROJ string (e.g. +proj=utm +zone=33 ...), which is easier to read than WKT.</p>
+      
+      
+      
+    </div><div class="field" id="opt-wkt-format">
+      <div class="field-head"><h3 class="field-label">WKT flavour</h3><code class="flag">-wkt_format &lt;format&gt;</code></div>
+      <p class="field-help">Chooses which version of the WKT text format is used to print the coordinate system.</p>
+      <ul class="ref-choices"><li><code>WKT1</code> The classic, widely understood format. Loses some detail for modern datums.</li><li><code>WKT1_ESRI</code> The variant used by Esri software (.prj files).</li><li><code>WKT2</code> The current standard (same as WKT2_2019). The default.</li><li><code>WKT2_2015</code> First WKT2 revision.</li><li><code>WKT2_2018</code> Draft name for WKT2_2019.</li><li><code>WKT2_2019</code> Current WKT2 revision.</li></ul>
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>What to show</h2><div class="field" id="opt-nomd">
+      <div class="field-head"><h3 class="field-label">Hide metadata</h3><code class="flag">-nomd</code></div>
+      <p class="field-help">Leaves out the metadata section, which can be very long for some formats.</p>
+      
+      
+      
+    </div><div class="field" id="opt-nogcp">
+      <div class="field-head"><h3 class="field-label">Hide GCPs</h3><code class="flag">-nogcp</code></div>
+      <p class="field-help">Leaves out the list of ground control points, which can be long for raw satellite scenes.</p>
+      
+      
+      
+    </div><div class="field" id="opt-norat">
+      <div class="field-head"><h3 class="field-label">Hide attribute table</h3><code class="flag">-norat</code></div>
+      <p class="field-help">Leaves out the raster attribute table (the table describing classes in some categorical rasters).</p>
+      
+      
+      
+    </div><div class="field" id="opt-noct">
+      <div class="field-head"><h3 class="field-label">Hide color table</h3><code class="flag">-noct</code></div>
+      <p class="field-help">Leaves out the color palette, which lists up to 256 entries for paletted images.</p>
+      
+      
+      
+    </div><div class="field" id="opt-nofl">
+      <div class="field-head"><h3 class="field-label">Hide file list</h3><code class="flag">-nofl</code></div>
+      <p class="field-help">Only shows the first file instead of every file that makes up the dataset (useful for VRTs or tile indexes with thousands of files).</p>
+      
+      
+      
+    </div><div class="field" id="opt-nonodata">
+      <div class="field-head"><h3 class="field-label">Hide nodata</h3><code class="flag">-nonodata</code></div>
+      <p class="field-help">Does not print nodata values. Also hides mask information.</p>
+      
+      
+      
+    </div><div class="field" id="opt-nomask">
+      <div class="field-head"><h3 class="field-label">Hide mask info</h3><code class="flag">-nomask</code></div>
+      <p class="field-help">Does not print mask band information.</p>
+      
+      
+      
+    </div><div class="field" id="opt-listmdd">
+      <div class="field-head"><h3 class="field-label">List metadata domains</h3><code class="flag">-listmdd</code></div>
+      <p class="field-help">Lists the names of all metadata domains the file contains (e.g. IMAGE_STRUCTURE, RPC, SUBDATASETS), so you know what to ask for with -mdd.</p>
+      
+      
+      
+    </div><div class="field" id="opt-mdd">
+      <div class="field-head"><h3 class="field-label">Metadata domain</h3><code class="flag">-mdd &lt;domain_name&gt;</code></div>
+      <p class="field-help">Also prints the metadata in the named domain. Use 'all' to print every domain.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Opening the input</h2><div class="field" id="opt-sd">
+      <div class="field-head"><h3 class="field-label">Subdataset number</h3><code class="flag">-sd &lt;subdataset_index&gt;</code></div>
+      <p class="field-help">For files that contain several datasets (NetCDF, HDF, GeoPackage rasters…), reports on the nth subdataset instead of the container. Counting starts at 1.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Run gdalinfo without -sd first to see the SUBDATASETS list and their numbers.</p>
+      
+    </div><div class="field" id="opt-oo">
+      <div class="field-head"><h3 class="field-label">Open option</h3><code class="flag">-oo &lt;option&gt;</code></div>
+      <p class="field-help">Passes a format-specific open option to the input driver, as NAME=VALUE. Repeat for several options.</p>
+      
+      
+      
+    </div><div class="field" id="opt-if">
+      <div class="field-head"><h3 class="field-label">Input format</h3><code class="flag">-if &lt;format&gt;</code></div>
+      <p class="field-help">Limits which format drivers GDAL tries when opening the input. Only needed when a file is ambiguous or detected as the wrong format. Repeat to allow several.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>General</h2><div class="field" id="opt-config">
+      <div class="field-head"><h3 class="field-label">Configuration option</h3><code class="flag">--config &lt;key=value&gt;</code></div>
+      <p class="field-help">Sets a GDAL configuration option for this run only, as KEY=VALUE. Used to tune caching, networking and driver behaviour.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>GDAL_CACHEMAX=1024 gives GDAL 1 GB of block cache. GDAL_NUM_THREADS=ALL_CPUS lets compression use every core. Older GDAL (before 3.8) writes this as --config KEY VALUE.</p>
+      
+    </div></section>
+    </section>
+    <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related</h2>
+      <h3>How-to guides using gdalinfo</h3><ul><li><a href="how-to/see-a-rasters-size-crs-and-statistics/">See a raster's size, CRS and statistics</a></li><li><a href="how-to/inspect-a-geotiff-on-the-web-without-downloading-it/">Inspect a GeoTIFF on the web without downloading it</a></li></ul>
+      <h3>In the new gdal CLI</h3><ul><li><a href="gdal-raster-info/"><code>gdal raster info</code>: Inspect a raster</a></li></ul>
+      <h3>Similar tools</h3><ul><li><a href="ogrinfo/"><code>ogrinfo</code>: Inspect vector data</a></li><li><a href="gdallocationinfo/"><code>gdallocationinfo</code>: Read pixel values at a point</a></li></ul>
+    </section>
+    <footer class="site-foot">
+      <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" rel="noopener">GDAL</a> is the work of its many contributors.</p>
+      <p><a href="tools/">All GDAL tools and commands</a> · <a href="how-to/">GDAL how-to guides</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">Source on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" rel="noopener">Improve an explanation</a></p>
+    </footer>
+    </main>
+
+    <aside class="dock" aria-label="Your command"></aside>
+  </div>
+
+  <dialog class="paste-dialog" aria-labelledby="paste-title">
+    <form method="dialog" class="paste-form">
+      <h2 id="paste-title">Read a command</h2>
+      <p>Paste any GDAL or OGR command. It opens in the form with each part explained.</p>
+      <textarea name="cmd" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="gdalwarp -t_srs EPSG:3857 -r bilinear input.tif output.tif"></textarea>
+      <p class="paste-error" role="alert" hidden></p>
+      <div class="paste-actions">
+        <button class="text-btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="solid-btn" value="open" type="submit">Open in the form</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

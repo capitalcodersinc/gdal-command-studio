@@ -1,0 +1,482 @@
+{
+  "id": "gdal_footprint",
+  "title": "Outline of valid data",
+  "category": "vector",
+  "summary": "Traces the outline of a raster's actual data (ignoring nodata collars) and saves it as a polygon.",
+  "about": "gdal_footprint computes the true footprint of a raster - the shape covered by valid pixels, not just its bounding rectangle - and writes it to a vector file. Useful for catalogues, coverage maps, or clipping other data to where imagery actually exists. Valid pixels are defined by the raster's mask: nodata value, alpha band or mask band.\n\nOutput is in georeferenced coordinates by default (EPSG:4326 for GeoJSON). Use -simplify and -max_points to keep outlines light, and -convex_hull for a simple enclosing shape. Modern equivalent: `gdal raster footprint`.",
+  "docs": "https://gdal.org/programs/gdal_footprint.html",
+  "modern": "gdal raster footprint",
+  "since": "3.8",
+  "python": false,
+  "positionals": [
+    {
+      "name": "src_filename",
+      "label": "Input raster",
+      "kind": "input",
+      "required": true,
+      "repeat": false,
+      "placeholder": "image.tif",
+      "help": "The raster whose footprint to compute."
+    },
+    {
+      "name": "dst_filename",
+      "label": "Output vector",
+      "kind": "output",
+      "required": true,
+      "repeat": false,
+      "placeholder": "footprint.gpkg",
+      "help": "The vector file to write (appended to if it exists, unless -overwrite)."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Valid pixels",
+      "options": [
+        {
+          "flag": "-b",
+          "aliases": [],
+          "label": "Band",
+          "help": "Which band(s) to consider. Repeat for several. Default: all bands.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "band",
+              "type": "bands",
+              "placeholder": "1"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-b 1"
+        },
+        {
+          "flag": "-combine_bands",
+          "aliases": [],
+          "label": "Combine bands",
+          "help": "How the masks of several bands are merged into one footprint.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "mode",
+              "type": "enum",
+              "choices": [
+                "union",
+                "intersection"
+              ],
+              "choiceHelp": {
+                "union": "Default. A pixel is valid if any band has data.",
+                "intersection": "A pixel is valid only if all bands have data."
+              }
+            }
+          ],
+          "default": "union",
+          "conflicts": [],
+          "example": "-combine_bands union"
+        },
+        {
+          "flag": "-srcnodata",
+          "aliases": [],
+          "label": "Input nodata value(s)",
+          "help": "Treat this value as empty, overriding the file's own nodata. Give several space-separated values (in quotes) for one per band.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "values",
+              "type": "string",
+              "placeholder": "0"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-ovr"
+          ],
+          "example": "-srcnodata 0"
+        },
+        {
+          "flag": "-ovr",
+          "aliases": [],
+          "label": "Overview level",
+          "help": "Compute from an overview (a pre-built lower-resolution copy) instead of full resolution. Much faster on big rasters; 0 is the first overview.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "index",
+              "type": "number",
+              "integer": true,
+              "min": 0,
+              "placeholder": "0"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-srcnodata"
+          ],
+          "example": "-ovr 0"
+        },
+        {
+          "flag": "-oo",
+          "aliases": [],
+          "label": "Open option",
+          "help": "A format-specific setting used when opening the input, e.g. how to read a CSV's coordinate columns. Add one per setting.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "open",
+              "placeholder": "NAME=VALUE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-oo NAME=VALUE"
+        }
+      ]
+    },
+    {
+      "title": "Geometry",
+      "options": [
+        {
+          "flag": "-t_srs",
+          "aliases": [],
+          "label": "Target CRS",
+          "help": "Reproject the footprint into this coordinate system.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "placeholder": "EPSG:4326"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-t_srs EPSG:4326"
+        },
+        {
+          "flag": "-t_cs",
+          "aliases": [],
+          "label": "Coordinate space",
+          "help": "Whether output coordinates are geographic/projected or pixel/line.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "space",
+              "type": "enum",
+              "choices": [
+                "georef",
+                "pixel"
+              ],
+              "choiceHelp": {
+                "georef": "Default. Map coordinates.",
+                "pixel": "Pixel column/row coordinates."
+              }
+            }
+          ],
+          "default": "georef",
+          "conflicts": [],
+          "example": "-t_cs georef"
+        },
+        {
+          "flag": "-simplify",
+          "aliases": [],
+          "label": "Simplify tolerance",
+          "help": "Remove vertices that deviate less than this distance (in output units), giving a lighter, smoother outline.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "tolerance",
+              "type": "number",
+              "min": 0
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-simplify <tolerance>"
+        },
+        {
+          "flag": "-max_points",
+          "aliases": [],
+          "label": "Maximum points",
+          "help": "Cap on the number of vertices per footprint; simplifies further if needed. Default 100. Use 'unlimited' for full detail.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "count",
+              "type": "string",
+              "placeholder": "100"
+            }
+          ],
+          "default": "100",
+          "conflicts": [],
+          "example": "-max_points 100"
+        },
+        {
+          "flag": "-densify",
+          "aliases": [],
+          "label": "Densify distance",
+          "help": "Add vertices so no two consecutive points are farther apart than this. Keeps edges accurate when reprojecting.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "distance",
+              "type": "number",
+              "min": 0
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-densify <distance>"
+        },
+        {
+          "flag": "-min_ring_area",
+          "aliases": [],
+          "label": "Minimum ring area",
+          "help": "Drop polygons and holes smaller than this area (in output units squared) - removes specks of data or nodata.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "area",
+              "type": "number",
+              "min": 0
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-min_ring_area <area>"
+        },
+        {
+          "flag": "-convex_hull",
+          "aliases": [],
+          "label": "Convex hull",
+          "help": "Output the simplest convex shape enclosing all valid data, instead of the exact outline.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-convex_hull"
+        },
+        {
+          "flag": "-split_polys",
+          "aliases": [],
+          "label": "Split multipolygons",
+          "help": "Write each separate patch of data as its own feature instead of one multipolygon.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-split_polys"
+        }
+      ]
+    },
+    {
+      "title": "Output",
+      "options": [
+        {
+          "flag": "-of",
+          "aliases": [],
+          "label": "Output format",
+          "help": "Which vector format (OGR driver) to write. If left out, GDAL guesses from the output file extension.",
+          "tip": "GeoPackage (GPKG) is a safe modern default; use ESRI Shapefile only when another tool insists on it.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "vector",
+              "placeholder": "GPKG"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-of GPKG"
+        },
+        {
+          "flag": "-lyr_name",
+          "aliases": [],
+          "label": "Layer name",
+          "help": "Name of the output layer.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "name",
+              "type": "string",
+              "placeholder": "footprint"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-lyr_name footprint"
+        },
+        {
+          "flag": "-location_field_name",
+          "aliases": [],
+          "label": "Location field name",
+          "help": "Name of the attribute storing the input raster's path. Default \"location\".",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "field",
+              "type": "string",
+              "placeholder": "location"
+            }
+          ],
+          "default": "location",
+          "conflicts": [
+            "-no_location"
+          ],
+          "example": "-location_field_name location"
+        },
+        {
+          "flag": "-no_location",
+          "aliases": [],
+          "label": "No location field",
+          "help": "Don't store the input raster's path.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-location_field_name"
+          ],
+          "example": "-no_location"
+        },
+        {
+          "flag": "-write_absolute_path",
+          "aliases": [],
+          "label": "Absolute path",
+          "help": "Store the full path of the input raster rather than the path as typed.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-write_absolute_path"
+        },
+        {
+          "flag": "-overwrite",
+          "aliases": [],
+          "label": "Overwrite layer",
+          "help": "Replace the output layer if it exists instead of appending.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-overwrite"
+        },
+        {
+          "flag": "-lco",
+          "aliases": [],
+          "label": "Layer creation option",
+          "help": "A format-specific setting for the output vector layer, e.g. the geometry column name or spatial index. Add one per setting.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "layer-creation",
+              "placeholder": "SPATIAL_INDEX=YES"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-lco SPATIAL_INDEX=YES"
+        },
+        {
+          "flag": "-dsco",
+          "aliases": [],
+          "label": "Dataset creation option",
+          "help": "A format-specific setting for the output vector file as a whole (rather than one layer). Add one per setting.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "creation",
+              "placeholder": "NAME=VALUE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-dsco NAME=VALUE"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "--quiet"
+          ],
+          "label": "Quiet",
+          "help": "Don't print the progress bar or routine messages. Handy in scripts and batch jobs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "Outline where a raster has data",
+      "why": "Draws a polygon around all valid pixels, ignoring nodata, and saves it to a GeoPackage.",
+      "cmd": "gdal_footprint dem.tif footprint.gpkg"
+    },
+    {
+      "title": "Make a GeoJSON footprint in longitude and latitude",
+      "why": "Reprojects the outline to WGS84 and writes GeoJSON, ready for a web map.",
+      "cmd": "gdal_footprint -t_srs EPSG:4326 -of GeoJSON dem.tif footprint.geojson"
+    },
+    {
+      "title": "Trace an image that has no nodata set",
+      "why": "Treats black (0) pixels as empty and simplifies the outline to 5 map units so it has fewer vertices.",
+      "cmd": "gdal_footprint -srcnodata 0 -simplify 5 ortho.tif footprint.gpkg"
+    },
+    {
+      "title": "Get a simple convex outline in a named layer",
+      "why": "Wraps all non-black pixels in one convex polygon, writes it to a layer called 'outline' and replaces any earlier output.",
+      "cmd": "gdal_footprint -srcnodata 0 -convex_hull -lyr_name outline -overwrite ortho.tif footprint.gpkg"
+    }
+  ]
+}

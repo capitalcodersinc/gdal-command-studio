@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <title>gdalsrsinfo examples: Describe a coordinate system</title>
+  <meta name="description" content="Prints a coordinate system in various formats (WKT, PROJ, PROJJSON, EPSG code…), taken from a code, a string or a. 5 tested examples, 5 options explained.">
+  <link rel="canonical" href="https://capitalcoders.ca/gdal/gdalsrsinfo/">
+  <meta name="theme-color" content="#edf1ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121c21" media="(prefers-color-scheme: dark)">
+  <meta property="og:site_name" content="GDAL Command Studio">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="gdalsrsinfo examples: Describe a coordinate system">
+  <meta property="og:description" content="Prints a coordinate system in various formats (WKT, PROJ, PROJJSON, EPSG code…), taken from a code, a string or a. 5 tested examples, 5 options explained.">
+  <meta property="og:url" content="https://capitalcoders.ca/gdal/gdalsrsinfo/">
+  <meta property="og:image" content="https://capitalcoders.ca/gdal/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="modulepreload" href="assets/js/app.js">
+  <script>
+    (function () {
+      var t = localStorage.getItem('gcs-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"gdalsrsinfo: Describe a coordinate system","description":"Prints a coordinate system in various formats (WKT, PROJ, PROJJSON, EPSG code…), taken from a code, a string or a data file.","url":"https://capitalcoders.ca/gdal/gdalsrsinfo/","dateModified":"2026-11-28","inLanguage":"en","isPartOf":{"@id":"https://capitalcoders.ca/gdal/#website"},"about":{"@type":"SoftwareApplication","name":"GDAL","url":"https://gdal.org","applicationCategory":"GIS software"},"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GDAL Command Studio","item":"https://capitalcoders.ca/gdal/"},{"@type":"ListItem","position":2,"name":"Coordinates & projections","item":"https://capitalcoders.ca/gdal/tools/"},{"@type":"ListItem","position":3,"name":"gdalsrsinfo","item":"https://capitalcoders.ca/gdal/gdalsrsinfo/"}]}]}</script>
+</head>
+<body data-view="tool">
+  <a class="skip" href="/gdal/gdalsrsinfo/#main">Skip to the content</a>
+  <header class="topbar">
+    <button class="icon-btn rail-toggle" type="button" aria-controls="rail" aria-expanded="false" title="Show tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Tools</span>
+    </button>
+    <a class="wordmark" href="./">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 22c4-6 8-2 12-8s9-4 12-8" />
+        <path d="M4 27c5-5 9-1 13-6s8-3 11-6" />
+        <path d="M4 17c3-5 7-3 10-8s7-4 10-5" />
+      </svg>
+      <span>GDAL <b>Command Studio</b></span>
+    </a>
+    <nav class="top-actions" aria-label="Site">
+      <a class="text-btn" href="how-to/">Guides</a>
+      <a class="text-btn" href="tools/">All tools</a>
+      <button class="text-btn" type="button" data-action="paste">Paste a command</button>
+      <a class="text-btn" href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      <button class="icon-btn" type="button" data-action="theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <span class="sr-only">Switch theme</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Tools">
+      <nav class="rail-nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="how-to/">How-to guides</a>
+        <a href="tools/">All tools</a>
+        <button type="button" data-action="paste">Paste a command</button>
+        <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      </nav>
+      <div class="catalog-switch" role="tablist" aria-label="Which commands">
+        <button role="tab" type="button" data-catalog="classic" aria-selected="true">Classic tools</button>
+        <button role="tab" type="button" data-catalog="modern" aria-selected="false">New <code>gdal</code> CLI</button>
+      </div>
+      <label class="rail-search">
+        <span class="sr-only">Find a tool</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" placeholder="Find a tool" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <kbd>/</kbd>
+      </label>
+      <nav class="rail-list" aria-label="Tool list"><section><h2>Inspect</h2><ul><li><a href="gdalinfo/"><span class="rail-title">Inspect a raster</span><code>gdalinfo</code></a></li><li><a href="ogrinfo/"><span class="rail-title">Inspect vector data</span><code>ogrinfo</code></a></li><li><a href="gdallocationinfo/"><span class="rail-title">Read pixel values at a point</span><code>gdallocationinfo</code></a></li></ul></section><section><h2>Convert &amp; reproject rasters</h2><ul><li><a href="gdal_translate/"><span class="rail-title">Convert &amp; subset rasters</span><code>gdal_translate</code></a></li><li><a href="gdalwarp/"><span class="rail-title">Reproject, resample &amp; clip</span><code>gdalwarp</code></a></li><li><a href="gdal_edit.py/"><span class="rail-title">Edit raster metadata in place</span><code>gdal_edit.py</code></a></li><li><a href="gdal_create/"><span class="rail-title">Create an empty raster</span><code>gdal_create</code></a></li><li><a href="gdaladdo/"><span class="rail-title">Build overviews (pyramids)</span><code>gdaladdo</code></a></li><li><a href="gdal_rasterize/"><span class="rail-title">Burn vectors into a raster</span><code>gdal_rasterize</code></a></li><li><a href="nearblack/"><span class="rail-title">Clean black/white collars</span><code>nearblack</code></a></li></ul></section><section><h2>Mosaics, VRTs &amp; overviews</h2><ul><li><a href="gdalbuildvrt/"><span class="rail-title">Build a virtual mosaic (VRT)</span><code>gdalbuildvrt</code></a></li><li><a href="gdal_merge.py/"><span class="rail-title">Merge rasters into one file</span><code>gdal_merge.py</code></a></li><li><a href="gdaltindex/"><span class="rail-title">Raster tile index</span><code>gdaltindex</code></a></li><li><a href="ogrtindex/"><span class="rail-title">Build a vector tile index</span><code>ogrtindex</code></a></li></ul></section><section><h2>Terrain &amp; elevation</h2><ul><li><a href="gdaldem/"><span class="rail-title">Terrain analysis (hillshade, slope…)</span><code>gdaldem</code></a></li><li><a href="gdal_contour/"><span class="rail-title">Contour lines from a DEM</span><code>gdal_contour</code></a></li><li><a href="gdal_viewshed/"><span class="rail-title">Line-of-sight visibility</span><code>gdal_viewshed</code></a></li></ul></section><section><h2>Raster analysis</h2><ul><li><a href="gdal_fillnodata.py/"><span class="rail-title">Fill gaps (nodata)</span><code>gdal_fillnodata.py</code></a></li><li><a href="gdal_calc.py/"><span class="rail-title">Raster calculator</span><code>gdal_calc.py</code></a></li><li><a href="gdal_proximity.py/"><span class="rail-title">Distance-to-feature raster</span><code>gdal_proximity.py</code></a></li><li><a href="gdal_sieve.py/"><span class="rail-title">Remove small patches</span><code>gdal_sieve.py</code></a></li><li><a href="gdal_grid/"><span class="rail-title">Interpolate points to a grid</span><code>gdal_grid</code></a></li><li><a href="ogr_layer_algebra.py/"><span class="rail-title">Overlay two vector layers</span><code>ogr_layer_algebra.py</code></a></li><li><a href="ogrlineref/"><span class="rail-title">Linear referencing</span><code>ogrlineref</code></a></li></ul></section><section><h2>Tiles &amp; indexes</h2><ul><li><a href="gdal_retile.py/"><span class="rail-title">Split into tiles &amp; pyramids</span><code>gdal_retile.py</code></a></li><li><a href="gdal2tiles.py/"><span class="rail-title">Web map tiles (XYZ/TMS)</span><code>gdal2tiles.py</code></a></li></ul></section><section><h2>Vector data</h2><ul><li><a href="gdal_polygonize.py/"><span class="rail-title">Raster to polygons</span><code>gdal_polygonize.py</code></a></li><li><a href="gdal_footprint/"><span class="rail-title">Outline of valid data</span><code>gdal_footprint</code></a></li><li><a href="ogr2ogr/"><span class="rail-title">Convert &amp; transform vector data</span><code>ogr2ogr</code></a></li><li><a href="ogrmerge.py/"><span class="rail-title">Merge vector files</span><code>ogrmerge.py</code></a></li></ul></section><section><h2>Coordinates &amp; projections</h2><ul><li><a href="gdalsrsinfo/" aria-current="page"><span class="rail-title">Describe a coordinate system</span><code>gdalsrsinfo</code></a></li><li><a href="gdaltransform/"><span class="rail-title">Convert coordinates</span><code>gdaltransform</code></a></li></ul></section></nav>
+      <p class="rail-foot">32 classic tools and 116 <code>gdal</code> commands, from GDAL 3.13.3.</p>
+    </aside>
+    <div class="rail-backdrop" hidden></div>
+
+    <main id="main" class="main" tabindex="-1">
+<header class="tool-head">
+      <p class="tool-kind">Coordinates &amp; projections</p>
+      <h1><code class="h1-prog">gdalsrsinfo</code><span class="h1-title">Describe a coordinate system</span></h1>
+      
+      <p class="tool-summary">Prints a coordinate system in various formats (WKT, PROJ, PROJJSON, EPSG code…), taken from a code, a string or a data file.</p>
+      <details class="tool-about"><summary>When to use it</summary><p>gdalsrsinfo translates coordinate system definitions. Give it an EPSG code, a PROJ string, WKT text, a .prj file, or any raster or vector file, and it prints that coordinate system in the format you ask for. It is useful for finding out the EPSG code of a file, producing a .prj file for a shapefile, or checking that a definition is valid.</p><p>It does not change any data. To see a raster's full details use gdalinfo; to convert coordinates use gdaltransform.</p></details>
+      <p class="tool-links"><a href="https://gdal.org/programs/gdalsrsinfo.html" rel="noopener">GDAL documentation</a></p>
+    </header>
+    <details class="examples" open>
+      <summary><h2>gdalsrsinfo examples</h2><span class="examples-count">5 to try</span></summary>
+      <p class="examples-note">Choose one to load it into the form, then change the file names to your own.</p>
+      <ul class="examples-list"><li><a href="gdalsrsinfo/?cmd=gdalsrsinfo%20EPSG%3A32617" data-example="gdalsrsinfo EPSG:32617"><span class="example-title">Look up a coordinate system by EPSG code</span><span class="example-why">Shows the full definition of an EPSG code so you can confirm it is the projection you expect.</span><code class="example-cmd"><span class="tok tok-program">gdalsrsinfo</span> <span class="tok tok-input">EPSG:32617</span></code></a></li><li><a href="gdalsrsinfo/?cmd=gdalsrsinfo%20-e%20dem.tif" data-example="gdalsrsinfo -e dem.tif"><span class="example-title">Find the EPSG code of a file's coordinate system</span><span class="example-why">Tells you which EPSG code matches a raster's coordinate system, handy when another tool asks for a code.</span><code class="example-cmd"><span class="tok tok-program">gdalsrsinfo</span> <span class="tok tok-flag">-e</span> <span class="tok tok-input">dem.tif</span></code></a></li><li><a href="gdalsrsinfo/?cmd=gdalsrsinfo%20-o%20proj4%20--single-line%20dem.tif" data-example="gdalsrsinfo -o proj4 --single-line dem.tif"><span class="example-title">Get a PROJ string on one line</span><span class="example-why">Prints a file's coordinate system as a compact PROJ string you can paste into scripts or other software.</span><code class="example-cmd"><span class="tok tok-program">gdalsrsinfo</span> <span class="tok tok-flag">-o</span> <span class="tok tok-value">proj4</span> <span class="tok tok-flag">--single-line</span> <span class="tok tok-input">dem.tif</span></code></a></li><li><a href="gdalsrsinfo/?cmd=gdalsrsinfo%20-o%20wkt_esri%20boundary.gpkg" data-example="gdalsrsinfo -o wkt_esri boundary.gpkg"><span class="example-title">Write a .prj definition for ArcGIS</span><span class="example-why">Prints the coordinate system in Esri's WKT dialect, which is what ArcGIS expects in a .prj file.</span><code class="example-cmd"><span class="tok tok-program">gdalsrsinfo</span> <span class="tok tok-flag">-o</span> <span class="tok tok-value">wkt_esri</span> <span class="tok tok-input">boundary.gpkg</span></code></a></li><li><a href="gdalsrsinfo/?cmd=gdalsrsinfo%20-V%20-o%20wkt2%20dem.tif" data-example="gdalsrsinfo -V -o wkt2 dem.tif"><span class="example-title">Check a WKT definition is valid</span><span class="example-why">Validates a coordinate system definition and prints it as modern WKT2, useful when a file's projection looks broken.</span><code class="example-cmd"><span class="tok tok-program">gdalsrsinfo</span> <span class="tok tok-flag">-o</span> <span class="tok tok-value">wkt2</span> <span class="tok tok-flag">-V</span> <span class="tok tok-input">dem.tif</span></code></a></li></ul>
+    </details>
+    <section class="ref" aria-labelledby="ref-h">
+      <h2 id="ref-h">gdalsrsinfo options</h2>
+      <p class="ref-intro">5 options, each explained below. Usage:</p>
+      <pre class="usage"><code>gdalsrsinfo [options] &lt;coordinate_system_or_file&gt;</code></pre>
+      <section class="group" data-expanded="true"><h2>Inputs &amp; outputs</h2><div class="field field-input" id="opt-pos-srs">
+      <div class="field-head"><h3 class="field-label">Coordinate system or file</h3><code class="flag">input</code><span class="req">Required</span></div>
+      <p class="field-help">An EPSG code (EPSG:32633), a PROJ string, WKT text, a .prj file, or any raster/vector file whose coordinate system you want to see.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Output</h2><div class="field" id="opt-o">
+      <div class="field-head"><h3 class="field-label">Output type</h3><code class="flag">-o &lt;type&gt;</code></div>
+      <p class="field-help">Which format to print the coordinate system in.</p>
+      <ul class="ref-choices"><li><code>default</code> PROJ string and WKT2 (the default).</li><li><code>all</code> Every available format.</li><li><code>wkt_all</code> Every WKT variant.</li><li><code>PROJJSON</code> JSON encoding used by PROJ; easy for programs to read.</li><li><code>proj4</code> Short PROJ string, e.g. +proj=utm +zone=33 +datum=WGS84.</li><li><code>epsg</code> The matching EPSG code, if one is found.</li><li><code>wkt1</code> Classic WKT1 as used by GDAL 2 and many older programs.</li><li><code>wkt_simple</code> WKT1 without AUTHORITY and similar extras.</li><li><code>wkt_noct</code> WKT1 without the extra parameters used by Esri.</li><li><code>wkt_esri</code> Esri flavour of WKT, as found in shapefile .prj files.</li><li><code>wkt2</code> Latest WKT2 standard.</li><li><code>wkt2_2015</code> WKT2 as of 2015.</li><li><code>wkt2_2019</code> WKT2 as of 2019.</li><li><code>mapinfo</code> MapInfo coordinate system string.</li><li><code>xml</code> GML/XML description.</li></ul>
+      <p class="field-tip"><span class="tip-mark">Tip</span>To write a .prj for a shapefile: gdalsrsinfo -o wkt_esri EPSG:26910 &gt; file.prj</p>
+      
+    </div><div class="field" id="opt-single-line">
+      <div class="field-head"><h3 class="field-label">Single line</h3><code class="flag">--single-line</code></div>
+      <p class="field-help">Prints WKT on one line instead of indented across many lines.</p>
+      
+      
+      
+    </div><div class="field" id="opt-e">
+      <div class="field-head"><h3 class="field-label">Find EPSG code</h3><code class="flag">-e</code></div>
+      <p class="field-help">Searches the EPSG database for code(s) matching the given coordinate system and reports them.</p>
+      
+      
+      
+    </div><div class="field" id="opt-V">
+      <div class="field-head"><h3 class="field-label">Validate</h3><code class="flag">-V</code></div>
+      <p class="field-help">Checks the coordinate system definition against the WKT specification and reports problems.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>General</h2><div class="field" id="opt-config">
+      <div class="field-head"><h3 class="field-label">Configuration option</h3><code class="flag">--config &lt;key=value&gt;</code></div>
+      <p class="field-help">Sets a GDAL configuration option for this run only, as KEY=VALUE. Used to tune caching, networking and driver behaviour.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>GDAL_CACHEMAX=1024 gives GDAL 1 GB of block cache. GDAL_NUM_THREADS=ALL_CPUS lets compression use every core. Older GDAL (before 3.8) writes this as --config KEY VALUE.</p>
+      
+    </div></section>
+    </section>
+    <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related</h2>
+      <h3>How-to guides using gdalsrsinfo</h3><ul><li><a href="how-to/describe-a-coordinate-system/">Describe a coordinate system</a></li></ul>
+      
+      <h3>Similar tools</h3><ul><li><a href="gdaltransform/"><code>gdaltransform</code>: Convert coordinates</a></li></ul>
+    </section>
+    <footer class="site-foot">
+      <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" rel="noopener">GDAL</a> is the work of its many contributors.</p>
+      <p><a href="tools/">All GDAL tools and commands</a> · <a href="how-to/">GDAL how-to guides</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">Source on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" rel="noopener">Improve an explanation</a></p>
+    </footer>
+    </main>
+
+    <aside class="dock" aria-label="Your command"></aside>
+  </div>
+
+  <dialog class="paste-dialog" aria-labelledby="paste-title">
+    <form method="dialog" class="paste-form">
+      <h2 id="paste-title">Read a command</h2>
+      <p>Paste any GDAL or OGR command. It opens in the form with each part explained.</p>
+      <textarea name="cmd" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="gdalwarp -t_srs EPSG:3857 -r bilinear input.tif output.tif"></textarea>
+      <p class="paste-error" role="alert" hidden></p>
+      <div class="paste-actions">
+        <button class="text-btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="solid-btn" value="open" type="submit">Open in the form</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

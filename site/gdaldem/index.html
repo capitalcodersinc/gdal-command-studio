@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <title>gdaldem examples: Terrain analysis (hillshade, slope…)</title>
+  <meta name="description" content="Turns an elevation model (DEM) into hillshade, slope, aspect, colour relief, or roughness rasters. 8 tested examples, 23 options explained.">
+  <link rel="canonical" href="https://capitalcoders.ca/gdal/gdaldem/">
+  <meta name="theme-color" content="#edf1ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121c21" media="(prefers-color-scheme: dark)">
+  <meta property="og:site_name" content="GDAL Command Studio">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="gdaldem examples: Terrain analysis (hillshade, slope…)">
+  <meta property="og:description" content="Turns an elevation model (DEM) into hillshade, slope, aspect, colour relief, or roughness rasters. 8 tested examples, 23 options explained.">
+  <meta property="og:url" content="https://capitalcoders.ca/gdal/gdaldem/">
+  <meta property="og:image" content="https://capitalcoders.ca/gdal/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="modulepreload" href="assets/js/app.js">
+  <script>
+    (function () {
+      var t = localStorage.getItem('gcs-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"gdaldem: Terrain analysis (hillshade, slope…)","description":"Turns an elevation model (DEM) into hillshade, slope, aspect, colour relief, or roughness rasters.","url":"https://capitalcoders.ca/gdal/gdaldem/","dateModified":"2026-11-28","inLanguage":"en","isPartOf":{"@id":"https://capitalcoders.ca/gdal/#website"},"about":{"@type":"SoftwareApplication","name":"GDAL","url":"https://gdal.org","applicationCategory":"GIS software"},"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GDAL Command Studio","item":"https://capitalcoders.ca/gdal/"},{"@type":"ListItem","position":2,"name":"Terrain & elevation","item":"https://capitalcoders.ca/gdal/tools/"},{"@type":"ListItem","position":3,"name":"gdaldem","item":"https://capitalcoders.ca/gdal/gdaldem/"}]}]}</script>
+</head>
+<body data-view="tool">
+  <a class="skip" href="/gdal/gdaldem/#main">Skip to the content</a>
+  <header class="topbar">
+    <button class="icon-btn rail-toggle" type="button" aria-controls="rail" aria-expanded="false" title="Show tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Tools</span>
+    </button>
+    <a class="wordmark" href="./">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 22c4-6 8-2 12-8s9-4 12-8" />
+        <path d="M4 27c5-5 9-1 13-6s8-3 11-6" />
+        <path d="M4 17c3-5 7-3 10-8s7-4 10-5" />
+      </svg>
+      <span>GDAL <b>Command Studio</b></span>
+    </a>
+    <nav class="top-actions" aria-label="Site">
+      <a class="text-btn" href="how-to/">Guides</a>
+      <a class="text-btn" href="tools/">All tools</a>
+      <button class="text-btn" type="button" data-action="paste">Paste a command</button>
+      <a class="text-btn" href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      <button class="icon-btn" type="button" data-action="theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <span class="sr-only">Switch theme</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Tools">
+      <nav class="rail-nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="how-to/">How-to guides</a>
+        <a href="tools/">All tools</a>
+        <button type="button" data-action="paste">Paste a command</button>
+        <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      </nav>
+      <div class="catalog-switch" role="tablist" aria-label="Which commands">
+        <button role="tab" type="button" data-catalog="classic" aria-selected="true">Classic tools</button>
+        <button role="tab" type="button" data-catalog="modern" aria-selected="false">New <code>gdal</code> CLI</button>
+      </div>
+      <label class="rail-search">
+        <span class="sr-only">Find a tool</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" placeholder="Find a tool" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <kbd>/</kbd>
+      </label>
+      <nav class="rail-list" aria-label="Tool list"><section><h2>Inspect</h2><ul><li><a href="gdalinfo/"><span class="rail-title">Inspect a raster</span><code>gdalinfo</code></a></li><li><a href="ogrinfo/"><span class="rail-title">Inspect vector data</span><code>ogrinfo</code></a></li><li><a href="gdallocationinfo/"><span class="rail-title">Read pixel values at a point</span><code>gdallocationinfo</code></a></li></ul></section><section><h2>Convert &amp; reproject rasters</h2><ul><li><a href="gdal_translate/"><span class="rail-title">Convert &amp; subset rasters</span><code>gdal_translate</code></a></li><li><a href="gdalwarp/"><span class="rail-title">Reproject, resample &amp; clip</span><code>gdalwarp</code></a></li><li><a href="gdal_edit.py/"><span class="rail-title">Edit raster metadata in place</span><code>gdal_edit.py</code></a></li><li><a href="gdal_create/"><span class="rail-title">Create an empty raster</span><code>gdal_create</code></a></li><li><a href="gdaladdo/"><span class="rail-title">Build overviews (pyramids)</span><code>gdaladdo</code></a></li><li><a href="gdal_rasterize/"><span class="rail-title">Burn vectors into a raster</span><code>gdal_rasterize</code></a></li><li><a href="nearblack/"><span class="rail-title">Clean black/white collars</span><code>nearblack</code></a></li></ul></section><section><h2>Mosaics, VRTs &amp; overviews</h2><ul><li><a href="gdalbuildvrt/"><span class="rail-title">Build a virtual mosaic (VRT)</span><code>gdalbuildvrt</code></a></li><li><a href="gdal_merge.py/"><span class="rail-title">Merge rasters into one file</span><code>gdal_merge.py</code></a></li><li><a href="gdaltindex/"><span class="rail-title">Raster tile index</span><code>gdaltindex</code></a></li><li><a href="ogrtindex/"><span class="rail-title">Build a vector tile index</span><code>ogrtindex</code></a></li></ul></section><section><h2>Terrain &amp; elevation</h2><ul><li><a href="gdaldem/" aria-current="page"><span class="rail-title">Terrain analysis (hillshade, slope…)</span><code>gdaldem</code></a></li><li><a href="gdal_contour/"><span class="rail-title">Contour lines from a DEM</span><code>gdal_contour</code></a></li><li><a href="gdal_viewshed/"><span class="rail-title">Line-of-sight visibility</span><code>gdal_viewshed</code></a></li></ul></section><section><h2>Raster analysis</h2><ul><li><a href="gdal_fillnodata.py/"><span class="rail-title">Fill gaps (nodata)</span><code>gdal_fillnodata.py</code></a></li><li><a href="gdal_calc.py/"><span class="rail-title">Raster calculator</span><code>gdal_calc.py</code></a></li><li><a href="gdal_proximity.py/"><span class="rail-title">Distance-to-feature raster</span><code>gdal_proximity.py</code></a></li><li><a href="gdal_sieve.py/"><span class="rail-title">Remove small patches</span><code>gdal_sieve.py</code></a></li><li><a href="gdal_grid/"><span class="rail-title">Interpolate points to a grid</span><code>gdal_grid</code></a></li><li><a href="ogr_layer_algebra.py/"><span class="rail-title">Overlay two vector layers</span><code>ogr_layer_algebra.py</code></a></li><li><a href="ogrlineref/"><span class="rail-title">Linear referencing</span><code>ogrlineref</code></a></li></ul></section><section><h2>Tiles &amp; indexes</h2><ul><li><a href="gdal_retile.py/"><span class="rail-title">Split into tiles &amp; pyramids</span><code>gdal_retile.py</code></a></li><li><a href="gdal2tiles.py/"><span class="rail-title">Web map tiles (XYZ/TMS)</span><code>gdal2tiles.py</code></a></li></ul></section><section><h2>Vector data</h2><ul><li><a href="gdal_polygonize.py/"><span class="rail-title">Raster to polygons</span><code>gdal_polygonize.py</code></a></li><li><a href="gdal_footprint/"><span class="rail-title">Outline of valid data</span><code>gdal_footprint</code></a></li><li><a href="ogr2ogr/"><span class="rail-title">Convert &amp; transform vector data</span><code>ogr2ogr</code></a></li><li><a href="ogrmerge.py/"><span class="rail-title">Merge vector files</span><code>ogrmerge.py</code></a></li></ul></section><section><h2>Coordinates &amp; projections</h2><ul><li><a href="gdalsrsinfo/"><span class="rail-title">Describe a coordinate system</span><code>gdalsrsinfo</code></a></li><li><a href="gdaltransform/"><span class="rail-title">Convert coordinates</span><code>gdaltransform</code></a></li></ul></section></nav>
+      <p class="rail-foot">32 classic tools and 116 <code>gdal</code> commands, from GDAL 3.13.3.</p>
+    </aside>
+    <div class="rail-backdrop" hidden></div>
+
+    <main id="main" class="main" tabindex="-1">
+<header class="tool-head">
+      <p class="tool-kind">Terrain &amp; elevation</p>
+      <h1><code class="h1-prog">gdaldem</code><span class="h1-title">Terrain analysis (hillshade, slope…)</span></h1>
+      
+      <p class="tool-summary">Turns an elevation model (DEM) into hillshade, slope, aspect, colour relief, or roughness rasters.</p>
+      <details class="tool-about"><summary>When to use it</summary><p>gdaldem is the Swiss-army knife for elevation data. Give it a DEM (a raster where each pixel is a height) and pick a mode: hillshade for a 3D-looking shaded relief, slope or aspect for steepness and facing direction, color-relief to paint heights with a colour ramp, or TRI/TPI/roughness for terrain-texture indices.</p><p>For good results your DEM's horizontal and vertical units should match (both metres). If the DEM is in degrees (EPSG:4326), either reproject it first with gdalwarp or set a scale (-s 111120, or -s 370400 for feet). Modern equivalents are `gdal raster hillshade`, `slope`, `aspect`, `color-map`, `tri`, `tpi` and `roughness`.</p></details>
+      <p class="tool-links"><a href="https://gdal.org/programs/gdaldem.html" rel="noopener">GDAL documentation</a><a href="gdal-raster-hillshade/">Same job in the new CLI: gdal raster hillshade</a></p>
+    </header>
+    <details class="examples" open>
+      <summary><h2>gdaldem examples</h2><span class="examples-count">8 to try</span></summary>
+      <p class="examples-note">Choose one to load it into the form, then change the file names to your own.</p>
+      <ul class="examples-list"><li><a href="gdaldem/?cmd=gdaldem%20hillshade%20dem.tif%20hillshade.tif" data-example="gdaldem hillshade dem.tif hillshade.tif"><span class="example-title">Shade relief from a DEM</span><span class="example-why">Makes a grey 3D-looking hillshade that you can lay under other map layers to show the shape of the land.</span><code class="example-cmd"><span class="tok tok-program">gdaldem</span> <span class="tok tok-mode">hillshade</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">hillshade.tif</span></code></a></li><li><a href="gdaldem/?cmd=gdaldem%20hillshade%20-multidirectional%20-z%201.5%20-compute_edges%20dem.tif%20hillshade_multi.tif" data-example="gdaldem hillshade -multidirectional -z 1.5 -compute_edges dem.tif hillshade_multi.tif"><span class="example-title">Make a softer hillshade lit from several directions</span><span class="example-why">Lighting from several angles avoids the harsh black shadows of a single sun and keeps detail on every side of a hill.</span><code class="example-cmd"><span class="tok tok-program">gdaldem</span> <span class="tok tok-mode">hillshade</span> <span class="tok tok-flag">-z</span> <span class="tok tok-value">1.5</span> <span class="tok tok-flag">-multidirectional</span> <span class="tok tok-flag">-compute_edges</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">hillshade_multi.tif</span></code></a></li><li><a href="gdaldem/?cmd=gdaldem%20slope%20-p%20dem.tif%20slope_percent.tif" data-example="gdaldem slope -p dem.tif slope_percent.tif"><span class="example-title">Measure slope as a percentage</span><span class="example-why">Gives the steepness of every pixel as percent rise, the way engineers and planners usually talk about grades.</span><code class="example-cmd"><span class="tok tok-program">gdaldem</span> <span class="tok tok-mode">slope</span> <span class="tok tok-flag">-p</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">slope_percent.tif</span></code></a></li><li><a href="gdaldem/?cmd=gdaldem%20aspect%20-zero_for_flat%20dem.tif%20aspect.tif" data-example="gdaldem aspect -zero_for_flat dem.tif aspect.tif"><span class="example-title">Find which way slopes face</span><span class="example-why">Gives the compass direction each slope faces (0 = north, 90 = east), useful for sun exposure or snow studies.</span><code class="example-cmd"><span class="tok tok-program">gdaldem</span> <span class="tok tok-mode">aspect</span> <span class="tok tok-flag">-zero_for_flat</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">aspect.tif</span></code></a></li><li><a href="gdaldem/?cmd=gdaldem%20color-relief%20-alpha%20dem.tif%20colors.txt%20dem_colored.tif" data-example="gdaldem color-relief -alpha dem.tif colors.txt dem_colored.tif"><span class="example-title">Colour a DEM by elevation</span><span class="example-why">Paints heights with the colours from a text file so low ground and peaks are easy to tell apart, with no-data made transparent.</span><code class="example-cmd"><span class="tok tok-program">gdaldem</span> <span class="tok tok-mode">color-relief</span> <span class="tok tok-flag">-alpha</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-input">colors.txt</span> <span class="tok tok-output">dem_colored.tif</span></code></a></li><li><a href="gdaldem/?cmd=gdaldem%20TRI%20-alg%20Riley%20dem.tif%20tri.tif" data-example="gdaldem TRI -alg Riley dem.tif tri.tif"><span class="example-title">Map terrain ruggedness (TRI)</span><span class="example-why">Shows how much each pixel's height differs from its neighbours, picking out rough, broken ground.</span><code class="example-cmd"><span class="tok tok-program">gdaldem</span> <span class="tok tok-mode">TRI</span> <span class="tok tok-flag">-alg</span> <span class="tok tok-value">Riley</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">tri.tif</span></code></a></li><li><a href="gdaldem/?cmd=gdaldem%20TPI%20dem.tif%20tpi.tif" data-example="gdaldem TPI dem.tif tpi.tif"><span class="example-title">Find ridges and valleys (TPI)</span><span class="example-why">Positive values mark spots higher than their surroundings (ridges) and negative values mark hollows and valleys.</span><code class="example-cmd"><span class="tok tok-program">gdaldem</span> <span class="tok tok-mode">TPI</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">tpi.tif</span></code></a></li><li><a href="gdaldem/?cmd=gdaldem%20roughness%20-compute_edges%20-co%20COMPRESS%3DDEFLATE%20dem.tif%20roughness.tif" data-example="gdaldem roughness -compute_edges -co COMPRESS=DEFLATE dem.tif roughness.tif"><span class="example-title">Map surface roughness as a compressed file</span><span class="example-why">Gives the biggest height difference around each pixel, a quick way to flag cliffs and rocky areas, saved smaller with compression.</span><code class="example-cmd"><span class="tok tok-program">gdaldem</span> <span class="tok tok-mode">roughness</span> <span class="tok tok-flag">-compute_edges</span> <span class="tok tok-flag">-co</span> <span class="tok tok-value">COMPRESS=DEFLATE</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">roughness.tif</span></code></a></li></ul>
+    </details>
+    <section class="ref" aria-labelledby="ref-h">
+      <h2 id="ref-h">gdaldem options</h2>
+      <p class="ref-intro">23 options, each explained below. Usage:</p>
+      <pre class="usage"><code>gdaldem &lt;mode&gt; [options] &lt;input_dem&gt; [&lt;colour_file&gt;] &lt;output_raster&gt;</code></pre>
+      <section class="group" data-expanded="true"><h2>Inputs &amp; outputs</h2><div class="field field-enum" id="opt-pos-mode">
+      <div class="field-head"><h3 class="field-label">Mode</h3><code class="flag">mode</code><span class="req">Required</span></div>
+      <p class="field-help">What to compute from the elevation model. The other options shown depend on this choice.</p>
+      <ul class="ref-choices"><li><code>hillshade</code> Shaded relief: a greyscale image that looks like the terrain is lit by the sun. The classic map background.</li><li><code>slope</code> Steepness of each pixel, in degrees (or percent with -p).</li><li><code>aspect</code> The compass direction each slope faces, 0-360 degrees (0 = north, 90 = east).</li><li><code>color-relief</code> Colour the DEM using a text file that maps elevations to colours. Needs the colour file positional.</li><li><code>TRI</code> Terrain Ruggedness Index: how much a pixel differs from its 8 neighbours. Higher = more rugged.</li><li><code>TPI</code> Topographic Position Index: pixel height minus the mean of its neighbours. Positive = ridges and hilltops, negative = valleys.</li><li><code>roughness</code> Largest height difference within each 3x3 window. A simple measure of how bumpy the ground is.</li></ul>
+      
+      
+    </div><div class="field field-input" id="opt-pos-input-dem">
+      <div class="field-head"><h3 class="field-label">Input DEM</h3><code class="flag">input</code><span class="req">Required</span></div>
+      <p class="field-help">The elevation raster to process, e.g. a GeoTIFF of SRTM, LiDAR or Copernicus heights. Only one band is used.</p>
+      
+      
+      
+    </div><div class="field field-input" id="opt-pos-color-text-file">
+      <div class="field-head"><h3 class="field-label">Colour file</h3><code class="flag">input</code></div>
+      <p class="field-help">Only for color-relief: a text file with one line per stop, 'elevation R G B [A]', e.g. '1000 0 128 0'. You can also use percentages ('50% 255 255 0') and the word 'nv' for nodata. Leave empty for every other mode.</p>
+      
+      
+      
+    </div><div class="field field-output" id="opt-pos-output">
+      <div class="field-head"><h3 class="field-label">Output raster</h3><code class="flag">output</code><span class="req">Required</span></div>
+      <p class="field-help">The raster file to create with the result.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Lighting (hillshade)</h2><div class="field" id="opt-z">
+      <div class="field-head"><h3 class="field-label">Vertical exaggeration</h3><code class="flag">-z &lt;factor&gt;</code></div>
+      <p class="field-help">Multiplies the heights before shading. Values above 1 make relief more dramatic; useful for flat landscapes.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Try 2-5 for gentle terrain. For DEMs in degrees, fix the units with -s instead of cranking -z.</p>
+      
+    </div><div class="field" id="opt-az">
+      <div class="field-head"><h3 class="field-label">Light direction (azimuth)</h3><code class="flag">-az &lt;azimuth&gt;</code></div>
+      <p class="field-help">The compass direction the light comes from, in degrees. 315 (north-west) is the cartographic convention and looks most natural.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Light from the south (around 135) often makes terrain look inverted - valleys appear as ridges.</p>
+      
+    </div><div class="field" id="opt-alt">
+      <div class="field-head"><h3 class="field-label">Light altitude</h3><code class="flag">-alt &lt;altitude&gt;</code></div>
+      <p class="field-help">How high the light is above the horizon, in degrees. Lower values give longer, more dramatic shadows; 90 is directly overhead.</p>
+      
+      
+      
+    </div><div class="field" id="opt-combined">
+      <div class="field-head"><h3 class="field-label">Combined shading</h3><code class="flag">-combined</code></div>
+      <p class="field-help">Blends the hillshade with slope so steep areas are darker regardless of light direction. Gives a softer, more even look.</p>
+      
+      
+      
+    </div><div class="field" id="opt-multidirectional">
+      <div class="field-head"><h3 class="field-label">Multidirectional shading</h3><code class="flag">-multidirectional</code></div>
+      <p class="field-help">Lights the terrain from four directions at once (225, 270, 315, 360 degrees) and blends them. Shows detail on all slopes, not just those facing the light.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Great for detailed maps; -az is ignored in this mode.</p>
+      
+    </div><div class="field" id="opt-igor">
+      <div class="field-head"><h3 class="field-label">Igor shading</h3><code class="flag">-igor</code></div>
+      <p class="field-help">A soft shading style (from Igor Gerasimov's method) that only darkens slopes facing away from the light. Good as a subtle layer under other map features.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Units &amp; algorithm</h2><div class="field" id="opt-s">
+      <div class="field-head"><h3 class="field-label">Vertical-to-horizontal scale</h3><code class="flag">-s &lt;scale&gt;</code></div>
+      <p class="field-help">Ratio of horizontal units to vertical units. Needed when the DEM is in degrees but heights are in metres, otherwise the output is nearly flat or nearly black.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Use 111120 for a lat/long DEM with heights in metres, 370400 for heights in feet. Leave at 1 when both are metres.</p>
+      
+    </div><div class="field" id="opt-xscale">
+      <div class="field-head"><h3 class="field-label">Horizontal X scale</h3><code class="flag">-xscale &lt;scale&gt;</code></div>
+      <p class="field-help">Like -s, but only for the east-west direction. Use with -yscale when the two pixel directions need different scaling.</p>
+      
+      
+      
+    </div><div class="field" id="opt-yscale">
+      <div class="field-head"><h3 class="field-label">Horizontal Y scale</h3><code class="flag">-yscale &lt;scale&gt;</code></div>
+      <p class="field-help">Like -s, but only for the north-south direction.</p>
+      
+      
+      
+    </div><div class="field" id="opt-alg">
+      <div class="field-head"><h3 class="field-label">Slope algorithm</h3><code class="flag">-alg &lt;algorithm&gt;</code></div>
+      <p class="field-help">How the gradient is estimated from the 3x3 neighbourhood. Horn is smoother and suits rough terrain; ZevenbergenThorne is sharper and suits smooth landscapes.</p>
+      <ul class="ref-choices"><li><code>Horn</code> Default. Weighted average; less sensitive to noise.</li><li><code>ZevenbergenThorne</code> Uses only the 4 direct neighbours; better for smooth terrain.</li></ul>
+      
+      
+    </div><div class="field" id="opt-alg-2">
+      <div class="field-head"><h3 class="field-label">TRI algorithm</h3><code class="flag">-alg &lt;algorithm&gt;</code></div>
+      <p class="field-help">Which formula to use for the Terrain Ruggedness Index.</p>
+      <ul class="ref-choices"><li><code>Riley</code> Default since GDAL 3.3. Square root of summed squared differences - intended for terrestrial terrain.</li><li><code>Wilson</code> Mean absolute difference to neighbours - intended for bathymetry.</li></ul>
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Slope &amp; aspect output</h2><div class="field" id="opt-p">
+      <div class="field-head"><h3 class="field-label">Slope as percent</h3><code class="flag">-p</code></div>
+      <p class="field-help">Write slope as a percentage (rise over run x 100) instead of degrees. 45 degrees = 100%.</p>
+      
+      
+      
+    </div><div class="field" id="opt-trigonometric">
+      <div class="field-head"><h3 class="field-label">Trigonometric angles</h3><code class="flag">-trigonometric</code></div>
+      <p class="field-help">Write aspect as a math angle (0 = east, counter-clockwise) instead of a compass bearing (0 = north, clockwise).</p>
+      
+      
+      
+    </div><div class="field" id="opt-zero-for-flat">
+      <div class="field-head"><h3 class="field-label">Zero for flat areas</h3><code class="flag">-zero_for_flat</code></div>
+      <p class="field-help">Give perfectly flat pixels an aspect of 0 instead of the nodata value -9999.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Colour relief</h2><div class="field" id="opt-alpha">
+      <div class="field-head"><h3 class="field-label">Add alpha channel</h3><code class="flag">-alpha</code></div>
+      <p class="field-help">Adds a transparency band so you can make some elevations see-through by giving them an alpha value in the colour file.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Use 'nv 0 0 0 0' in the colour file to make nodata pixels transparent.</p>
+      
+    </div><div class="field" id="opt-exact-color-entry">
+      <div class="field-head"><h3 class="field-label">Exact colours only</h3><code class="flag">-exact_color_entry</code></div>
+      <p class="field-help">Only colour pixels whose value exactly matches an entry in the colour file; everything else becomes black (or transparent). Good for classified rasters.</p>
+      
+      
+      
+    </div><div class="field" id="opt-nearest-color-entry">
+      <div class="field-head"><h3 class="field-label">Nearest colour (no blending)</h3><code class="flag">-nearest_color_entry</code></div>
+      <p class="field-help">Give each pixel the colour of the closest entry in the colour file instead of blending between entries. Produces stepped, posterised bands.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Input &amp; edges</h2><div class="field" id="opt-b">
+      <div class="field-head"><h3 class="field-label">Input band</h3><code class="flag">-b &lt;band&gt;</code></div>
+      <p class="field-help">Which band of the input holds the elevations. Usually 1.</p>
+      
+      
+      
+    </div><div class="field" id="opt-compute-edges">
+      <div class="field-head"><h3 class="field-label">Compute edges</h3><code class="flag">-compute_edges</code></div>
+      <p class="field-help">Also calculate the outermost row/column of pixels and pixels next to nodata. Without it, those come out as nodata, leaving a thin empty border.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Turn this on when making tiles or mosaics, otherwise you'll see seams along tile edges.</p>
+      
+    </div></section><section class="group" data-expanded="true"><h2>Output</h2><div class="field" id="opt-of">
+      <div class="field-head"><h3 class="field-label">Output format</h3><code class="flag">-of &lt;format&gt;</code></div>
+      <p class="field-help">Which file format (GDAL driver) to write. If left out, GDAL guesses from the output file extension, falling back to GeoTIFF.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Use COG for a cloud-optimized GeoTIFF that web maps and cloud storage can read efficiently.</p>
+      
+    </div><div class="field" id="opt-co">
+      <div class="field-head"><h3 class="field-label">Creation option</h3><code class="flag">-co &lt;option&gt;</code></div>
+      <p class="field-help">A format-specific setting for the output raster, such as compression or tiling. Add one per setting.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>For GeoTIFF, COMPRESS=DEFLATE (or ZSTD) plus TILED=YES gives much smaller, faster files. BIGTIFF=IF_SAFER avoids the 4 GB limit.</p>
+      
+    </div><div class="field" id="opt-q">
+      <div class="field-head"><h3 class="field-label">Quiet</h3><code class="flag" title="Also written --quiet">-q</code></div>
+      <p class="field-help">Don't print the progress bar or routine messages. Handy in scripts and batch jobs.</p>
+      
+      
+      <p class="field-gdal">Also written <code>--quiet</code>.</p>
+    </div></section><section class="group" data-expanded="true"><h2>General</h2><div class="field" id="opt-config">
+      <div class="field-head"><h3 class="field-label">Configuration option</h3><code class="flag">--config &lt;key=value&gt;</code></div>
+      <p class="field-help">Sets a GDAL configuration option for this run only, as KEY=VALUE. Used to tune caching, networking and driver behaviour.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>GDAL_CACHEMAX=1024 gives GDAL 1 GB of block cache. GDAL_NUM_THREADS=ALL_CPUS lets compression use every core. Older GDAL (before 3.8) writes this as --config KEY VALUE.</p>
+      
+    </div></section>
+    </section>
+    <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related</h2>
+      <h3>How-to guides using gdaldem</h3><ul><li><a href="how-to/shade-a-dem-to-show-relief/">Shade a DEM to show relief</a></li><li><a href="how-to/work-out-slope-in-degrees/">Work out slope in degrees</a></li><li><a href="how-to/colour-a-dem-by-elevation/">Colour a DEM by elevation</a></li></ul>
+      <h3>In the new gdal CLI</h3><ul><li><a href="gdal-raster-hillshade/"><code>gdal raster hillshade</code>: Make a shaded relief (hillshade)</a></li></ul>
+      <h3>Similar tools</h3><ul><li><a href="gdal_contour/"><code>gdal_contour</code>: Contour lines from a DEM</a></li><li><a href="gdal_viewshed/"><code>gdal_viewshed</code>: Line-of-sight visibility</a></li></ul>
+    </section>
+    <footer class="site-foot">
+      <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" rel="noopener">GDAL</a> is the work of its many contributors.</p>
+      <p><a href="tools/">All GDAL tools and commands</a> · <a href="how-to/">GDAL how-to guides</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">Source on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" rel="noopener">Improve an explanation</a></p>
+    </footer>
+    </main>
+
+    <aside class="dock" aria-label="Your command"></aside>
+  </div>
+
+  <dialog class="paste-dialog" aria-labelledby="paste-title">
+    <form method="dialog" class="paste-form">
+      <h2 id="paste-title">Read a command</h2>
+      <p>Paste any GDAL or OGR command. It opens in the form with each part explained.</p>
+      <textarea name="cmd" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="gdalwarp -t_srs EPSG:3857 -r bilinear input.tif output.tif"></textarea>
+      <p class="paste-error" role="alert" hidden></p>
+      <div class="paste-actions">
+        <button class="text-btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="solid-btn" value="open" type="submit">Open in the form</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

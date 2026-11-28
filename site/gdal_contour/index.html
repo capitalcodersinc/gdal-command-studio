@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <title>gdal_contour examples: Contour lines from a DEM</title>
+  <meta name="description" content="Draws contour lines (or filled contour polygons) from an elevation raster into a vector file. 6 tested examples, 21 options explained.">
+  <link rel="canonical" href="https://capitalcoders.ca/gdal/gdal_contour/">
+  <meta name="theme-color" content="#edf1ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121c21" media="(prefers-color-scheme: dark)">
+  <meta property="og:site_name" content="GDAL Command Studio">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="gdal_contour examples: Contour lines from a DEM">
+  <meta property="og:description" content="Draws contour lines (or filled contour polygons) from an elevation raster into a vector file. 6 tested examples, 21 options explained.">
+  <meta property="og:url" content="https://capitalcoders.ca/gdal/gdal_contour/">
+  <meta property="og:image" content="https://capitalcoders.ca/gdal/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="modulepreload" href="assets/js/app.js">
+  <script>
+    (function () {
+      var t = localStorage.getItem('gcs-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"gdal_contour: Contour lines from a DEM","description":"Draws contour lines (or filled contour polygons) from an elevation raster into a vector file.","url":"https://capitalcoders.ca/gdal/gdal_contour/","dateModified":"2026-11-28","inLanguage":"en","isPartOf":{"@id":"https://capitalcoders.ca/gdal/#website"},"about":{"@type":"SoftwareApplication","name":"GDAL","url":"https://gdal.org","applicationCategory":"GIS software"},"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GDAL Command Studio","item":"https://capitalcoders.ca/gdal/"},{"@type":"ListItem","position":2,"name":"Terrain & elevation","item":"https://capitalcoders.ca/gdal/tools/"},{"@type":"ListItem","position":3,"name":"gdal_contour","item":"https://capitalcoders.ca/gdal/gdal_contour/"}]}]}</script>
+</head>
+<body data-view="tool">
+  <a class="skip" href="/gdal/gdal_contour/#main">Skip to the content</a>
+  <header class="topbar">
+    <button class="icon-btn rail-toggle" type="button" aria-controls="rail" aria-expanded="false" title="Show tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Tools</span>
+    </button>
+    <a class="wordmark" href="./">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 22c4-6 8-2 12-8s9-4 12-8" />
+        <path d="M4 27c5-5 9-1 13-6s8-3 11-6" />
+        <path d="M4 17c3-5 7-3 10-8s7-4 10-5" />
+      </svg>
+      <span>GDAL <b>Command Studio</b></span>
+    </a>
+    <nav class="top-actions" aria-label="Site">
+      <a class="text-btn" href="how-to/">Guides</a>
+      <a class="text-btn" href="tools/">All tools</a>
+      <button class="text-btn" type="button" data-action="paste">Paste a command</button>
+      <a class="text-btn" href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      <button class="icon-btn" type="button" data-action="theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <span class="sr-only">Switch theme</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Tools">
+      <nav class="rail-nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="how-to/">How-to guides</a>
+        <a href="tools/">All tools</a>
+        <button type="button" data-action="paste">Paste a command</button>
+        <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      </nav>
+      <div class="catalog-switch" role="tablist" aria-label="Which commands">
+        <button role="tab" type="button" data-catalog="classic" aria-selected="true">Classic tools</button>
+        <button role="tab" type="button" data-catalog="modern" aria-selected="false">New <code>gdal</code> CLI</button>
+      </div>
+      <label class="rail-search">
+        <span class="sr-only">Find a tool</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" placeholder="Find a tool" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <kbd>/</kbd>
+      </label>
+      <nav class="rail-list" aria-label="Tool list"><section><h2>Inspect</h2><ul><li><a href="gdalinfo/"><span class="rail-title">Inspect a raster</span><code>gdalinfo</code></a></li><li><a href="ogrinfo/"><span class="rail-title">Inspect vector data</span><code>ogrinfo</code></a></li><li><a href="gdallocationinfo/"><span class="rail-title">Read pixel values at a point</span><code>gdallocationinfo</code></a></li></ul></section><section><h2>Convert &amp; reproject rasters</h2><ul><li><a href="gdal_translate/"><span class="rail-title">Convert &amp; subset rasters</span><code>gdal_translate</code></a></li><li><a href="gdalwarp/"><span class="rail-title">Reproject, resample &amp; clip</span><code>gdalwarp</code></a></li><li><a href="gdal_edit.py/"><span class="rail-title">Edit raster metadata in place</span><code>gdal_edit.py</code></a></li><li><a href="gdal_create/"><span class="rail-title">Create an empty raster</span><code>gdal_create</code></a></li><li><a href="gdaladdo/"><span class="rail-title">Build overviews (pyramids)</span><code>gdaladdo</code></a></li><li><a href="gdal_rasterize/"><span class="rail-title">Burn vectors into a raster</span><code>gdal_rasterize</code></a></li><li><a href="nearblack/"><span class="rail-title">Clean black/white collars</span><code>nearblack</code></a></li></ul></section><section><h2>Mosaics, VRTs &amp; overviews</h2><ul><li><a href="gdalbuildvrt/"><span class="rail-title">Build a virtual mosaic (VRT)</span><code>gdalbuildvrt</code></a></li><li><a href="gdal_merge.py/"><span class="rail-title">Merge rasters into one file</span><code>gdal_merge.py</code></a></li><li><a href="gdaltindex/"><span class="rail-title">Raster tile index</span><code>gdaltindex</code></a></li><li><a href="ogrtindex/"><span class="rail-title">Build a vector tile index</span><code>ogrtindex</code></a></li></ul></section><section><h2>Terrain &amp; elevation</h2><ul><li><a href="gdaldem/"><span class="rail-title">Terrain analysis (hillshade, slope…)</span><code>gdaldem</code></a></li><li><a href="gdal_contour/" aria-current="page"><span class="rail-title">Contour lines from a DEM</span><code>gdal_contour</code></a></li><li><a href="gdal_viewshed/"><span class="rail-title">Line-of-sight visibility</span><code>gdal_viewshed</code></a></li></ul></section><section><h2>Raster analysis</h2><ul><li><a href="gdal_fillnodata.py/"><span class="rail-title">Fill gaps (nodata)</span><code>gdal_fillnodata.py</code></a></li><li><a href="gdal_calc.py/"><span class="rail-title">Raster calculator</span><code>gdal_calc.py</code></a></li><li><a href="gdal_proximity.py/"><span class="rail-title">Distance-to-feature raster</span><code>gdal_proximity.py</code></a></li><li><a href="gdal_sieve.py/"><span class="rail-title">Remove small patches</span><code>gdal_sieve.py</code></a></li><li><a href="gdal_grid/"><span class="rail-title">Interpolate points to a grid</span><code>gdal_grid</code></a></li><li><a href="ogr_layer_algebra.py/"><span class="rail-title">Overlay two vector layers</span><code>ogr_layer_algebra.py</code></a></li><li><a href="ogrlineref/"><span class="rail-title">Linear referencing</span><code>ogrlineref</code></a></li></ul></section><section><h2>Tiles &amp; indexes</h2><ul><li><a href="gdal_retile.py/"><span class="rail-title">Split into tiles &amp; pyramids</span><code>gdal_retile.py</code></a></li><li><a href="gdal2tiles.py/"><span class="rail-title">Web map tiles (XYZ/TMS)</span><code>gdal2tiles.py</code></a></li></ul></section><section><h2>Vector data</h2><ul><li><a href="gdal_polygonize.py/"><span class="rail-title">Raster to polygons</span><code>gdal_polygonize.py</code></a></li><li><a href="gdal_footprint/"><span class="rail-title">Outline of valid data</span><code>gdal_footprint</code></a></li><li><a href="ogr2ogr/"><span class="rail-title">Convert &amp; transform vector data</span><code>ogr2ogr</code></a></li><li><a href="ogrmerge.py/"><span class="rail-title">Merge vector files</span><code>ogrmerge.py</code></a></li></ul></section><section><h2>Coordinates &amp; projections</h2><ul><li><a href="gdalsrsinfo/"><span class="rail-title">Describe a coordinate system</span><code>gdalsrsinfo</code></a></li><li><a href="gdaltransform/"><span class="rail-title">Convert coordinates</span><code>gdaltransform</code></a></li></ul></section></nav>
+      <p class="rail-foot">32 classic tools and 116 <code>gdal</code> commands, from GDAL 3.13.3.</p>
+    </aside>
+    <div class="rail-backdrop" hidden></div>
+
+    <main id="main" class="main" tabindex="-1">
+<header class="tool-head">
+      <p class="tool-kind">Terrain &amp; elevation</p>
+      <h1><code class="h1-prog">gdal_contour</code><span class="h1-title">Contour lines from a DEM</span></h1>
+      
+      <p class="tool-summary">Draws contour lines (or filled contour polygons) from an elevation raster into a vector file.</p>
+      <details class="tool-about"><summary>When to use it</summary><p>gdal_contour traces lines of equal value through a raster - typically elevation contours from a DEM, but it works for any continuous surface such as temperature or rainfall. You choose the spacing with -i (every 10 m, say), exact levels with -fl, or an exponential scale with -e.</p><p>The result is a vector file (GeoPackage, Shapefile, GeoJSON…) whose features carry the level value in an attribute you name with -a. Add -p to get polygons between levels instead of lines, which is useful for coloured elevation bands. Modern equivalent: `gdal raster contour`.</p></details>
+      <p class="tool-links"><a href="https://gdal.org/programs/gdal_contour.html" rel="noopener">GDAL documentation</a><a href="gdal-raster-contour/">Same job in the new CLI: gdal raster contour</a></p>
+    </header>
+    <details class="examples" open>
+      <summary><h2>gdal_contour examples</h2><span class="examples-count">6 to try</span></summary>
+      <p class="examples-note">Choose one to load it into the form, then change the file names to your own.</p>
+      <ul class="examples-list"><li><a href="gdal_contour/?cmd=gdal_contour%20-a%20elev%20-i%2010%20dem.tif%20contours.shp" data-example="gdal_contour -a elev -i 10 dem.tif contours.shp"><span class="example-title">Draw contour lines every 10 metres</span><span class="example-why">Turns a DEM into classic map contour lines, each carrying its height in an elev field.</span><code class="example-cmd"><span class="tok tok-program">gdal_contour</span> <span class="tok tok-flag">-i</span> <span class="tok tok-value">10</span> <span class="tok tok-flag">-a</span> <span class="tok tok-value">elev</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">contours.shp</span></code></a></li><li><a href="gdal_contour/?cmd=gdal_contour%20-a%20elev%20-i%2020%20-nln%20contours%20dem.tif%20contours.gpkg" data-example="gdal_contour -a elev -i 20 -nln contours dem.tif contours.gpkg"><span class="example-title">Save contours into a GeoPackage layer</span><span class="example-why">Puts 20 m contours in a single GeoPackage file with a layer name you choose, which is tidier than a shapefile.</span><code class="example-cmd"><span class="tok tok-program">gdal_contour</span> <span class="tok tok-flag">-i</span> <span class="tok tok-value">20</span> <span class="tok tok-flag">-a</span> <span class="tok tok-value">elev</span> <span class="tok tok-flag">-nln</span> <span class="tok tok-value">contours</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">contours.gpkg</span></code></a></li><li><a href="gdal_contour/?cmd=gdal_contour%20-a%20elev%20-fl%20300%20-fl%20450%20-fl%20600%20dem.tif%20key_levels.gpkg" data-example="gdal_contour -a elev -fl 300 -fl 450 -fl 600 dem.tif key_levels.gpkg"><span class="example-title">Draw contours at chosen heights only</span><span class="example-why">Useful when you only care about a few key levels, such as flood heights or a tree line.</span><code class="example-cmd"><span class="tok tok-program">gdal_contour</span> <span class="tok tok-flag">-fl</span> <span class="tok tok-value">300</span> <span class="tok tok-flag">-fl</span> <span class="tok tok-value">450</span> <span class="tok tok-flag">-fl</span> <span class="tok tok-value">600</span> <span class="tok tok-flag">-a</span> <span class="tok tok-value">elev</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">key_levels.gpkg</span></code></a></li><li><a href="gdal_contour/?cmd=gdal_contour%20-p%20-amin%20elev_min%20-amax%20elev_max%20-i%20100%20dem.tif%20elevation_bands.gpkg" data-example="gdal_contour -p -amin elev_min -amax elev_max -i 100 dem.tif elevation_bands.gpkg"><span class="example-title">Make filled elevation bands</span><span class="example-why">Creates polygons for each 100 m height range, ready to colour as bands or to measure area by elevation.</span><code class="example-cmd"><span class="tok tok-program">gdal_contour</span> <span class="tok tok-flag">-i</span> <span class="tok tok-value">100</span> <span class="tok tok-flag">-p</span> <span class="tok tok-flag">-amin</span> <span class="tok tok-value">elev_min</span> <span class="tok tok-flag">-amax</span> <span class="tok tok-value">elev_max</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">elevation_bands.gpkg</span></code></a></li><li><a href="gdal_contour/?cmd=gdal_contour%20-a%20elev%20-i%2025%20-snodata%20-9999%20dem_gaps.tif%20contours.gpkg" data-example="gdal_contour -a elev -i 25 -snodata -9999 dem_gaps.tif contours.gpkg"><span class="example-title">Skip gaps by naming the no-data value</span><span class="example-why">If a DEM doesn't record which value means 'no data', -snodata tells gdal_contour to skip it so no lines are drawn around the gaps.</span><code class="example-cmd"><span class="tok tok-program">gdal_contour</span> <span class="tok tok-flag">-i</span> <span class="tok tok-value">25</span> <span class="tok tok-flag">-a</span> <span class="tok tok-value">elev</span> <span class="tok tok-flag">-snodata</span> <span class="tok tok-value">-9999</span> <span class="tok tok-input">dem_gaps.tif</span> <span class="tok tok-output">contours.gpkg</span></code></a></li><li><a href="gdal_contour/?cmd=gdal_contour%20-3d%20-a%20elev%20-i%2025%20dem.tif%20contours_3d.gpkg" data-example="gdal_contour -3d -a elev -i 25 dem.tif contours_3d.gpkg"><span class="example-title">Make 3D contours for 3D software</span><span class="example-why">Stores each line's height in its Z coordinate as well as the elev field, so 3D viewers and CAD tools can show the contours at the right height.</span><code class="example-cmd"><span class="tok tok-program">gdal_contour</span> <span class="tok tok-flag">-i</span> <span class="tok tok-value">25</span> <span class="tok tok-flag">-a</span> <span class="tok tok-value">elev</span> <span class="tok tok-flag">-3d</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">contours_3d.gpkg</span></code></a></li></ul>
+    </details>
+    <section class="ref" aria-labelledby="ref-h">
+      <h2 id="ref-h">gdal_contour options</h2>
+      <p class="ref-intro">21 options, each explained below. Usage:</p>
+      <pre class="usage"><code>gdal_contour [options] &lt;input_raster&gt; &lt;output_vector&gt;</code></pre>
+      <section class="group" data-expanded="true"><h2>Inputs &amp; outputs</h2><div class="field field-input" id="opt-pos-src-filename">
+      <div class="field-head"><h3 class="field-label">Input raster</h3><code class="flag">input</code><span class="req">Required</span></div>
+      <p class="field-help">The elevation (or other continuous) raster to contour.</p>
+      
+      
+      
+    </div><div class="field field-output" id="opt-pos-dst-filename">
+      <div class="field-head"><h3 class="field-label">Output vector</h3><code class="flag">output</code><span class="req">Required</span></div>
+      <p class="field-help">The vector file to write contours into. Format is guessed from the extension (.gpkg, .shp, .geojson) unless you set -of.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Contour levels</h2><div class="field" id="opt-i">
+      <div class="field-head"><h3 class="field-label">Interval</h3><code class="flag">-i &lt;interval&gt;</code></div>
+      <p class="field-help">Draw a contour every N units, e.g. 10 for a line every 10 metres. You need one of -i, -fl or -e.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Pick an interval that gives a readable map: 5-20 m for hilly areas, 50-100 m for mountains.</p>
+      
+    </div><div class="field" id="opt-off">
+      <div class="field-head"><h3 class="field-label">Interval offset</h3><code class="flag">-off &lt;offset&gt;</code></div>
+      <p class="field-help">Shift where the interval starts. With -i 10 -off 5 you get contours at 5, 15, 25…</p>
+      
+      
+      
+    </div><div class="field" id="opt-fl">
+      <div class="field-head"><h3 class="field-label">Fixed level</h3><code class="flag">-fl &lt;level&gt;</code></div>
+      <p class="field-help">Draw contours only at these exact values. Add the option once per level, or list several values after one -fl.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Combine with -i to add specific extra levels (e.g. sea level 0) to a regular interval.</p>
+      
+    </div><div class="field" id="opt-e">
+      <div class="field-head"><h3 class="field-label">Exponential base</h3><code class="flag">-e &lt;base&gt;</code></div>
+      <p class="field-help">Draw contours on an exponential scale: at base^1, base^2, base^3… e.g. -e 10 gives 10, 100, 1000. Useful for data spanning several orders of magnitude.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Attributes &amp; geometry</h2><div class="field" id="opt-a">
+      <div class="field-head"><h3 class="field-label">Elevation attribute name</h3><code class="flag">-a &lt;name&gt;</code></div>
+      <p class="field-help">Name of the field that stores each contour's value. Without it, lines carry no elevation attribute, so you almost always want this.</p>
+      
+      
+      
+    </div><div class="field" id="opt-p">
+      <div class="field-head"><h3 class="field-label">Polygons instead of lines</h3><code class="flag">-p</code></div>
+      <p class="field-help">Create filled polygons covering the area between two levels, instead of lines. Pair with -amin/-amax to record each band's range.</p>
+      
+      
+      
+    </div><div class="field" id="opt-amin">
+      <div class="field-head"><h3 class="field-label">Minimum attribute name</h3><code class="flag">-amin &lt;name&gt;</code></div>
+      <p class="field-help">For polygons (-p): name of the field holding the lower bound of each band.</p>
+      
+      
+      
+    </div><div class="field" id="opt-amax">
+      <div class="field-head"><h3 class="field-label">Maximum attribute name</h3><code class="flag">-amax &lt;name&gt;</code></div>
+      <p class="field-help">For polygons (-p): name of the field holding the upper bound of each band.</p>
+      
+      
+      
+    </div><div class="field" id="opt-3d">
+      <div class="field-head"><h3 class="field-label">3D geometries</h3><code class="flag">-3d</code></div>
+      <p class="field-help">Write lines with a Z coordinate equal to their elevation, so they display at height in 3D viewers.</p>
+      
+      
+      
+    </div><div class="field" id="opt-nln">
+      <div class="field-head"><h3 class="field-label">Layer name</h3><code class="flag">-nln &lt;name&gt;</code></div>
+      <p class="field-help">Name of the layer created in the output file. Defaults to &quot;contour&quot;.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Input</h2><div class="field" id="opt-b">
+      <div class="field-head"><h3 class="field-label">Input band</h3><code class="flag">-b &lt;band&gt;</code></div>
+      <p class="field-help">Which band of the raster to contour.</p>
+      
+      
+      
+    </div><div class="field" id="opt-snodata">
+      <div class="field-head"><h3 class="field-label">Input nodata value</h3><code class="flag">-snodata &lt;value&gt;</code></div>
+      <p class="field-help">Treat pixels with this value as empty, so no contours are drawn through them. Use when the file doesn't declare a nodata value itself.</p>
+      
+      
+      
+    </div><div class="field" id="opt-inodata">
+      <div class="field-head"><h3 class="field-label">Ignore nodata</h3><code class="flag">-inodata</code></div>
+      <p class="field-help">Ignore the nodata value stored in the file and treat every pixel as valid.</p>
+      
+      
+      
+    </div><div class="field" id="opt-oo">
+      <div class="field-head"><h3 class="field-label">Open option</h3><code class="flag">-oo &lt;option&gt;</code></div>
+      <p class="field-help">A format-specific setting used when opening the input, e.g. how to read a CSV's coordinate columns. Add one per setting.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Output</h2><div class="field" id="opt-of">
+      <div class="field-head"><h3 class="field-label">Output format</h3><code class="flag">-of &lt;format&gt;</code></div>
+      <p class="field-help">Which vector format (OGR driver) to write. If left out, GDAL guesses from the output file extension.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>GeoPackage (GPKG) is a safe modern default; use ESRI Shapefile only when another tool insists on it.</p>
+      
+    </div><div class="field" id="opt-lco">
+      <div class="field-head"><h3 class="field-label">Layer creation option</h3><code class="flag">-lco &lt;option&gt;</code></div>
+      <p class="field-help">A format-specific setting for the output vector layer, e.g. the geometry column name or spatial index. Add one per setting.</p>
+      
+      
+      
+    </div><div class="field" id="opt-dsco">
+      <div class="field-head"><h3 class="field-label">Dataset creation option</h3><code class="flag">-dsco &lt;option&gt;</code></div>
+      <p class="field-help">A format-specific setting for the output vector file as a whole (rather than one layer). Add one per setting.</p>
+      
+      
+      
+    </div><div class="field" id="opt-co">
+      <div class="field-head"><h3 class="field-label">Creation option</h3><code class="flag">-co &lt;option&gt;</code></div>
+      <p class="field-help">A format-specific setting for the output file. For vector formats, -dsco and -lco are usually what you want.</p>
+      
+      
+      
+    </div><div class="field" id="opt-gt">
+      <div class="field-head"><h3 class="field-label">Features per transaction</h3><code class="flag">-gt &lt;n&gt;</code></div>
+      <p class="field-help">How many features to write per database transaction. Bigger numbers are faster for GeoPackage/PostGIS; 'unlimited' writes everything in one transaction.</p>
+      
+      
+      
+    </div><div class="field" id="opt-q">
+      <div class="field-head"><h3 class="field-label">Quiet</h3><code class="flag" title="Also written --quiet">-q</code></div>
+      <p class="field-help">Don't print the progress bar or routine messages. Handy in scripts and batch jobs.</p>
+      
+      
+      <p class="field-gdal">Also written <code>--quiet</code>.</p>
+    </div></section><section class="group" data-expanded="true"><h2>General</h2><div class="field" id="opt-config">
+      <div class="field-head"><h3 class="field-label">Configuration option</h3><code class="flag">--config &lt;key=value&gt;</code></div>
+      <p class="field-help">Sets a GDAL configuration option for this run only, as KEY=VALUE. Used to tune caching, networking and driver behaviour.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>GDAL_CACHEMAX=1024 gives GDAL 1 GB of block cache. GDAL_NUM_THREADS=ALL_CPUS lets compression use every core. Older GDAL (before 3.8) writes this as --config KEY VALUE.</p>
+      
+    </div></section>
+    </section>
+    <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related</h2>
+      <h3>How-to guides using gdal_contour</h3><ul><li><a href="how-to/draw-contour-lines-every-10-m/">Draw contour lines every 10 m</a></li></ul>
+      <h3>In the new gdal CLI</h3><ul><li><a href="gdal-raster-contour/"><code>gdal raster contour</code>: Make contour lines from elevation</a></li></ul>
+      <h3>Similar tools</h3><ul><li><a href="gdaldem/"><code>gdaldem</code>: Terrain analysis (hillshade, slope…)</a></li><li><a href="gdal_viewshed/"><code>gdal_viewshed</code>: Line-of-sight visibility</a></li></ul>
+    </section>
+    <footer class="site-foot">
+      <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" rel="noopener">GDAL</a> is the work of its many contributors.</p>
+      <p><a href="tools/">All GDAL tools and commands</a> · <a href="how-to/">GDAL how-to guides</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">Source on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" rel="noopener">Improve an explanation</a></p>
+    </footer>
+    </main>
+
+    <aside class="dock" aria-label="Your command"></aside>
+  </div>
+
+  <dialog class="paste-dialog" aria-labelledby="paste-title">
+    <form method="dialog" class="paste-form">
+      <h2 id="paste-title">Read a command</h2>
+      <p>Paste any GDAL or OGR command. It opens in the form with each part explained.</p>
+      <textarea name="cmd" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="gdalwarp -t_srs EPSG:3857 -r bilinear input.tif output.tif"></textarea>
+      <p class="paste-error" role="alert" hidden></p>
+      <div class="paste-actions">
+        <button class="text-btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="solid-btn" value="open" type="submit">Open in the form</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

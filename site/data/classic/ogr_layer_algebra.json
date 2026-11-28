@@ -1,0 +1,389 @@
+{
+  "id": "ogr_layer_algebra.py",
+  "title": "Overlay two vector layers",
+  "category": "analysis",
+  "summary": "Performs GIS overlay operations — union, intersection, clip, erase, identity, update, symmetric difference — between an input layer and a method layer.",
+  "about": "ogr_layer_algebra.py takes two polygon (or line/point) layers and combines them geometrically, like the overlay tools in a desktop GIS. For example Intersection keeps only the areas covered by both layers, Erase removes the method layer's areas from the input, and Clip cuts the input to the method layer's outline. Attributes from both layers can be carried into the result.\n\nAll datasets are passed as named options (-input_ds, -method_ds, -output_ds) and the operation name is written as a plain word. It can be slow on large layers; for a simple clip, ogr2ogr -clipsrc is often quicker. The modern equivalent is gdal vector layer-algebra.",
+  "docs": "https://gdal.org/programs/ogr_layer_algebra.html",
+  "modern": "gdal vector layer-algebra",
+  "since": null,
+  "python": true,
+  "positionals": [
+    {
+      "name": "operation",
+      "label": "Operation",
+      "kind": "value",
+      "required": true,
+      "repeat": false,
+      "placeholder": "Intersection",
+      "help": "Which overlay to perform. One of: Union (everything from both layers, split where they overlap), Intersection (only areas in both), SymDifference (areas in one layer but not both), Identity (the input, split by the method layer), Update (the input with the method layer's features pasted over it), Clip (the input cut to the method layer's outline, input attributes only), Erase (the input with the method layer's areas removed).",
+      "choices": [
+        "Union",
+        "Intersection",
+        "SymDifference",
+        "Identity",
+        "Update",
+        "Clip",
+        "Erase"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "title": "Layers",
+      "options": [
+        {
+          "flag": "-input_ds",
+          "aliases": [],
+          "label": "Input dataset",
+          "help": "The dataset containing the main (input) layer. Required.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "path",
+              "type": "file",
+              "placeholder": "parcels.gpkg"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-input_ds parcels.gpkg"
+        },
+        {
+          "flag": "-input_lyr",
+          "aliases": [],
+          "label": "Input layer",
+          "help": "Which layer of the input dataset to use. Defaults to the first layer.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "name",
+              "type": "string",
+              "placeholder": "parcels"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-input_lyr parcels"
+        },
+        {
+          "flag": "-method_ds",
+          "aliases": [],
+          "label": "Method dataset",
+          "help": "The dataset containing the layer the input is combined with (e.g. the clip or erase shapes). Required.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "path",
+              "type": "file",
+              "placeholder": "floodzone.gpkg"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-method_ds floodzone.gpkg"
+        },
+        {
+          "flag": "-method_lyr",
+          "aliases": [],
+          "label": "Method layer",
+          "help": "Which layer of the method dataset to use. Defaults to the first layer.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "name",
+              "type": "string",
+              "placeholder": "floodzone"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-method_lyr floodzone"
+        },
+        {
+          "flag": "-output_ds",
+          "aliases": [],
+          "label": "Output dataset",
+          "help": "Where to write the result. Required. If it exists, the result is added as a new layer.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "path",
+              "type": "file",
+              "placeholder": "result.gpkg"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-output_ds result.gpkg"
+        },
+        {
+          "flag": "-output_lyr",
+          "aliases": [],
+          "label": "Output layer name",
+          "help": "Name of the result layer. Defaults to the operation name.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "name",
+              "type": "string",
+              "placeholder": "parcels_in_floodzone"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-output_lyr parcels_flood"
+        },
+        {
+          "flag": "-overwrite",
+          "aliases": [],
+          "label": "Overwrite output layer",
+          "help": "Replace the output layer if it already exists.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-overwrite"
+        }
+      ]
+    },
+    {
+      "title": "Attributes",
+      "options": [
+        {
+          "flag": "-input_fields",
+          "aliases": [],
+          "label": "Input fields to keep",
+          "help": "Which attribute fields from the input layer go into the result: ALL (default), NONE, or a comma-separated list.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "fields",
+              "type": "string",
+              "placeholder": "ALL"
+            }
+          ],
+          "default": "ALL",
+          "conflicts": [],
+          "example": "-input_fields parcel_id,owner"
+        },
+        {
+          "flag": "-method_fields",
+          "aliases": [],
+          "label": "Method fields to keep",
+          "help": "Which attribute fields from the method layer go into the result: ALL, NONE, or a comma-separated list. Default ALL, except NONE for Update, Clip and Erase.",
+          "tip": "If both -input_fields and -method_fields are NONE, all fields are added anyway.",
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "fields",
+              "type": "string",
+              "placeholder": "ALL"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-method_fields zone_class"
+        },
+        {
+          "flag": "-opt",
+          "aliases": [],
+          "label": "Operation option",
+          "help": "Fine-tune the overlay, as NAME=VALUE.",
+          "tip": "Options: SKIP_FAILURES=YES (carry on past geometry errors), PROMOTE_TO_MULTI=YES (write multi-part types), INPUT_PREFIX=in_ / METHOD_PREFIX=m_ (prefix field names to avoid clashes), KEEP_LOWER_DIMENSION_GEOMETRIES=NO (drop lines/points from polygon results), USE_PREPARED_GEOMETRIES=NO, PRETEST_CONTAINMENT=YES.",
+          "essential": true,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "placeholder": "NAME=VALUE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-opt PROMOTE_TO_MULTI=YES"
+        }
+      ]
+    },
+    {
+      "title": "Output format",
+      "options": [
+        {
+          "flag": "-f",
+          "aliases": [],
+          "label": "Output format",
+          "help": "Which format writes the output. Defaults to ESRI Shapefile.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "vector"
+            }
+          ],
+          "default": "ESRI Shapefile",
+          "conflicts": [],
+          "example": "-f GPKG"
+        },
+        {
+          "flag": "-dsco",
+          "aliases": [],
+          "label": "Dataset creation option",
+          "help": "Format-specific setting for a new output dataset, as NAME=VALUE.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "creation",
+              "placeholder": "NAME=VALUE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-dsco SPATIALITE=YES"
+        },
+        {
+          "flag": "-lco",
+          "aliases": [],
+          "label": "Layer creation option",
+          "help": "Format-specific setting for the output layer, as NAME=VALUE.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "layer-creation",
+              "placeholder": "NAME=VALUE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-lco SPATIAL_INDEX=YES"
+        },
+        {
+          "flag": "-nlt",
+          "aliases": [],
+          "label": "Geometry type",
+          "help": "Geometry type of the output layer. By default it is taken from the input layer.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "type",
+              "type": "enum",
+              "choices": [
+                "GEOMETRY",
+                "NONE",
+                "POINT",
+                "LINESTRING",
+                "POLYGON",
+                "GEOMETRYCOLLECTION",
+                "MULTIPOINT",
+                "MULTILINESTRING",
+                "MULTIPOLYGON",
+                "GEOMETRY25D",
+                "POINT25D",
+                "LINESTRING25D",
+                "POLYGON25D",
+                "GEOMETRYCOLLECTION25D",
+                "MULTIPOINT25D",
+                "MULTILINESTRING25D",
+                "MULTIPOLYGON25D"
+              ],
+              "choiceHelp": {
+                "GEOMETRY": "Any geometry type.",
+                "NONE": "No geometry (attribute table only).",
+                "MULTIPOLYGON": "Multi-polygons — a safe choice for polygon overlays, which often produce multi-parts."
+              }
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-nlt MULTIPOLYGON"
+        },
+        {
+          "flag": "-a_srs",
+          "aliases": [],
+          "label": "Assign CRS",
+          "help": "Coordinate system to label the output layer with. Both layers should already be in the same coordinate system — this does not reproject.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "placeholder": "EPSG:26918"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-a_srs EPSG:26918"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "-quiet"
+          ],
+          "label": "Quiet",
+          "help": "Don't print the progress bar.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "Clip roads to a study area",
+      "why": "Keeps only the parts of the roads that fall inside the boundary polygon.",
+      "cmd": "ogr_layer_algebra.py Clip -input_ds roads.shp -method_ds boundary.shp -output_ds roads_clipped.shp"
+    },
+    {
+      "title": "Find the parts of parcels inside a flood zone",
+      "why": "Intersection cuts parcels where they overlap the flood zone and keeps chosen attributes from both layers (-nlt POLYGON tells the shapefile what it will hold).",
+      "cmd": "ogr_layer_algebra.py Intersection -input_ds parcels.shp -method_ds floodzone.shp -output_ds parcels_flooded.shp -nlt POLYGON -input_fields pin,owner -method_fields zone,risk"
+    },
+    {
+      "title": "Remove flood-zone areas from parcels",
+      "why": "Erase subtracts the flood zone from every parcel, leaving only the land outside it.",
+      "cmd": "ogr_layer_algebra.py Erase -input_ds parcels.shp -method_ds floodzone.shp -output_ds parcels_dry.shp"
+    },
+    {
+      "title": "Overlay parcels and flood zones into a GeoPackage",
+      "why": "Union keeps every piece of both layers, split where they overlap, saved as a named layer in which every shape is a multipolygon.",
+      "cmd": "ogr_layer_algebra.py Union -input_ds parcels.shp -method_ds floodzone.shp -output_ds analysis.gpkg -output_lyr parcels_flood -f GPKG -nlt MULTIPOLYGON -opt PROMOTE_TO_MULTI=YES"
+    }
+  ]
+}

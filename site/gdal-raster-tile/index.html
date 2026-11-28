@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <title>gdal raster tile examples: Cut a raster into map tiles</title>
+  <meta name="description" content="Generate tiles in separate files from a raster dataset. 4 tested examples, 36 options explained.">
+  <link rel="canonical" href="https://capitalcoders.ca/gdal/gdal-raster-tile/">
+  <meta name="theme-color" content="#edf1ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121c21" media="(prefers-color-scheme: dark)">
+  <meta property="og:site_name" content="GDAL Command Studio">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="gdal raster tile examples: Cut a raster into map tiles">
+  <meta property="og:description" content="Generate tiles in separate files from a raster dataset. 4 tested examples, 36 options explained.">
+  <meta property="og:url" content="https://capitalcoders.ca/gdal/gdal-raster-tile/">
+  <meta property="og:image" content="https://capitalcoders.ca/gdal/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="modulepreload" href="assets/js/app.js">
+  <script>
+    (function () {
+      var t = localStorage.getItem('gcs-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"gdal raster tile: Cut a raster into map tiles","description":"Generate tiles in separate files from a raster dataset.","url":"https://capitalcoders.ca/gdal/gdal-raster-tile/","dateModified":"2026-11-28","inLanguage":"en","isPartOf":{"@id":"https://capitalcoders.ca/gdal/#website"},"about":{"@type":"SoftwareApplication","name":"GDAL","url":"https://gdal.org","applicationCategory":"GIS software"},"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GDAL Command Studio","item":"https://capitalcoders.ca/gdal/"},{"@type":"ListItem","position":2,"name":"New gdal CLI","item":"https://capitalcoders.ca/gdal/tools/"},{"@type":"ListItem","position":3,"name":"gdal raster tile","item":"https://capitalcoders.ca/gdal/gdal-raster-tile/"}]}]}</script>
+</head>
+<body data-view="tool">
+  <a class="skip" href="/gdal/gdal-raster-tile/#main">Skip to the content</a>
+  <header class="topbar">
+    <button class="icon-btn rail-toggle" type="button" aria-controls="rail" aria-expanded="false" title="Show tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Tools</span>
+    </button>
+    <a class="wordmark" href="./">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 22c4-6 8-2 12-8s9-4 12-8" />
+        <path d="M4 27c5-5 9-1 13-6s8-3 11-6" />
+        <path d="M4 17c3-5 7-3 10-8s7-4 10-5" />
+      </svg>
+      <span>GDAL <b>Command Studio</b></span>
+    </a>
+    <nav class="top-actions" aria-label="Site">
+      <a class="text-btn" href="how-to/">Guides</a>
+      <a class="text-btn" href="tools/">All tools</a>
+      <button class="text-btn" type="button" data-action="paste">Paste a command</button>
+      <a class="text-btn" href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      <button class="icon-btn" type="button" data-action="theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <span class="sr-only">Switch theme</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Tools">
+      <nav class="rail-nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="how-to/">How-to guides</a>
+        <a href="tools/">All tools</a>
+        <button type="button" data-action="paste">Paste a command</button>
+        <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      </nav>
+      <div class="catalog-switch" role="tablist" aria-label="Which commands">
+        <button role="tab" type="button" data-catalog="classic" aria-selected="false">Classic tools</button>
+        <button role="tab" type="button" data-catalog="modern" aria-selected="true">New <code>gdal</code> CLI</button>
+      </div>
+      <label class="rail-search">
+        <span class="sr-only">Find a tool</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" placeholder="Find a tool" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <kbd>/</kbd>
+      </label>
+      <nav class="rail-list" aria-label="Tool list"><section><h2>Any dataset</h2><ul><li><a href="gdal-dataset-check/"><span class="rail-title">Check a dataset for read errors</span><code>dataset check</code></a></li><li><a href="gdal-dataset-copy/"><span class="rail-title">Copy a dataset with all its files</span><code>dataset copy</code></a></li><li><a href="gdal-dataset-delete/"><span class="rail-title">Delete a dataset and its files</span><code>dataset delete</code></a></li><li><a href="gdal-dataset-identify/"><span class="rail-title">Identify file formats</span><code>dataset identify</code></a></li><li><a href="gdal-dataset-rename/"><span class="rail-title">Rename a dataset with all its files</span><code>dataset rename</code></a></li></ul></section><section><h2>Raster</h2><ul><li><a href="gdal-raster-as-features/"><span class="rail-title">Turn pixels into points or polygons</span><code>raster as-features</code></a></li><li><a href="gdal-raster-aspect/"><span class="rail-title">Make an aspect map</span><code>raster aspect</code></a></li><li><a href="gdal-raster-blend/"><span class="rail-title">Blend two rasters together</span><code>raster blend</code></a></li><li><a href="gdal-raster-calc/"><span class="rail-title">Calculate new pixel values (raster algebra)</span><code>raster calc</code></a></li><li><a href="gdal-raster-clean-collar/"><span class="rail-title">Clean scanned or compressed image borders</span><code>raster clean-collar</code></a></li><li><a href="gdal-raster-clip/"><span class="rail-title">Clip a raster</span><code>raster clip</code></a></li><li><a href="gdal-raster-color-map/"><span class="rail-title">Colourize a single-band raster</span><code>raster color-map</code></a></li><li><a href="gdal-raster-compare/"><span class="rail-title">Compare two rasters</span><code>raster compare</code></a></li><li><a href="gdal-raster-contour/"><span class="rail-title">Make contour lines from elevation</span><code>raster contour</code></a></li><li><a href="gdal-raster-convert/"><span class="rail-title">Convert a raster to another format</span><code>raster convert</code></a></li><li><a href="gdal-raster-create/"><span class="rail-title">Create a new raster</span><code>raster create</code></a></li><li><a href="gdal-raster-edit/"><span class="rail-title">Edit raster properties in place</span><code>raster edit</code></a></li><li><a href="gdal-raster-fill-nodata/"><span class="rail-title">Fill nodata holes</span><code>raster fill-nodata</code></a></li><li><a href="gdal-raster-footprint/"><span class="rail-title">Outline the data area of a raster</span><code>raster footprint</code></a></li><li><a href="gdal-raster-hillshade/"><span class="rail-title">Make a shaded relief (hillshade)</span><code>raster hillshade</code></a></li><li><a href="gdal-raster-index/"><span class="rail-title">Create an index of raster files</span><code>raster index</code></a></li><li><a href="gdal-raster-info/"><span class="rail-title">Inspect a raster</span><code>raster info</code></a></li><li><a href="gdal-raster-mosaic/"><span class="rail-title">Mosaic rasters into one</span><code>raster mosaic</code></a></li><li><a href="gdal-raster-neighbors/"><span class="rail-title">Focal statistics and filters</span><code>raster neighbors</code></a></li><li><a href="gdal-raster-nodata-to-alpha/"><span class="rail-title">Turn nodata into transparency</span><code>raster nodata-to-alpha</code></a></li><li><a href="gdal-raster-overview-add/"><span class="rail-title">Add overviews (pyramids)</span><code>raster overview add</code></a></li><li><a href="gdal-raster-overview-delete/"><span class="rail-title">Remove overviews</span><code>raster overview delete</code></a></li><li><a href="gdal-raster-overview-refresh/"><span class="rail-title">Refresh overviews</span><code>raster overview refresh</code></a></li><li><a href="gdal-raster-pansharpen/"><span class="rail-title">Pansharpen imagery</span><code>raster pansharpen</code></a></li><li><a href="gdal-raster-pixel-info/"><span class="rail-title">Read pixel values at locations</span><code>raster pixel-info</code></a></li><li><a href="gdal-raster-polygonize/"><span class="rail-title">Turn raster regions into polygons</span><code>raster polygonize</code></a></li><li><a href="gdal-raster-proximity/"><span class="rail-title">Make a distance map</span><code>raster proximity</code></a></li><li><a href="gdal-raster-reclassify/"><span class="rail-title">Reclassify raster values</span><code>raster reclassify</code></a></li><li><a href="gdal-raster-reproject/"><span class="rail-title">Reproject a raster</span><code>raster reproject</code></a></li><li><a href="gdal-raster-resize/"><span class="rail-title">Resize a raster</span><code>raster resize</code></a></li><li><a href="gdal-raster-rgb-to-palette/"><span class="rail-title">Convert RGB to a palette image</span><code>raster rgb-to-palette</code></a></li><li><a href="gdal-raster-roughness/"><span class="rail-title">Make a roughness map</span><code>raster roughness</code></a></li><li><a href="gdal-raster-scale/"><span class="rail-title">Rescale pixel values</span><code>raster scale</code></a></li><li><a href="gdal-raster-select/"><span class="rail-title">Select or reorder bands</span><code>raster select</code></a></li><li><a href="gdal-raster-set-type/"><span class="rail-title">Change the pixel data type</span><code>raster set-type</code></a></li><li><a href="gdal-raster-sieve/"><span class="rail-title">Remove small patches (sieve)</span><code>raster sieve</code></a></li><li><a href="gdal-raster-slope/"><span class="rail-title">Make a slope map</span><code>raster slope</code></a></li><li><a href="gdal-raster-stack/"><span class="rail-title">Stack rasters as bands</span><code>raster stack</code></a></li><li><a href="gdal-raster-tile/" aria-current="page"><span class="rail-title">Cut a raster into map tiles</span><code>raster tile</code></a></li><li><a href="gdal-raster-tpi/"><span class="rail-title">Make a topographic position index</span><code>raster tpi</code></a></li><li><a href="gdal-raster-tri/"><span class="rail-title">Make a terrain ruggedness index</span><code>raster tri</code></a></li><li><a href="gdal-raster-unscale/"><span class="rail-title">Apply stored scale and offset</span><code>raster unscale</code></a></li><li><a href="gdal-raster-update/"><span class="rail-title">Update a raster with another</span><code>raster update</code></a></li><li><a href="gdal-raster-viewshed/"><span class="rail-title">Compute a viewshed</span><code>raster viewshed</code></a></li><li><a href="gdal-raster-zonal-stats/"><span class="rail-title">Summarize a raster by zones</span><code>raster zonal-stats</code></a></li></ul></section><section><h2>Vector</h2><ul><li><a href="gdal-vector-buffer/"><span class="rail-title">Buffer geometries</span><code>vector buffer</code></a></li><li><a href="gdal-vector-check-coverage/"><span class="rail-title">Check a polygon coverage</span><code>vector check-coverage</code></a></li><li><a href="gdal-vector-check-geometry/"><span class="rail-title">Find invalid geometries</span><code>vector check-geometry</code></a></li><li><a href="gdal-vector-clean-coverage/"><span class="rail-title">Fix gaps and overlaps in polygons</span><code>vector clean-coverage</code></a></li><li><a href="gdal-vector-clip/"><span class="rail-title">Clip vector data</span><code>vector clip</code></a></li><li><a href="gdal-vector-combine/"><span class="rail-title">Combine features into multi-geometries</span><code>vector combine</code></a></li><li><a href="gdal-vector-concat/"><span class="rail-title">Merge vector files into one</span><code>vector concat</code></a></li><li><a href="gdal-vector-concave-hull/"><span class="rail-title">Concave hull around geometries</span><code>vector concave-hull</code></a></li><li><a href="gdal-vector-convert/"><span class="rail-title">Convert vector data to another format</span><code>vector convert</code></a></li><li><a href="gdal-vector-convex-hull/"><span class="rail-title">Convex hull around geometries</span><code>vector convex-hull</code></a></li><li><a href="gdal-vector-create/"><span class="rail-title">Create an empty vector layer</span><code>vector create</code></a></li><li><a href="gdal-vector-dissolve/"><span class="rail-title">Dissolve internal boundaries</span><code>vector dissolve</code></a></li><li><a href="gdal-vector-edit/"><span class="rail-title">Edit vector layer properties</span><code>vector edit</code></a></li><li><a href="gdal-vector-explode-collections/"><span class="rail-title">Split multi-part features</span><code>vector explode-collections</code></a></li><li><a href="gdal-vector-export-schema/"><span class="rail-title">Export a layer's schema</span><code>vector export-schema</code></a></li><li><a href="gdal-vector-filter/"><span class="rail-title">Filter features</span><code>vector filter</code></a></li><li><a href="gdal-vector-grid-average/"><span class="rail-title">Grid points by moving average</span><code>vector grid average</code></a></li><li><a href="gdal-vector-grid-average-distance/"><span class="rail-title">Grid points by average distance</span><code>vector grid average-distance</code></a></li><li><a href="gdal-vector-grid-average-distance-points/"><span class="rail-title">Grid points by distance between points</span><code>vector grid average-distance-points</code></a></li><li><a href="gdal-vector-grid-count/"><span class="rail-title">Count points per grid cell</span><code>vector grid count</code></a></li><li><a href="gdal-vector-grid-invdist/"><span class="rail-title">Interpolate points by inverse distance</span><code>vector grid invdist</code></a></li><li><a href="gdal-vector-grid-invdistnn/"><span class="rail-title">Interpolate by inverse distance (nearest points)</span><code>vector grid invdistnn</code></a></li><li><a href="gdal-vector-grid-linear/"><span class="rail-title">Interpolate points linearly (triangulation)</span><code>vector grid linear</code></a></li><li><a href="gdal-vector-grid-maximum/"><span class="rail-title">Grid points by maximum value</span><code>vector grid maximum</code></a></li><li><a href="gdal-vector-grid-minimum/"><span class="rail-title">Grid points by minimum value</span><code>vector grid minimum</code></a></li><li><a href="gdal-vector-grid-nearest/"><span class="rail-title">Grid points by nearest neighbour</span><code>vector grid nearest</code></a></li><li><a href="gdal-vector-grid-range/"><span class="rail-title">Grid points by value range</span><code>vector grid range</code></a></li><li><a href="gdal-vector-index/"><span class="rail-title">Create an index of vector files</span><code>vector index</code></a></li><li><a href="gdal-vector-info/"><span class="rail-title">Inspect vector data</span><code>vector info</code></a></li><li><a href="gdal-vector-layer-algebra/"><span class="rail-title">Overlay two layers</span><code>vector layer-algebra</code></a></li><li><a href="gdal-vector-make-point/"><span class="rail-title">Make points from coordinate fields</span><code>vector make-point</code></a></li><li><a href="gdal-vector-make-valid/"><span class="rail-title">Repair invalid geometries</span><code>vector make-valid</code></a></li><li><a href="gdal-vector-partition/"><span class="rail-title">Split vector data into files by field</span><code>vector partition</code></a></li><li><a href="gdal-vector-rasterize/"><span class="rail-title">Burn vector data into a raster</span><code>vector rasterize</code></a></li><li><a href="gdal-vector-rename-layer/"><span class="rail-title">Rename layers</span><code>vector rename-layer</code></a></li><li><a href="gdal-vector-reproject/"><span class="rail-title">Reproject vector data</span><code>vector reproject</code></a></li><li><a href="gdal-vector-segmentize/"><span class="rail-title">Add vertices along lines</span><code>vector segmentize</code></a></li><li><a href="gdal-vector-select/"><span class="rail-title">Keep or drop fields</span><code>vector select</code></a></li><li><a href="gdal-vector-set-field-type/"><span class="rail-title">Change field types</span><code>vector set-field-type</code></a></li><li><a href="gdal-vector-set-geom-type/"><span class="rail-title">Change geometry types</span><code>vector set-geom-type</code></a></li><li><a href="gdal-vector-simplify/"><span class="rail-title">Simplify geometries</span><code>vector simplify</code></a></li><li><a href="gdal-vector-simplify-coverage/"><span class="rail-title">Simplify neighbouring polygons</span><code>vector simplify-coverage</code></a></li><li><a href="gdal-vector-sort/"><span class="rail-title">Sort features spatially</span><code>vector sort</code></a></li><li><a href="gdal-vector-sql/"><span class="rail-title">Query vector data with SQL</span><code>vector sql</code></a></li><li><a href="gdal-vector-swap-xy/"><span class="rail-title">Swap X and Y coordinates</span><code>vector swap-xy</code></a></li><li><a href="gdal-vector-update/"><span class="rail-title">Update a vector dataset</span><code>vector update</code></a></li></ul></section><section><h2>Multidimensional</h2><ul><li><a href="gdal-mdim-convert/"><span class="rail-title">Convert a multidimensional dataset</span><code>mdim convert</code></a></li><li><a href="gdal-mdim-info/"><span class="rail-title">Inspect a multidimensional dataset</span><code>mdim info</code></a></li><li><a href="gdal-mdim-mosaic/"><span class="rail-title">Mosaic multidimensional datasets</span><code>mdim mosaic</code></a></li></ul></section><section><h2>Driver utilities</h2><ul><li><a href="gdal-driver-cog-validate/"><span class="rail-title">Check a Cloud Optimized GeoTIFF</span><code>driver cog validate</code></a></li><li><a href="gdal-driver-gpkg-repack/"><span class="rail-title">Compact a GeoPackage</span><code>driver gpkg repack</code></a></li><li><a href="gdal-driver-gpkg-validate/"><span class="rail-title">Check a GeoPackage against the standard</span><code>driver gpkg validate</code></a></li><li><a href="gdal-driver-gti-create/"><span class="rail-title">Create a GTI tile index</span><code>driver gti create</code></a></li><li><a href="gdal-driver-openfilegdb-repack/"><span class="rail-title">Compact a File Geodatabase</span><code>driver openfilegdb repack</code></a></li><li><a href="gdal-driver-parquet-create-metadata-file/"><span class="rail-title">Create a Parquet _metadata file</span><code>driver parquet create-metadata-file</code></a></li><li><a href="gdal-driver-pdf-list-layers/"><span class="rail-title">List layers in a geospatial PDF</span><code>driver pdf list-layers</code></a></li><li><a href="gdal-driver-rpftoc-create/"><span class="rail-title">Create an A.TOC index for CADRG</span><code>driver rpftoc create</code></a></li></ul></section><section><h2>Virtual file systems</h2><ul><li><a href="gdal-vsi-copy/"><span class="rail-title">Copy files (local or cloud)</span><code>vsi copy</code></a></li><li><a href="gdal-vsi-delete/"><span class="rail-title">Delete files (local or cloud)</span><code>vsi delete</code></a></li><li><a href="gdal-vsi-list/"><span class="rail-title">List files (local or cloud)</span><code>vsi list</code></a></li><li><a href="gdal-vsi-move/"><span class="rail-title">Move or rename files (local or cloud)</span><code>vsi move</code></a></li><li><a href="gdal-vsi-sozip-create/"><span class="rail-title">Create a seek-optimized zip</span><code>vsi sozip create</code></a></li><li><a href="gdal-vsi-sozip-list/"><span class="rail-title">List zip contents with SOZip info</span><code>vsi sozip list</code></a></li><li><a href="gdal-vsi-sozip-optimize/"><span class="rail-title">Make an existing zip seek-optimized</span><code>vsi sozip optimize</code></a></li><li><a href="gdal-vsi-sozip-validate/"><span class="rail-title">Check a seek-optimized zip</span><code>vsi sozip validate</code></a></li><li><a href="gdal-vsi-sync/"><span class="rail-title">Synchronize folders (local or cloud)</span><code>vsi sync</code></a></li></ul></section></nav>
+      <p class="rail-foot">32 classic tools and 116 <code>gdal</code> commands, from GDAL 3.13.3.</p>
+    </aside>
+    <div class="rail-backdrop" hidden></div>
+
+    <main id="main" class="main" tabindex="-1">
+<header class="tool-head">
+      <p class="tool-kind">New gdal CLI · Raster</p>
+      <h1><code class="h1-prog">gdal raster tile</code><span class="h1-title">Cut a raster into map tiles</span></h1>
+      
+      <p class="tool-summary">Generate tiles in separate files from a raster dataset.</p>
+      <details class="tool-about"><summary>When to use it</summary><p>Cuts a raster into a folder of small image tiles (z/x/y) for web maps such as Leaflet or OpenLayers, at a range of zoom levels. It reprojects to the chosen tiling scheme and can write ready-made HTML viewers. For a single file that serves tiles, consider a COG, MBTiles or PMTiles via 'gdal raster convert'.</p></details>
+      <p class="tool-links"><a href="https://gdal.org/programs/gdal_raster_tile.html" rel="noopener">GDAL documentation</a><a href="gdal2tiles.py/">Classic equivalent: gdal2tiles.py</a></p>
+    </header>
+    <details class="examples" open>
+      <summary><h2>gdal raster tile examples</h2><span class="examples-count">4 to try</span></summary>
+      <p class="examples-note">Choose one to load it into the form, then change the file names to your own.</p>
+      <ul class="examples-list"><li><a href="gdal-raster-tile/?cmd=gdal%20raster%20tile%20rgb.tif%20tiles_out" data-example="gdal raster tile rgb.tif tiles_out"><span class="example-title">Make web map tiles</span><span class="example-why">Cuts a raster into small PNG tiles that web maps like Leaflet can load.</span><code class="example-cmd"><span class="tok tok-program">gdal</span> <span class="tok tok-program">raster</span> <span class="tok tok-program">tile</span> <span class="tok tok-input">rgb.tif</span> <span class="tok tok-value">tiles_out</span></code></a></li><li><a href="gdal-raster-tile/?cmd=gdal%20raster%20tile%20--min-zoom%2012%20--max-zoom%2015%20rgb.tif%20tiles_out" data-example="gdal raster tile --min-zoom 12 --max-zoom 15 rgb.tif tiles_out"><span class="example-title">Make tiles for chosen zoom levels</span><span class="example-why">Limits the zoom range so you only build the levels your map needs.</span><code class="example-cmd"><span class="tok tok-program">gdal</span> <span class="tok tok-program">raster</span> <span class="tok tok-program">tile</span> <span class="tok tok-flag">--min-zoom</span> <span class="tok tok-value">12</span> <span class="tok tok-flag">--max-zoom</span> <span class="tok tok-value">15</span> <span class="tok tok-input">rgb.tif</span> <span class="tok tok-value">tiles_out</span></code></a></li><li><a href="gdal-raster-tile/?cmd=gdal%20raster%20tile%20--min-zoom%2012%20--max-zoom%2014%20--output-format%20WEBP%20--webviewer%20leaflet%20--title%20%22Study%20area%22%20rgb.tif%20tiles_webp" data-example="gdal raster tile --min-zoom 12 --max-zoom 14 --output-format WEBP --webviewer leaflet --title &quot;Study area&quot; rgb.tif tiles_webp"><span class="example-title">Make WebP tiles with a Leaflet viewer</span><span class="example-why">WebP tiles are smaller, and the generated HTML page lets you check the result in a browser.</span><code class="example-cmd"><span class="tok tok-program">gdal</span> <span class="tok tok-program">raster</span> <span class="tok tok-program">tile</span> <span class="tok tok-flag">--output-format</span> <span class="tok tok-value">WEBP</span> <span class="tok tok-flag">--min-zoom</span> <span class="tok tok-value">12</span> <span class="tok tok-flag">--max-zoom</span> <span class="tok tok-value">14</span> <span class="tok tok-flag">--webviewer</span> <span class="tok tok-value">leaflet</span> <span class="tok tok-flag">--title</span> <span class="tok tok-value">'Study area'</span> <span class="tok tok-input">rgb.tif</span> <span class="tok tok-value">tiles_webp</span></code></a></li><li><a href="gdal-raster-tile/?cmd=gdal%20raster%20tile%20--tiling-scheme%20WorldCRS84Quad%20--convention%20tms%20--min-zoom%2010%20--max-zoom%2012%20--resampling%20bilinear%20ortho_wgs84.tif%20tiles_tms" data-example="gdal raster tile --tiling-scheme WorldCRS84Quad --convention tms --min-zoom 10 --max-zoom 12 --resampling bilinear ortho_wgs84.tif tiles_tms"><span class="example-title">Make TMS tiles in a geographic grid</span><span class="example-why">Uses the latitude/longitude tiling scheme and TMS row numbering expected by some older servers.</span><code class="example-cmd"><span class="tok tok-program">gdal</span> <span class="tok tok-program">raster</span> <span class="tok tok-program">tile</span> <span class="tok tok-flag">--tiling-scheme</span> <span class="tok tok-value">WorldCRS84Quad</span> <span class="tok tok-flag">--min-zoom</span> <span class="tok tok-value">10</span> <span class="tok tok-flag">--max-zoom</span> <span class="tok tok-value">12</span> <span class="tok tok-flag">--resampling</span> <span class="tok tok-value">bilinear</span> <span class="tok tok-flag">--convention</span> <span class="tok tok-value">tms</span> <span class="tok tok-input">ortho_wgs84.tif</span> <span class="tok tok-value">tiles_tms</span></code></a></li></ul>
+    </details>
+    <section class="ref" aria-labelledby="ref-h">
+      <h2 id="ref-h">gdal raster tile options</h2>
+      <p class="ref-intro">36 options, each explained below. Usage:</p>
+      <pre class="usage"><code>gdal raster tile [options] &lt;input&gt; &lt;output&gt;</code></pre>
+      <section class="group" data-expanded="true"><h2>Inputs &amp; outputs</h2><div class="field field-input" id="opt-pos-input">
+      <div class="field-head"><h3 class="field-label">Input</h3><code class="flag" title="Also written -i, --dataset">input</code><span class="req">Required</span></div>
+      <p class="field-help">The file (or files) to read. Any format GDAL understands works: a local path, a URL prefixed with /vsicurl/, a file inside a zip via /vsizip/, or a database connection string.</p>
+      
+      
+      <p class="field-gdal">Also written <code>-i</code>, <code>--dataset</code>.</p>
+    </div><div class="field field-value" id="opt-pos-output">
+      <div class="field-head"><h3 class="field-label">Output</h3><code class="flag" title="Also written -o">value</code><span class="req">Required</span></div>
+      <p class="field-help">Where to write the result. The format is guessed from the file extension (.tif, .gpkg, .shp, .geojson…) unless you set Output format.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>By default GDAL refuses to replace an existing file; tick Overwrite to allow it.</p>
+      <p class="field-gdal">Also written <code>-o</code>.</p>
+    </div></section><section class="group" data-expanded="true"><h2>Options</h2><div class="field" id="opt-output-format">
+      <div class="field-head"><h3 class="field-label">Output format</h3><code class="flag" title="Also written -f, --of, --format">--output-format &lt;output_format&gt;</code></div>
+      <p class="field-help">Image format of each tile: PNG (default, supports transparency), JPEG (smaller, no transparency) or WEBP.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>For commands that print a report, this switches between human-readable text and JSON. 'GDALG' saves the command itself as a small file that is re-run on the fly when opened.</p>
+      <p class="field-gdal">Also written <code>-f</code>, <code>--of</code>, <code>--format</code>.</p>
+    </div><div class="field" id="opt-creation-option">
+      <div class="field-head"><h3 class="field-label">Creation options</h3><code class="flag" title="Also written --co">--creation-option &lt;creation_options&gt;</code></div>
+      <p class="field-help">Format-specific KEY=VALUE settings for the new file, such as COMPRESS=DEFLATE or TILED=YES for GeoTIFF. The available keys depend on the output format.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>COMPRESS=DEFLATE (or ZSTD) with PREDICTOR=2 for integers or 3 for floats is a safe way to shrink GeoTIFFs without losing data.</p>
+      <p class="field-gdal">Also written <code>--co</code>.</p>
+    </div><div class="field" id="opt-tiling-scheme">
+      <div class="field-head"><h3 class="field-label">Tiling scheme</h3><code class="flag">--tiling-scheme &lt;tiling_scheme&gt;</code></div>
+      <p class="field-help">The grid of tiles and zoom levels to cut into.</p>
+      <ul class="ref-choices"><li><code>raster</code> Tiles in the raster's own CRS and resolution, without reprojection.</li><li><code>WebMercatorQuad</code> Standard web map tiles (Google/OSM/Leaflet) in EPSG:3857.</li><li><code>WorldCRS84Quad</code> Global longitude/latitude tiles (two tiles at zoom 0).</li><li><code>WorldMercatorWGS84Quad</code> Mercator on the WGS 84 ellipsoid (EPSG:3395).</li><li><code>GoogleCRS84Quad</code> Longitude/latitude tiles with a single square tile at zoom 0.</li><li><code>PseudoTMS_GlobalMercator</code> Legacy gdal2tiles 'mercator' profile.</li><li><code>GlobalGeodeticOriginLat270</code> Legacy gdal2tiles 'geodetic' profile.</li><li><code>LINZAntarticaMapTilegrid</code> Antarctic polar stereographic tile grid used by Land Information New Zealand.</li><li><code>APSTILE</code> Alaska Polar Stereographic tile grid.</li><li><code>CBMTILE</code> Canada Base Map tile grid (Canada Atlas Lambert, EPSG:3978).</li><li><code>NZTM2000</code> New Zealand Transverse Mercator tile grid (EPSG:2193).</li></ul>
+      
+      
+    </div><div class="field" id="opt-min-zoom">
+      <div class="field-head"><h3 class="field-label">Minimum zoom</h3><code class="flag">--min-zoom &lt;minimum_zoom&gt;</code></div>
+      <p class="field-help">The most zoomed-out level to generate. If empty, GDAL picks the level where the whole raster fits in one tile.</p>
+      
+      
+      
+    </div><div class="field" id="opt-max-zoom">
+      <div class="field-head"><h3 class="field-label">Maximum zoom</h3><code class="flag">--max-zoom &lt;maximum_zoom&gt;</code></div>
+      <p class="field-help">The most zoomed-in level to generate. If empty, GDAL picks the level closest to the raster's native resolution. Each level adds roughly 4 times as many tiles.</p>
+      
+      
+      
+    </div><div class="field" id="opt-min-x">
+      <div class="field-head"><h3 class="field-label">Minimum tile X</h3><code class="flag">--min-x &lt;minimum_tile_x&gt;</code></div>
+      <p class="field-help">Only generate tiles from this column number at the maximum zoom.</p>
+      
+      
+      
+    </div><div class="field" id="opt-max-x">
+      <div class="field-head"><h3 class="field-label">Maximum tile X</h3><code class="flag">--max-x &lt;maximum_tile_x&gt;</code></div>
+      <p class="field-help">Only generate tiles up to this column number at the maximum zoom.</p>
+      
+      
+      
+    </div><div class="field" id="opt-min-y">
+      <div class="field-head"><h3 class="field-label">Minimum tile Y</h3><code class="flag">--min-y &lt;minimum_tile_y&gt;</code></div>
+      <p class="field-help">Only generate tiles from this row number at the maximum zoom.</p>
+      
+      
+      
+    </div><div class="field" id="opt-max-y">
+      <div class="field-head"><h3 class="field-label">Maximum tile Y</h3><code class="flag">--max-y &lt;maximum_tile_y&gt;</code></div>
+      <p class="field-help">Only generate tiles up to this row number at the maximum zoom.</p>
+      
+      
+      
+    </div><div class="field" id="opt-no-intersection-ok">
+      <div class="field-head"><h3 class="field-label">Allow no overlap</h3><code class="flag">--no-intersection-ok</code></div>
+      <p class="field-help">Only warn, instead of failing, if the raster does not overlap the tiling scheme's area.</p>
+      
+      
+      
+    </div><div class="field" id="opt-resampling">
+      <div class="field-head"><h3 class="field-label">Resampling</h3><code class="flag" title="Also written -r">--resampling &lt;resampling&gt;</code></div>
+      <p class="field-help">Resampling at the most detailed zoom level. Default cubic.</p>
+      <ul class="ref-choices"><li><code>nearest</code> Takes the value of the closest input pixel. Keeps original values exactly, so use it for categories (land cover, classes, masks). Looks blocky when enlarging.</li><li><code>bilinear</code> Averages the 4 surrounding pixels, weighted by distance. Smooth result; good default for continuous data such as elevation or temperature.</li><li><code>cubic</code> Uses the 16 surrounding pixels for a smoother, sharper result than bilinear. Good for imagery and elevation; can slightly overshoot the original range.</li><li><code>cubicspline</code> A smoother cubic variant that blurs a little more than cubic and overshoots less.</li><li><code>lanczos</code> High-quality windowed-sinc filter using a 6x6 neighbourhood. Sharpest result for imagery; slowest, and can create halos near hard edges.</li><li><code>average</code> Averages every input pixel that falls in an output pixel (ignoring nodata). The usual choice when making a raster coarser, and for overviews of continuous data.</li><li><code>rms</code> Root mean square of the contributing pixels. Useful for downsampling quantities such as wave height or error values.</li><li><code>mode</code> Takes the most common value among contributing pixels. Best for downsampling categorical data.</li><li><code>min</code> Takes the minimum of the contributing (non-nodata) pixels.</li><li><code>max</code> Takes the maximum of the contributing (non-nodata) pixels.</li><li><code>med</code> Takes the median of the contributing (non-nodata) pixels.</li><li><code>q1</code> Takes the first quartile (25th percentile) of the contributing pixels.</li><li><code>q3</code> Takes the third quartile (75th percentile) of the contributing pixels.</li><li><code>sum</code> Adds up the contributing pixels, weighted by how much of each falls in the output pixel. Use it for counts such as population, so totals are preserved.</li></ul>
+      <p class="field-tip"><span class="tip-mark">Tip</span>Use nearest for categories and class codes; bilinear or cubic for continuous values such as elevation; average when making a raster coarser.</p>
+      <p class="field-gdal">Also written <code>-r</code>.</p>
+    </div><div class="field" id="opt-overview-resampling">
+      <div class="field-head"><h3 class="field-label">Lower-zoom resampling</h3><code class="flag">--overview-resampling &lt;lower-zoom_resampling&gt;</code></div>
+      <p class="field-help">Resampling used to build tiles at zoom levels below the maximum. Defaults to the main Resampling setting.</p>
+      <ul class="ref-choices"><li><code>nearest</code></li><li><code>bilinear</code></li><li><code>cubic</code></li><li><code>cubicspline</code></li><li><code>lanczos</code></li><li><code>average</code></li><li><code>rms</code></li><li><code>mode</code></li><li><code>min</code></li><li><code>max</code></li><li><code>med</code></li><li><code>q1</code></li><li><code>q3</code></li><li><code>sum</code></li></ul>
+      
+      
+    </div><div class="field" id="opt-convention">
+      <div class="field-head"><h3 class="field-label">Convention</h3><code class="flag">--convention &lt;convention&gt;</code></div>
+      <p class="field-help">How tile rows are numbered.</p>
+      <ul class="ref-choices"><li><code>xyz</code> Row 0 at the top (Google/OSM/Leaflet style). Default.</li><li><code>tms</code> Row 0 at the bottom (TMS style).</li></ul>
+      
+      
+    </div><div class="field" id="opt-tile-size">
+      <div class="field-head"><h3 class="field-label">Tile size</h3><code class="flag">--tile-size &lt;tile_size&gt;</code></div>
+      <p class="field-help">Width and height of each tile in pixels. Default 256.</p>
+      
+      
+      
+    </div><div class="field" id="opt-add-alpha">
+      <div class="field-head"><h3 class="field-label">Add alpha band</h3><code class="flag">--add-alpha</code></div>
+      <p class="field-help">Add an extra band that marks each pixel as visible (255) or transparent (0). Areas with no data become transparent in viewers, which is handy for RGB imagery without a nodata value.</p>
+      
+      
+      
+    </div><div class="field" id="opt-no-alpha">
+      <div class="field-head"><h3 class="field-label">No alpha band</h3><code class="flag">--no-alpha</code></div>
+      <p class="field-help">Do not add a transparency band to the tiles.</p>
+      
+      
+      
+    </div><div class="field" id="opt-output-nodata">
+      <div class="field-head"><h3 class="field-label">Output nodata value</h3><code class="flag">--output-nodata &lt;output_nodata_value&gt;</code></div>
+      <p class="field-help">Value treated as transparent in the output tiles.</p>
+      
+      
+      
+    </div><div class="field" id="opt-skip-blank">
+      <div class="field-head"><h3 class="field-label">Skip blank tiles</h3><code class="flag">--skip-blank</code></div>
+      <p class="field-help">Do not write tiles that are completely empty or transparent.</p>
+      
+      
+      
+    </div><div class="field" id="opt-metadata">
+      <div class="field-head"><h3 class="field-label">Metadata</h3><code class="flag">--metadata &lt;metadata&gt;</code></div>
+      <p class="field-help">Add or update metadata items as KEY=VALUE pairs, e.g. AUTHOR=Jane. Metadata is stored in the file and shown by 'info' commands; it does not change the data.</p>
+      
+      
+      
+    </div><div class="field" id="opt-copy-src-metadata">
+      <div class="field-head"><h3 class="field-label">Copy source metadata</h3><code class="flag">--copy-src-metadata</code></div>
+      <p class="field-help">Copy the source raster's metadata into each tile.</p>
+      
+      
+      
+    </div><div class="field" id="opt-aux-xml">
+      <div class="field-head"><h3 class="field-label">Write .aux.xml files</h3><code class="flag">--aux-xml</code></div>
+      <p class="field-help">Write a sidecar .aux.xml file next to tiles when needed to store extra information such as nodata.</p>
+      
+      
+      
+    </div><div class="field" id="opt-kml">
+      <div class="field-head"><h3 class="field-label">Write KML</h3><code class="flag">--kml</code></div>
+      <p class="field-help">Also write KML files so the tiles can be opened as a super-overlay in Google Earth.</p>
+      
+      
+      
+    </div><div class="field" id="opt-resume">
+      <div class="field-head"><h3 class="field-label">Resume</h3><code class="flag">--resume</code></div>
+      <p class="field-help">Only create tiles that do not exist yet, so an interrupted run can continue.</p>
+      
+      
+      
+    </div><div class="field" id="opt-num-threads">
+      <div class="field-head"><h3 class="field-label">Threads</h3><code class="flag" title="Also written -j">--num-threads &lt;threads&gt;</code></div>
+      <p class="field-help">How many CPU cores to use. ALL_CPUS uses every core; a number limits it so the computer stays responsive.</p>
+      
+      
+      <p class="field-gdal">Also written <code>-j</code>.</p>
+    </div><div class="field" id="opt-parallel-method">
+      <div class="field-head"><h3 class="field-label">Parallel method</h3><code class="flag">--parallel-method &lt;parallel_method&gt;</code></div>
+      <p class="field-help">How work is split across CPU cores: threads, or separate processes (spawn, fork). Leave empty for the default.</p>
+      <ul class="ref-choices"><li><code>thread</code></li><li><code>spawn</code></li><li><code>fork</code></li></ul>
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Advanced</h2><div class="field" id="opt-input-format">
+      <div class="field-head"><h3 class="field-label">Input format</h3><code class="flag" title="Also written --if">--input-format &lt;input_format&gt;</code></div>
+      <p class="field-help">Restrict which drivers GDAL may use to open the input. Normally GDAL detects the format by itself; set this only when detection picks the wrong driver.</p>
+      
+      
+      <p class="field-gdal">Also written <code>--if</code>.</p>
+    </div><div class="field" id="opt-open-option">
+      <div class="field-head"><h3 class="field-label">Open options</h3><code class="flag" title="Also written --oo">--open-option &lt;open_options&gt;</code></div>
+      <p class="field-help">Driver-specific KEY=VALUE settings applied when opening the input, for example X_POSSIBLE_NAMES=lon for a CSV file. The available keys depend on the input format.</p>
+      
+      
+      <p class="field-gdal">Also written <code>--oo</code>.</p>
+    </div></section><section class="group" data-expanded="true"><h2>Advanced resampling</h2><div class="field" id="opt-excluded-values">
+      <div class="field-head"><h3 class="field-label">Excluded values</h3><code class="flag">--excluded-values &lt;excluded_values&gt;</code></div>
+      <p class="field-help">Colour values (e.g. 0,0,0 for black) to ignore when averaging pixels for lower zoom levels.</p>
+      
+      
+      
+    </div><div class="field" id="opt-excluded-values-pct-threshold">
+      <div class="field-head"><h3 class="field-label">Excluded-value threshold</h3><code class="flag">--excluded-values-pct-threshold &lt;excluded-value_threshold&gt;</code></div>
+      <p class="field-help">Percentage of source pixels that must have an excluded value before the output pixel takes that value. Default 50.</p>
+      
+      
+      
+    </div><div class="field" id="opt-nodata-values-pct-threshold">
+      <div class="field-head"><h3 class="field-label">Nodata threshold</h3><code class="flag">--nodata-values-pct-threshold &lt;nodata_threshold&gt;</code></div>
+      <p class="field-help">Percentage of source pixels that must be nodata or transparent before the output pixel becomes transparent. Default 100.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Publishing</h2><div class="field" id="opt-webviewer">
+      <div class="field-head"><h3 class="field-label">Web viewer</h3><code class="flag">--webviewer &lt;web_viewer&gt;</code></div>
+      <p class="field-help">Which ready-made HTML viewer page(s) to write next to the tiles. Choose none to write only tiles.</p>
+      <ul class="ref-choices"><li><code>none</code></li><li><code>all</code></li><li><code>leaflet</code></li><li><code>openlayers</code></li><li><code>mapml</code></li><li><code>stac</code></li></ul>
+      
+      
+    </div><div class="field" id="opt-url">
+      <div class="field-head"><h3 class="field-label">Published URL</h3><code class="flag">--url &lt;published_url&gt;</code></div>
+      <p class="field-help">The web address where the tiles will be hosted, used in the generated viewer pages.</p>
+      
+      
+      
+    </div><div class="field" id="opt-title">
+      <div class="field-head"><h3 class="field-label">Map title</h3><code class="flag">--title &lt;map_title&gt;</code></div>
+      <p class="field-help">Title shown in the generated viewer pages.</p>
+      
+      
+      
+    </div><div class="field" id="opt-copyright">
+      <div class="field-head"><h3 class="field-label">Copyright</h3><code class="flag">--copyright &lt;copyright&gt;</code></div>
+      <p class="field-help">Copyright or attribution text shown in the generated viewer pages.</p>
+      
+      
+      
+    </div><div class="field" id="opt-mapml-template">
+      <div class="field-head"><h3 class="field-label">MapML template</h3><code class="flag">--mapml-template &lt;mapml_template&gt;</code></div>
+      <p class="field-help">A template file for the MapML viewer output.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>General</h2><div class="field" id="opt-quiet">
+      <div class="field-head"><h3 class="field-label">Quiet</h3><code class="flag" title="Also written -q">--quiet</code></div>
+      <p class="field-help">Hide the progress bar and warning messages.</p>
+      
+      
+      <p class="field-gdal">Also written <code>-q</code>.</p>
+    </div></section>
+    </section>
+    <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related</h2>
+      
+      <h3>Classic equivalent</h3><ul><li><a href="gdal2tiles.py/"><code>gdal2tiles.py</code>: Web map tiles (XYZ/TMS)</a></li></ul>
+      <h3>Similar tools</h3><ul><li><a href="gdal-raster-as-features/"><code>gdal raster as-features</code>: Turn pixels into points or polygons</a></li><li><a href="gdal-raster-aspect/"><code>gdal raster aspect</code>: Make an aspect map</a></li><li><a href="gdal-raster-blend/"><code>gdal raster blend</code>: Blend two rasters together</a></li><li><a href="gdal-raster-calc/"><code>gdal raster calc</code>: Calculate new pixel values (raster algebra)</a></li><li><a href="gdal-raster-clean-collar/"><code>gdal raster clean-collar</code>: Clean scanned or compressed image borders</a></li><li><a href="gdal-raster-clip/"><code>gdal raster clip</code>: Clip a raster</a></li><li><a href="gdal-raster-color-map/"><code>gdal raster color-map</code>: Colourize a single-band raster</a></li><li><a href="gdal-raster-compare/"><code>gdal raster compare</code>: Compare two rasters</a></li></ul>
+    </section>
+    <footer class="site-foot">
+      <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" rel="noopener">GDAL</a> is the work of its many contributors.</p>
+      <p><a href="tools/">All GDAL tools and commands</a> · <a href="how-to/">GDAL how-to guides</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">Source on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" rel="noopener">Improve an explanation</a></p>
+    </footer>
+    </main>
+
+    <aside class="dock" aria-label="Your command"></aside>
+  </div>
+
+  <dialog class="paste-dialog" aria-labelledby="paste-title">
+    <form method="dialog" class="paste-form">
+      <h2 id="paste-title">Read a command</h2>
+      <p>Paste any GDAL or OGR command. It opens in the form with each part explained.</p>
+      <textarea name="cmd" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="gdalwarp -t_srs EPSG:3857 -r bilinear input.tif output.tif"></textarea>
+      <p class="paste-error" role="alert" hidden></p>
+      <div class="paste-actions">
+        <button class="text-btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="solid-btn" value="open" type="submit">Open in the form</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

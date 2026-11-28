@@ -1,0 +1,434 @@
+{
+  "id": "gdal_viewshed",
+  "title": "Line-of-sight visibility",
+  "category": "terrain",
+  "summary": "Works out which parts of a landscape are visible from an observer point, using an elevation model.",
+  "about": "gdal_viewshed places an observer on a DEM (at -ox/-oy, standing -oz above the ground) and computes which pixels they could see. The output is a raster where visible pixels get one value (255 by default) and hidden ones another (0). Use it for siting towers and wind turbines, planning hikes, or visual-impact studies.\n\nThe observer position must be in the DEM's coordinate system, and the DEM should be in a projected CRS with metres. Earth curvature is accounted for automatically. With -om ACCUM it instead places many observers on a grid and counts how often each pixel is seen. Modern equivalent: `gdal raster viewshed`.",
+  "docs": "https://gdal.org/programs/gdal_viewshed.html",
+  "modern": "gdal raster viewshed",
+  "since": "3.1",
+  "python": false,
+  "positionals": [
+    {
+      "name": "src_filename",
+      "label": "Input DEM",
+      "kind": "input",
+      "required": true,
+      "repeat": false,
+      "placeholder": "dem.tif",
+      "help": "The elevation raster. Should be in a projected CRS whose units are metres."
+    },
+    {
+      "name": "dst_filename",
+      "label": "Output raster",
+      "kind": "output",
+      "required": true,
+      "repeat": false,
+      "placeholder": "viewshed.tif",
+      "help": "The visibility raster to create."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Observer",
+      "options": [
+        {
+          "flag": "-ox",
+          "aliases": [],
+          "label": "Observer X",
+          "help": "East-west position of the observer, in the DEM's coordinate units (e.g. metres easting).",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "x",
+              "type": "number",
+              "placeholder": "500250"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-ox 500250"
+        },
+        {
+          "flag": "-oy",
+          "aliases": [],
+          "label": "Observer Y",
+          "help": "North-south position of the observer, in the DEM's coordinate units.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "y",
+              "type": "number",
+              "placeholder": "4000250"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-oy 4000250"
+        },
+        {
+          "flag": "-oz",
+          "aliases": [],
+          "label": "Observer height",
+          "help": "How high the observer's eyes are above the ground, in the DEM's height units. 2 is roughly a standing person; use the mast height for towers.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "height",
+              "type": "number",
+              "min": 0,
+              "placeholder": "2"
+            }
+          ],
+          "default": "2",
+          "conflicts": [],
+          "example": "-oz 2"
+        },
+        {
+          "flag": "-tz",
+          "aliases": [],
+          "label": "Target height",
+          "help": "Height above the ground of the thing being looked at. 0 asks 'can I see the ground here?'; 10 asks 'can I see a 10 m object here?'.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "height",
+              "type": "number",
+              "min": 0,
+              "placeholder": "0"
+            }
+          ],
+          "default": "0",
+          "conflicts": [],
+          "example": "-tz 0"
+        },
+        {
+          "flag": "-md",
+          "aliases": [],
+          "label": "Maximum distance",
+          "help": "Only compute visibility up to this distance from the observer, in map units. 0 means no limit. Greatly speeds up large DEMs.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "distance",
+              "type": "number",
+              "min": 0,
+              "placeholder": "10000"
+            }
+          ],
+          "default": "0",
+          "conflicts": [],
+          "example": "-md 10000"
+        },
+        {
+          "flag": "-cc",
+          "aliases": [],
+          "label": "Curvature coefficient",
+          "help": "Corrects for the Earth's curve and atmospheric light bending. The default 0.85714 is standard for visible light; use 1 to ignore refraction or 0 to ignore curvature entirely.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "coefficient",
+              "type": "number",
+              "step": 0.01,
+              "placeholder": "0.85714"
+            }
+          ],
+          "default": "0.85714",
+          "conflicts": [],
+          "example": "-cc 0.85714"
+        },
+        {
+          "flag": "-b",
+          "aliases": [],
+          "label": "Input band",
+          "help": "Which band of the DEM holds the elevations.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "band",
+              "type": "bands",
+              "placeholder": "1"
+            }
+          ],
+          "default": "1",
+          "conflicts": [],
+          "example": "-b 1"
+        }
+      ]
+    },
+    {
+      "title": "Output values",
+      "options": [
+        {
+          "flag": "-om",
+          "aliases": [],
+          "label": "Output mode",
+          "help": "What the output pixels contain.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "mode",
+              "type": "enum",
+              "choices": [
+                "NORMAL",
+                "DEM",
+                "GROUND",
+                "ACCUM"
+              ],
+              "choiceHelp": {
+                "NORMAL": "Default. Visible / invisible / out-of-range codes set by -vv, -iv and -ov.",
+                "DEM": "For each pixel, the minimum height a target would need (above sea level) to be visible.",
+                "GROUND": "Same as DEM, but measured from the ground surface rather than sea level.",
+                "ACCUM": "Cumulative viewshed: observers are placed on a grid (spacing -os) and each pixel counts how many can see it."
+              }
+            }
+          ],
+          "default": "NORMAL",
+          "conflicts": [],
+          "example": "-om NORMAL"
+        },
+        {
+          "flag": "-vv",
+          "aliases": [],
+          "label": "Visible value",
+          "help": "Pixel value written where the target can be seen.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "value",
+              "type": "number",
+              "placeholder": "255"
+            }
+          ],
+          "default": "255",
+          "conflicts": [],
+          "example": "-vv 255"
+        },
+        {
+          "flag": "-iv",
+          "aliases": [],
+          "label": "Invisible value",
+          "help": "Pixel value written where the target is hidden.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "value",
+              "type": "number",
+              "placeholder": "0"
+            }
+          ],
+          "default": "0",
+          "conflicts": [],
+          "example": "-iv 0"
+        },
+        {
+          "flag": "-ov",
+          "aliases": [],
+          "label": "Out-of-range value",
+          "help": "Pixel value for cells beyond the maximum distance (-md) or outside the DEM.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "value",
+              "type": "number",
+              "placeholder": "0"
+            }
+          ],
+          "default": "0",
+          "conflicts": [],
+          "example": "-ov 0"
+        },
+        {
+          "flag": "-a_nodata",
+          "aliases": [],
+          "label": "Output nodata value",
+          "help": "Value used in the output for pixels that have no data.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "value",
+              "type": "number",
+              "placeholder": "-1"
+            }
+          ],
+          "default": "-1",
+          "conflicts": [],
+          "example": "-a_nodata -1"
+        },
+        {
+          "flag": "-sd",
+          "aliases": [],
+          "label": "Standard-deviation raster",
+          "help": "A raster (same grid as the DEM) whose first band gives the uncertainty of each elevation. Pixels whose visibility depends on that uncertainty are flagged as 'maybe visible'.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "file",
+              "type": "file",
+              "placeholder": "dem_stddev.tif"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-sd dem_stddev.tif"
+        }
+      ]
+    },
+    {
+      "title": "Cumulative mode (ACCUM)",
+      "options": [
+        {
+          "flag": "-os",
+          "aliases": [],
+          "label": "Observer spacing",
+          "help": "In ACCUM mode, the distance in pixels between observers on the grid. Smaller spacing is more thorough but much slower.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "pixels",
+              "type": "number",
+              "integer": true,
+              "min": 1,
+              "placeholder": "10"
+            }
+          ],
+          "default": "10",
+          "conflicts": [],
+          "example": "-os 10"
+        },
+        {
+          "flag": "-j",
+          "aliases": [],
+          "label": "Parallel jobs",
+          "help": "In ACCUM mode, how many viewsheds to compute at the same time. Raise it on machines with many CPU cores.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "jobs",
+              "type": "number",
+              "integer": true,
+              "min": 1,
+              "placeholder": "3"
+            }
+          ],
+          "default": "3",
+          "conflicts": [],
+          "example": "-j 3"
+        }
+      ]
+    },
+    {
+      "title": "Output format",
+      "options": [
+        {
+          "flag": "-of",
+          "aliases": [],
+          "label": "Output format",
+          "help": "Which file format (GDAL driver) to write. If left out, GDAL guesses from the output file extension, falling back to GeoTIFF.",
+          "tip": "Use COG for a cloud-optimized GeoTIFF that web maps and cloud storage can read efficiently.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "raster",
+              "placeholder": "GTiff"
+            }
+          ],
+          "default": "GTiff",
+          "conflicts": [],
+          "example": "-of GTiff"
+        },
+        {
+          "flag": "-co",
+          "aliases": [],
+          "label": "Creation option",
+          "help": "A format-specific setting for the output raster, such as compression or tiling. Add one per setting.",
+          "tip": "For GeoTIFF, COMPRESS=DEFLATE (or ZSTD) plus TILED=YES gives much smaller, faster files. BIGTIFF=IF_SAFER avoids the 4 GB limit.",
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "creation",
+              "placeholder": "COMPRESS=DEFLATE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-co COMPRESS=DEFLATE"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "--quiet"
+          ],
+          "label": "Quiet",
+          "help": "Don't print the progress bar or routine messages. Handy in scripts and batch jobs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "See what is visible from a point",
+      "why": "Marks every pixel a person standing at this spot (eyes 2 m up) could see, given the hills in the way.",
+      "cmd": "gdal_viewshed -ox 503000 -oy 4796000 -oz 2 dem.tif viewshed.tif"
+    },
+    {
+      "title": "Map coverage from a tower within 5 km",
+      "why": "Shows what a 30 m tower or antenna can see, ignoring anything farther than 5 km.",
+      "cmd": "gdal_viewshed -ox 505500 -oy 4795500 -oz 30 -md 5000 dem.tif tower_view.tif"
+    },
+    {
+      "title": "Find where a tall structure could be seen from",
+      "why": "Treats every pixel as holding a 20 m tall object and marks whether a viewer at the lookout could see it.",
+      "cmd": "gdal_viewshed -ox 502500 -oy 4797500 -oz 2 -tz 20 dem.tif turbine_visibility.tif"
+    },
+    {
+      "title": "Show how much higher things must be to be seen",
+      "why": "Instead of yes/no, gives for each hidden pixel the extra height it would need to come into view.",
+      "cmd": "gdal_viewshed -om GROUND -ox 503000 -oy 4796000 -oz 2 dem.tif height_needed.tif"
+    }
+  ]
+}

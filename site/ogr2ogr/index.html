@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <title>ogr2ogr examples: Convert &amp; transform vector data</title>
+  <meta name="description" content="Converts vector data between formats, and can filter, reproject, clip, reshape and append it on the way. 8 tested examples, 77 options explained.">
+  <link rel="canonical" href="https://capitalcoders.ca/gdal/ogr2ogr/">
+  <meta name="theme-color" content="#edf1ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121c21" media="(prefers-color-scheme: dark)">
+  <meta property="og:site_name" content="GDAL Command Studio">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="ogr2ogr examples: Convert &amp; transform vector data">
+  <meta property="og:description" content="Converts vector data between formats, and can filter, reproject, clip, reshape and append it on the way. 8 tested examples, 77 options explained.">
+  <meta property="og:url" content="https://capitalcoders.ca/gdal/ogr2ogr/">
+  <meta property="og:image" content="https://capitalcoders.ca/gdal/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="modulepreload" href="assets/js/app.js">
+  <script>
+    (function () {
+      var t = localStorage.getItem('gcs-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"ogr2ogr: Convert & transform vector data","description":"Converts vector data between formats, and can filter, reproject, clip, reshape and append it on the way.","url":"https://capitalcoders.ca/gdal/ogr2ogr/","dateModified":"2026-11-28","inLanguage":"en","isPartOf":{"@id":"https://capitalcoders.ca/gdal/#website"},"about":{"@type":"SoftwareApplication","name":"GDAL","url":"https://gdal.org","applicationCategory":"GIS software"},"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GDAL Command Studio","item":"https://capitalcoders.ca/gdal/"},{"@type":"ListItem","position":2,"name":"Vector data","item":"https://capitalcoders.ca/gdal/tools/"},{"@type":"ListItem","position":3,"name":"ogr2ogr","item":"https://capitalcoders.ca/gdal/ogr2ogr/"}]}]}</script>
+</head>
+<body data-view="tool">
+  <a class="skip" href="/gdal/ogr2ogr/#main">Skip to the content</a>
+  <header class="topbar">
+    <button class="icon-btn rail-toggle" type="button" aria-controls="rail" aria-expanded="false" title="Show tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Tools</span>
+    </button>
+    <a class="wordmark" href="./">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 22c4-6 8-2 12-8s9-4 12-8" />
+        <path d="M4 27c5-5 9-1 13-6s8-3 11-6" />
+        <path d="M4 17c3-5 7-3 10-8s7-4 10-5" />
+      </svg>
+      <span>GDAL <b>Command Studio</b></span>
+    </a>
+    <nav class="top-actions" aria-label="Site">
+      <a class="text-btn" href="how-to/">Guides</a>
+      <a class="text-btn" href="tools/">All tools</a>
+      <button class="text-btn" type="button" data-action="paste">Paste a command</button>
+      <a class="text-btn" href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      <button class="icon-btn" type="button" data-action="theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <span class="sr-only">Switch theme</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Tools">
+      <nav class="rail-nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="how-to/">How-to guides</a>
+        <a href="tools/">All tools</a>
+        <button type="button" data-action="paste">Paste a command</button>
+        <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      </nav>
+      <div class="catalog-switch" role="tablist" aria-label="Which commands">
+        <button role="tab" type="button" data-catalog="classic" aria-selected="true">Classic tools</button>
+        <button role="tab" type="button" data-catalog="modern" aria-selected="false">New <code>gdal</code> CLI</button>
+      </div>
+      <label class="rail-search">
+        <span class="sr-only">Find a tool</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" placeholder="Find a tool" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <kbd>/</kbd>
+      </label>
+      <nav class="rail-list" aria-label="Tool list"><section><h2>Inspect</h2><ul><li><a href="gdalinfo/"><span class="rail-title">Inspect a raster</span><code>gdalinfo</code></a></li><li><a href="ogrinfo/"><span class="rail-title">Inspect vector data</span><code>ogrinfo</code></a></li><li><a href="gdallocationinfo/"><span class="rail-title">Read pixel values at a point</span><code>gdallocationinfo</code></a></li></ul></section><section><h2>Convert &amp; reproject rasters</h2><ul><li><a href="gdal_translate/"><span class="rail-title">Convert &amp; subset rasters</span><code>gdal_translate</code></a></li><li><a href="gdalwarp/"><span class="rail-title">Reproject, resample &amp; clip</span><code>gdalwarp</code></a></li><li><a href="gdal_edit.py/"><span class="rail-title">Edit raster metadata in place</span><code>gdal_edit.py</code></a></li><li><a href="gdal_create/"><span class="rail-title">Create an empty raster</span><code>gdal_create</code></a></li><li><a href="gdaladdo/"><span class="rail-title">Build overviews (pyramids)</span><code>gdaladdo</code></a></li><li><a href="gdal_rasterize/"><span class="rail-title">Burn vectors into a raster</span><code>gdal_rasterize</code></a></li><li><a href="nearblack/"><span class="rail-title">Clean black/white collars</span><code>nearblack</code></a></li></ul></section><section><h2>Mosaics, VRTs &amp; overviews</h2><ul><li><a href="gdalbuildvrt/"><span class="rail-title">Build a virtual mosaic (VRT)</span><code>gdalbuildvrt</code></a></li><li><a href="gdal_merge.py/"><span class="rail-title">Merge rasters into one file</span><code>gdal_merge.py</code></a></li><li><a href="gdaltindex/"><span class="rail-title">Raster tile index</span><code>gdaltindex</code></a></li><li><a href="ogrtindex/"><span class="rail-title">Build a vector tile index</span><code>ogrtindex</code></a></li></ul></section><section><h2>Terrain &amp; elevation</h2><ul><li><a href="gdaldem/"><span class="rail-title">Terrain analysis (hillshade, slope…)</span><code>gdaldem</code></a></li><li><a href="gdal_contour/"><span class="rail-title">Contour lines from a DEM</span><code>gdal_contour</code></a></li><li><a href="gdal_viewshed/"><span class="rail-title">Line-of-sight visibility</span><code>gdal_viewshed</code></a></li></ul></section><section><h2>Raster analysis</h2><ul><li><a href="gdal_fillnodata.py/"><span class="rail-title">Fill gaps (nodata)</span><code>gdal_fillnodata.py</code></a></li><li><a href="gdal_calc.py/"><span class="rail-title">Raster calculator</span><code>gdal_calc.py</code></a></li><li><a href="gdal_proximity.py/"><span class="rail-title">Distance-to-feature raster</span><code>gdal_proximity.py</code></a></li><li><a href="gdal_sieve.py/"><span class="rail-title">Remove small patches</span><code>gdal_sieve.py</code></a></li><li><a href="gdal_grid/"><span class="rail-title">Interpolate points to a grid</span><code>gdal_grid</code></a></li><li><a href="ogr_layer_algebra.py/"><span class="rail-title">Overlay two vector layers</span><code>ogr_layer_algebra.py</code></a></li><li><a href="ogrlineref/"><span class="rail-title">Linear referencing</span><code>ogrlineref</code></a></li></ul></section><section><h2>Tiles &amp; indexes</h2><ul><li><a href="gdal_retile.py/"><span class="rail-title">Split into tiles &amp; pyramids</span><code>gdal_retile.py</code></a></li><li><a href="gdal2tiles.py/"><span class="rail-title">Web map tiles (XYZ/TMS)</span><code>gdal2tiles.py</code></a></li></ul></section><section><h2>Vector data</h2><ul><li><a href="gdal_polygonize.py/"><span class="rail-title">Raster to polygons</span><code>gdal_polygonize.py</code></a></li><li><a href="gdal_footprint/"><span class="rail-title">Outline of valid data</span><code>gdal_footprint</code></a></li><li><a href="ogr2ogr/" aria-current="page"><span class="rail-title">Convert &amp; transform vector data</span><code>ogr2ogr</code></a></li><li><a href="ogrmerge.py/"><span class="rail-title">Merge vector files</span><code>ogrmerge.py</code></a></li></ul></section><section><h2>Coordinates &amp; projections</h2><ul><li><a href="gdalsrsinfo/"><span class="rail-title">Describe a coordinate system</span><code>gdalsrsinfo</code></a></li><li><a href="gdaltransform/"><span class="rail-title">Convert coordinates</span><code>gdaltransform</code></a></li></ul></section></nav>
+      <p class="rail-foot">32 classic tools and 116 <code>gdal</code> commands, from GDAL 3.13.3.</p>
+    </aside>
+    <div class="rail-backdrop" hidden></div>
+
+    <main id="main" class="main" tabindex="-1">
+<header class="tool-head">
+      <p class="tool-kind">Vector data</p>
+      <h1><code class="h1-prog">ogr2ogr</code><span class="h1-title">Convert &amp; transform vector data</span></h1>
+      
+      <p class="tool-summary">Converts vector data between formats, and can filter, reproject, clip, reshape and append it on the way.</p>
+      <details class="tool-about"><summary>When to use it</summary><p>ogr2ogr is the Swiss-army knife for vector data (points, lines, polygons and attribute tables). It reads anything GDAL understands — Shapefile, GeoPackage, GeoJSON, KML, CSV, PostGIS, File Geodatabase, WFS and many more — and writes it to another format, optionally keeping only some features or fields, reprojecting it, clipping it to an area, fixing geometries or loading it into an existing database table.</p><p>Watch the argument order: the OUTPUT comes first, then the INPUT (ogr2ogr out.gpkg in.shp). For a quick look at what is inside a file use ogrinfo; to combine many files into one use ogrmerge.py; for overlay operations such as union or erase between two layers use ogr_layer_algebra.py.</p></details>
+      <p class="tool-links"><a href="https://gdal.org/programs/ogr2ogr.html" rel="noopener">GDAL documentation</a><a href="gdal-vector-convert/">Same job in the new CLI: gdal vector convert</a></p>
+    </header>
+    <details class="examples" open>
+      <summary><h2>ogr2ogr examples</h2><span class="examples-count">8 to try</span></summary>
+      <p class="examples-note">Choose one to load it into the form, then change the file names to your own.</p>
+      <ul class="examples-list"><li><a href="ogr2ogr/?cmd=ogr2ogr%20-f%20GPKG%20rivers.gpkg%20rivers.shp" data-example="ogr2ogr -f GPKG rivers.gpkg rivers.shp"><span class="example-title">Convert a shapefile to GeoPackage</span><span class="example-why">GeoPackage is a single modern file with no 10-character field-name limit, so it's a good home for old shapefiles.</span><code class="example-cmd"><span class="tok tok-program">ogr2ogr</span> <span class="tok tok-flag">-f</span> <span class="tok tok-value">GPKG</span> <span class="tok tok-output">rivers.gpkg</span> <span class="tok tok-input">rivers.shp</span></code></a></li><li><a href="ogr2ogr/?cmd=ogr2ogr%20-f%20GeoJSON%20-t_srs%20EPSG%3A4326%20roads.geojson%20roads.gpkg" data-example="ogr2ogr -f GeoJSON -t_srs EPSG:4326 roads.geojson roads.gpkg"><span class="example-title">Reproject to WGS84 GeoJSON for the web</span><span class="example-why">Web maps expect longitude/latitude (EPSG:4326), and GeoJSON is the format they read most easily.</span><code class="example-cmd"><span class="tok tok-program">ogr2ogr</span> <span class="tok tok-flag">-f</span> <span class="tok tok-value">GeoJSON</span> <span class="tok tok-flag">-t_srs</span> <span class="tok tok-value">EPSG:4326</span> <span class="tok tok-output">roads.geojson</span> <span class="tok tok-input">roads.gpkg</span></code></a></li><li><a href="ogr2ogr/?cmd=ogr2ogr%20-where%20%22zoning%20%3D%20'C'%22%20-select%20pin%2Cowner%2Cvalue%20commercial_parcels.gpkg%20parcels.shp" data-example="ogr2ogr -where &quot;zoning = 'C'&quot; -select pin,owner,value commercial_parcels.gpkg parcels.shp"><span class="example-title">Keep only some features and fields</span><span class="example-why">Copies just the commercial parcels, and only the three columns you need, into a new file.</span><code class="example-cmd"><span class="tok tok-program">ogr2ogr</span> <span class="tok tok-flag">-select</span> <span class="tok tok-value">pin,owner,value</span> <span class="tok tok-flag">-where</span> <span class="tok tok-value">&quot;zoning = 'C'&quot;</span> <span class="tok tok-output">commercial_parcels.gpkg</span> <span class="tok tok-input">parcels.shp</span></code></a></li><li><a href="ogr2ogr/?cmd=ogr2ogr%20-dialect%20SQLite%20-sql%20%22SELECT%20zoning%2C%20ST_Union(geometry)%20AS%20geometry%20FROM%20parcels%20GROUP%20BY%20zoning%22%20-nln%20zoning%20zoning.gpkg%20parcels.shp" data-example="ogr2ogr -dialect SQLite -sql &quot;SELECT zoning, ST_Union(geometry) AS geometry FROM parcels GROUP BY zoning&quot; -nln zoning zoning.gpkg parcels.shp"><span class="example-title">Dissolve parcels by zoning with SQL</span><span class="example-why">Merges all parcels with the same zoning into one shape each, using the SQLite dialect's ST_Union function.</span><code class="example-cmd"><span class="tok tok-program">ogr2ogr</span> <span class="tok tok-flag">-nln</span> <span class="tok tok-value">zoning</span> <span class="tok tok-flag">-sql</span> <span class="tok tok-value">'SELECT zoning, ST_Union(geometry) AS geometry FROM parcels GROUP BY zoning'</span> <span class="tok tok-flag">-dialect</span> <span class="tok tok-value">SQLite</span> <span class="tok tok-output">zoning.gpkg</span> <span class="tok tok-input">parcels.shp</span></code></a></li><li><a href="ogr2ogr/?cmd=ogr2ogr%20-clipsrc%20boundary.shp%20roads_clipped.gpkg%20roads.gpkg" data-example="ogr2ogr -clipsrc boundary.shp roads_clipped.gpkg roads.gpkg"><span class="example-title">Clip roads to a boundary</span><span class="example-why">Cuts the road lines at the edge of the study area polygon so only the parts inside are kept.</span><code class="example-cmd"><span class="tok tok-program">ogr2ogr</span> <span class="tok tok-flag">-clipsrc</span> <span class="tok tok-value">boundary.shp</span> <span class="tok tok-output">roads_clipped.gpkg</span> <span class="tok tok-input">roads.gpkg</span></code></a></li><li><a href="ogr2ogr/?cmd=ogr2ogr%20-explodecollections%20zones_single.gpkg%20zones.geojson" data-example="ogr2ogr -explodecollections zones_single.gpkg zones.geojson"><span class="example-title">Split multi-part shapes into single parts</span><span class="example-why">Some tools and edits need one shape per feature, so each part of a multipolygon becomes its own feature.</span><code class="example-cmd"><span class="tok tok-program">ogr2ogr</span> <span class="tok tok-flag">-explodecollections</span> <span class="tok tok-output">zones_single.gpkg</span> <span class="tok tok-input">zones.geojson</span></code></a></li><li><a href="ogr2ogr/?cmd=ogr2ogr%20-append%20-nln%20roads%20city.gpkg%20new_roads.shp" data-example="ogr2ogr -append -nln roads city.gpkg new_roads.shp"><span class="example-title">Append new features into a GeoPackage layer</span><span class="example-why">Adds the features from new_roads.shp to the existing roads layer in city.gpkg instead of creating a new file.</span><code class="example-cmd"><span class="tok tok-program">ogr2ogr</span> <span class="tok tok-flag">-nln</span> <span class="tok tok-value">roads</span> <span class="tok tok-flag">-append</span> <span class="tok tok-output">city.gpkg</span> <span class="tok tok-input">new_roads.shp</span></code></a></li><li><a href="ogr2ogr/?cmd=ogr2ogr%20-f%20PostgreSQL%20-nln%20parcels%20-nlt%20PROMOTE_TO_MULTI%20-lco%20GEOMETRY_NAME%3Dgeom%20PG%3A%22host%3Dlocalhost%20dbname%3Dgis%20user%3Dpostgres%20password%3Dsecret%22%20parcels.shp" data-example="ogr2ogr -f PostgreSQL -nln parcels -nlt PROMOTE_TO_MULTI -lco GEOMETRY_NAME=geom PG:&quot;host=localhost dbname=gis user=postgres password=secret&quot; parcels.shp"><span class="example-title">Load a shapefile into PostGIS</span><span class="example-why">Puts the data in a PostgreSQL database; PROMOTE_TO_MULTI stops errors when a shapefile mixes polygons and multipolygons.</span><code class="example-cmd"><span class="tok tok-program">ogr2ogr</span> <span class="tok tok-flag">-f</span> <span class="tok tok-value">PostgreSQL</span> <span class="tok tok-flag">-lco</span> <span class="tok tok-value">GEOMETRY_NAME=geom</span> <span class="tok tok-flag">-nln</span> <span class="tok tok-value">parcels</span> <span class="tok tok-flag">-nlt</span> <span class="tok tok-value">PROMOTE_TO_MULTI</span> <span class="tok tok-output">'PG:host=localhost dbname=gis user=postgres password=secret'</span> <span class="tok tok-input">parcels.shp</span></code></a></li></ul>
+    </details>
+    <section class="ref" aria-labelledby="ref-h">
+      <h2 id="ref-h">ogr2ogr options</h2>
+      <p class="ref-intro">77 options, each explained below. Usage:</p>
+      <pre class="usage"><code>ogr2ogr [options] &lt;output_dataset_written_first&gt; &lt;input_dataset&gt; [&lt;layer_names&gt;…]</code></pre>
+      <section class="group" data-expanded="true"><h2>Inputs &amp; outputs</h2><div class="field field-output" id="opt-pos-dst">
+      <div class="field-head"><h3 class="field-label">Output dataset (written FIRST)</h3><code class="flag">output</code><span class="req">Required</span></div>
+      <p class="field-help">Where the result goes — and note it comes BEFORE the input: ogr2ogr &lt;output&gt; &lt;input&gt;. This is the most common ogr2ogr mistake. It can be a file (out.gpkg, out.shp, out.geojson), a folder (for Shapefiles), or a database connection such as PG:&quot;host=localhost dbname=gis user=me password=secret&quot;.</p>
+      
+      
+      
+    </div><div class="field field-input" id="opt-pos-src">
+      <div class="field-head"><h3 class="field-label">Input dataset</h3><code class="flag">input</code><span class="req">Required</span></div>
+      <p class="field-help">The data to read: a file, folder, URL (/vsicurl/https://…), zipped file (/vsizip/data.zip/roads.shp) or database connection (PG:&quot;dbname=gis&quot;). Written after the output.</p>
+      
+      
+      
+    </div><div class="field field-input" id="opt-pos-layers">
+      <div class="field-head"><h3 class="field-label">Layer names</h3><code class="flag">input</code></div>
+      <p class="field-help">Optional. Copy only these layers from the input (separate several with spaces). Leave empty to copy every layer. Ignored when -sql is used. Run ogrinfo on the input to see the layer names.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Output format</h2><div class="field" id="opt-f">
+      <div class="field-head"><h3 class="field-label">Output format</h3><code class="flag" title="Also written -of">-f &lt;format&gt;</code></div>
+      <p class="field-help">Which format (driver) writes the output, e.g. GPKG, &quot;ESRI Shapefile&quot;, GeoJSON, PostgreSQL, CSV, FlatGeobuf, Parquet. If left out, GDAL guesses from the output file extension.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>GeoPackage (GPKG) is the best general-purpose choice: one file, no field-name limits, many layers. Driver names with spaces need quotes: -f &quot;ESRI Shapefile&quot;.</p>
+      <p class="field-gdal">Also written <code>-of</code>.</p>
+    </div><div class="field" id="opt-dsco">
+      <div class="field-head"><h3 class="field-label">Dataset creation option</h3><code class="flag">-dsco &lt;option&gt;</code></div>
+      <p class="field-help">Format-specific settings for the output file as a whole (not per layer), written as NAME=VALUE. Repeat for several.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Examples: -dsco SPATIALITE=YES (SQLite), -dsco VERSION=1.4 (GPKG), -dsco ADD_GPKG_OGR_CONTENTS=NO (GPKG). Most everyday settings are layer options (-lco) instead.</p>
+      
+    </div><div class="field" id="opt-lco">
+      <div class="field-head"><h3 class="field-label">Layer creation option</h3><code class="flag">-lco &lt;option&gt;</code></div>
+      <p class="field-help">Format-specific settings for each layer that is created, written as NAME=VALUE. Repeat for several.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Useful ones: SPATIAL_INDEX=YES (GPKG/SQLite/Shapefile), GEOMETRY_NAME=geom and FID=id (GPKG/PostGIS), ENCODING=UTF-8 (Shapefile), RFC7946=YES (standards-compliant GeoJSON in WGS84), SCHEMA=myschema and OVERWRITE=YES (PostGIS), GEOMETRY=AS_XY (CSV with x/y columns).</p>
+      
+    </div><div class="field" id="opt-mo">
+      <div class="field-head"><h3 class="field-label">Metadata item</h3><code class="flag">-mo &lt;item&gt;</code></div>
+      <p class="field-help">Add or set a metadata item (NAME=VALUE) on the output dataset, for formats that store metadata.</p>
+      
+      
+      
+    </div><div class="field" id="opt-nomd">
+      <div class="field-head"><h3 class="field-label">Don't copy metadata</h3><code class="flag">-nomd</code></div>
+      <p class="field-help">Do not copy metadata from the input dataset and layers to the output. By default ogr2ogr carries it over where the formats allow.</p>
+      
+      
+      
+    </div><div class="field" id="opt-noNativeData">
+      <div class="field-head"><h3 class="field-label">Don't copy native data</h3><code class="flag">-noNativeData</code></div>
+      <p class="field-help">Stop GDAL from carrying over the original format's raw representation of each feature (used e.g. to round-trip GeoJSON foreign members exactly). Mostly matters for GeoJSON ↔ GeoJSON-like formats.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Layers &amp; fields</h2><div class="field" id="opt-nln">
+      <div class="field-head"><h3 class="field-label">New layer name</h3><code class="flag">-nln &lt;name&gt;</code></div>
+      <p class="field-help">Give the output layer a different name from the input layer. For databases this is the table name.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>With PostGIS you can include the schema: -nln myschema.roads. Only makes sense when copying a single layer.</p>
+      
+    </div><div class="field" id="opt-select">
+      <div class="field-head"><h3 class="field-label">Fields to keep</h3><code class="flag">-select &lt;fields&gt;</code></div>
+      <p class="field-help">Comma-separated list of input fields (columns) to copy. All other attribute fields are dropped; geometry is always kept.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Field names are matched case-insensitively. Pass an empty string (-select &quot;&quot;) to keep only geometry and no attributes.</p>
+      
+    </div><div class="field" id="opt-where">
+      <div class="field-head"><h3 class="field-label">Attribute filter</h3><code class="flag">-where &lt;condition&gt;</code></div>
+      <p class="field-help">Only copy features that match a condition, written like the part of an SQL query after WHERE.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Examples: &quot;population &gt; 10000&quot;, &quot;type = 'primary' AND lanes &gt;= 2&quot;, &quot;name LIKE 'Saint%'&quot;, &quot;status IN ('open','planned')&quot;, &quot;updated IS NULL&quot;. Text values go in single quotes. Use @file.txt to read the condition from a file. On the command line wrap the whole thing in double quotes.</p>
+      
+    </div><div class="field" id="opt-sql">
+      <div class="field-head"><h3 class="field-label">SQL query</h3><code class="flag">-sql &lt;statement&gt;</code></div>
+      <p class="field-help">Run an SQL SELECT on the input and write its result as the output layer. Lets you rename, compute, join, aggregate or filter in one step. Any layer names given after the input are ignored.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Layer names act as table names. With -dialect SQLITE you get spatial functions (ST_Buffer, ST_Union, ST_Area…) on any format. For database inputs (PostGIS, GPKG) the query is sent to the database itself. Use @query.sql to read a long query from a file.</p>
+      
+    </div><div class="field" id="opt-dialect">
+      <div class="field-head"><h3 class="field-label">SQL dialect</h3><code class="flag">-dialect &lt;dialect&gt;</code></div>
+      <p class="field-help">Which SQL engine runs -sql (and -where for some formats). By default databases use their own SQL and files use GDAL's built-in OGR SQL.</p>
+      <ul class="ref-choices"><li><code>OGRSQL</code> GDAL's built-in SQL: simple SELECT/WHERE/ORDER BY/JOIN, no spatial functions. Default for files.</li><li><code>SQLITE</code> SQLite SQL with SpatiaLite functions (ST_Buffer, ST_Union, GROUP BY with geometry…) on any input format.</li><li><code>INDIRECT_SQLITE</code> Force the SQLite dialect even for databases that have their own SQL (e.g. run SQLite SQL against a GeoPackage through the generic layer).</li></ul>
+      
+      
+    </div><div class="field" id="opt-fid">
+      <div class="field-head"><h3 class="field-label">Single feature ID</h3><code class="flag">-fid &lt;fid&gt;</code></div>
+      <p class="field-help">Copy only the one feature with this feature ID (FID).</p>
+      
+      
+      
+    </div><div class="field" id="opt-limit">
+      <div class="field-head"><h3 class="field-label">Feature limit</h3><code class="flag">-limit &lt;count&gt;</code></div>
+      <p class="field-help">Copy at most this many features from each layer. Handy for making a quick sample.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Reprojection</h2><div class="field" id="opt-t-srs">
+      <div class="field-head"><h3 class="field-label">Reproject to</h3><code class="flag">-t_srs &lt;srs&gt;</code></div>
+      <p class="field-help">Reproject (transform) the coordinates into this coordinate reference system and label the output with it.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Common choices: EPSG:4326 (WGS84 lat/long, web/GPS), EPSG:3857 (web maps), a local UTM zone such as EPSG:32618 for measuring in metres.</p>
+      
+    </div><div class="field" id="opt-s-srs">
+      <div class="field-head"><h3 class="field-label">Source CRS</h3><code class="flag">-s_srs &lt;srs&gt;</code></div>
+      <p class="field-help">Tell GDAL what coordinate system the input is really in, overriding whatever the file says. Needed when the input has no .prj or the wrong one.</p>
+      
+      
+      
+    </div><div class="field" id="opt-a-srs">
+      <div class="field-head"><h3 class="field-label">Assign CRS (no reprojection)</h3><code class="flag">-a_srs &lt;srs&gt;</code></div>
+      <p class="field-help">Label the output with this coordinate system without changing any coordinates. Use only to fix data whose coordinates are already in that system but which is missing or mislabelled.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>If the coordinates need to move, you want -t_srs instead.</p>
+      
+    </div><div class="field" id="opt-ct">
+      <div class="field-head"><h3 class="field-label">Coordinate operation</h3><code class="flag">-ct &lt;pipeline&gt;</code></div>
+      <p class="field-help">Use this exact PROJ transformation pipeline instead of the one GDAL would pick automatically. For advanced users needing a specific datum shift.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Accepts a PROJ pipeline string, a WKT2 coordinate operation, or an urn such as urn:ogc:def:coordinateOperation:EPSG::1671. Still combine with -t_srs to label the output.</p>
+      
+    </div><div class="field" id="opt-ct-opt">
+      <div class="field-head"><h3 class="field-label">Transformation option</h3><code class="flag">-ct_opt &lt;option&gt;</code></div>
+      <p class="field-help">Fine-tune how the coordinate transformation is chosen, as NAME=VALUE.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Options include ALLOW_BALLPARK=NO, ONLY_BEST=YES and WARN_ABOUT_DIFFERENT_COORD_OP=NO.</p>
+      
+    </div><div class="field" id="opt-s-coord-epoch">
+      <div class="field-head"><h3 class="field-label">Source coordinate epoch</h3><code class="flag">-s_coord_epoch &lt;epoch&gt;</code></div>
+      <p class="field-help">The date (decimal year) at which the input coordinates were valid, for dynamic CRSs like ITRF or WGS84 realisations where positions drift over time.</p>
+      
+      
+      
+    </div><div class="field" id="opt-t-coord-epoch">
+      <div class="field-head"><h3 class="field-label">Target coordinate epoch</h3><code class="flag">-t_coord_epoch &lt;epoch&gt;</code></div>
+      <p class="field-help">The date (decimal year) to which coordinates are transformed when -t_srs is a dynamic CRS.</p>
+      
+      
+      
+    </div><div class="field" id="opt-a-coord-epoch">
+      <div class="field-head"><h3 class="field-label">Assigned coordinate epoch</h3><code class="flag">-a_coord_epoch &lt;epoch&gt;</code></div>
+      <p class="field-help">Record this coordinate epoch on the output CRS set with -a_srs, without transforming anything.</p>
+      
+      
+      
+    </div><div class="field" id="opt-wrapdateline">
+      <div class="field-head"><h3 class="field-label">Split at the dateline</h3><code class="flag">-wrapdateline</code></div>
+      <p class="field-help">Cut geometries that cross the 180° meridian into pieces on each side, so they don't draw as lines streaking across the whole map.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Most useful when reprojecting to EPSG:4326 data that spans the Pacific.</p>
+      
+    </div><div class="field" id="opt-datelineoffset">
+      <div class="field-head"><h3 class="field-label">Dateline offset</h3><code class="flag">-datelineoffset [&lt;degrees&gt;]</code></div>
+      <p class="field-help">With -wrapdateline, how many degrees either side of the 180° meridian a geometry must reach to be treated as crossing it. Default 10.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Spatial filter &amp; clipping</h2><div class="field" id="opt-spat">
+      <div class="field-head"><h3 class="field-label">Bounding-box filter</h3><code class="flag">-spat &lt;min_x&gt; &lt;min_y&gt; &lt;max_x&gt; &lt;max_y&gt;</code></div>
+      <p class="field-help">Only copy features that touch this rectangle. Features are kept whole — they are not cut at the edge (use -clipsrc for that). Coordinates are in the input's CRS unless -spat_srs is given.</p>
+      
+      
+      
+    </div><div class="field" id="opt-spat-srs">
+      <div class="field-head"><h3 class="field-label">Filter box CRS</h3><code class="flag">-spat_srs &lt;srs&gt;</code></div>
+      <p class="field-help">The coordinate system the -spat rectangle is written in, if different from the input's.</p>
+      
+      
+      
+    </div><div class="field" id="opt-geomfield">
+      <div class="field-head"><h3 class="field-label">Filter geometry field</h3><code class="flag">-geomfield &lt;field&gt;</code></div>
+      <p class="field-help">For layers with several geometry columns, which one the -spat filter is applied to.</p>
+      
+      
+      
+    </div><div class="field" id="opt-clipsrc">
+      <div class="field-head"><h3 class="field-label">Clip (source CRS)</h3><code class="flag">-clipsrc &lt;clip&gt;</code></div>
+      <p class="field-help">Cut geometries to an area before any reprojection, so nothing sticks out beyond it. The area can be a bounding box, a WKT polygon, a vector file, or the word spat_extent to reuse the -spat box.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Rectangle: either four separate numbers (-clipsrc xmin ymin xmax ymax) or, in this box, a WKT polygon such as &quot;POLYGON((0 0,10 0,10 10,0 10,0 0))&quot;. File: -clipsrc city_limits.shp (pick features with -clipsrclayer / -clipsrcwhere / -clipsrcsql). Combine with -spat for speed on big inputs.</p>
+      
+    </div><div class="field" id="opt-clipsrclayer">
+      <div class="field-head"><h3 class="field-label">Clip source layer</h3><code class="flag">-clipsrclayer &lt;layer&gt;</code></div>
+      <p class="field-help">Which layer of the -clipsrc file supplies the clipping shape.</p>
+      
+      
+      
+    </div><div class="field" id="opt-clipsrcwhere">
+      <div class="field-head"><h3 class="field-label">Clip source filter</h3><code class="flag">-clipsrcwhere &lt;condition&gt;</code></div>
+      <p class="field-help">Attribute filter choosing which features of the -clipsrc file form the clipping shape.</p>
+      
+      
+      
+    </div><div class="field" id="opt-clipsrcsql">
+      <div class="field-head"><h3 class="field-label">Clip source SQL</h3><code class="flag">-clipsrcsql &lt;statement&gt;</code></div>
+      <p class="field-help">SQL query run on the -clipsrc file to produce the clipping shape.</p>
+      
+      
+      
+    </div><div class="field" id="opt-clipdst">
+      <div class="field-head"><h3 class="field-label">Clip (output CRS)</h3><code class="flag">-clipdst &lt;clip&gt;</code></div>
+      <p class="field-help">Cut geometries to an area after reprojection, with the area given in the output CRS. Accepts a bounding box, a WKT polygon or a vector file.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Use this when your clip boundary is in the target projection (-t_srs).</p>
+      
+    </div><div class="field" id="opt-clipdstlayer">
+      <div class="field-head"><h3 class="field-label">Clip destination layer</h3><code class="flag">-clipdstlayer &lt;layer&gt;</code></div>
+      <p class="field-help">Which layer of the -clipdst file supplies the clipping shape.</p>
+      
+      
+      
+    </div><div class="field" id="opt-clipdstwhere">
+      <div class="field-head"><h3 class="field-label">Clip destination filter</h3><code class="flag">-clipdstwhere &lt;condition&gt;</code></div>
+      <p class="field-help">Attribute filter choosing which features of the -clipdst file form the clipping shape.</p>
+      
+      
+      
+    </div><div class="field" id="opt-clipdstsql">
+      <div class="field-head"><h3 class="field-label">Clip destination SQL</h3><code class="flag">-clipdstsql &lt;statement&gt;</code></div>
+      <p class="field-help">SQL query run on the -clipdst file to produce the clipping shape.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Geometry</h2><div class="field" id="opt-nlt">
+      <div class="field-head"><h3 class="field-label">Geometry type</h3><code class="flag">-nlt &lt;type&gt;</code></div>
+      <p class="field-help">Set the geometry type of the output layer, or convert geometries. Most often used as -nlt PROMOTE_TO_MULTI to avoid &quot;geometry type mismatch&quot; errors when a layer mixes Polygons and MultiPolygons.</p>
+      <ul class="ref-choices"><li><code>PROMOTE_TO_MULTI</code> Turn single parts into multi-parts (Polygon → MultiPolygon, LineString → MultiLineString) so a layer that mixes both can be written. The usual fix for Shapefile → GeoPackage/PostGIS errors.</li><li><code>CONVERT_TO_LINEAR</code> Replace curved geometries (arcs, circular strings) with straight-segment approximations. Use when the output format can't store curves.</li><li><code>CONVERT_TO_CURVE</code> Declare the curved counterpart of the type (Polygon → CurvePolygon, LineString → CompoundCurve).</li><li><code>GEOMETRY</code> Generic geometry: the layer accepts any mix of geometry types.</li><li><code>NONE</code> No geometry at all: write a plain attribute table.</li><li><code>POINT</code> Single points.</li><li><code>LINESTRING</code> Single lines.</li><li><code>POLYGON</code> Single polygons (with optional holes).</li><li><code>MULTIPOINT</code> Groups of points stored as one feature.</li><li><code>MULTILINESTRING</code> Groups of lines stored as one feature.</li><li><code>MULTIPOLYGON</code> Groups of polygons stored as one feature (e.g. a country with islands).</li><li><code>GEOMETRYCOLLECTION</code> A mixed bag of geometry types in each feature.</li><li><code>POINTZ</code> Points with a height (Z) value.</li><li><code>LINESTRINGZ</code> Lines with height (Z) values.</li><li><code>POLYGONZ</code> Polygons with height (Z) values.</li><li><code>MULTIPOINTZ</code> Multi-points with height (Z) values.</li><li><code>MULTILINESTRINGZ</code> Multi-lines with height (Z) values.</li><li><code>MULTIPOLYGONZ</code> Multi-polygons with height (Z) values.</li><li><code>POINTM</code> Points with a measure (M) value.</li><li><code>LINESTRINGM</code> Lines with measure (M) values, e.g. route chainage.</li><li><code>POLYGONM</code> Polygons with measure (M) values.</li><li><code>POINTZM</code> Points with both Z and M values.</li><li><code>LINESTRINGZM</code> Lines with both Z and M values.</li><li><code>POLYGONZM</code> Polygons with both Z and M values.</li><li><code>CIRCULARSTRING</code> A line made of circular arcs.</li><li><code>COMPOUNDCURVE</code> A line mixing straight segments and arcs.</li><li><code>CURVEPOLYGON</code> A polygon whose rings may contain arcs.</li><li><code>MULTICURVE</code> Several curved lines in one feature.</li><li><code>MULTISURFACE</code> Several curved polygons in one feature.</li><li><code>TRIANGLE</code> A single triangle (3D/TIN data).</li><li><code>POLYHEDRALSURFACE</code> A 3D surface made of polygon faces (e.g. building shells).</li><li><code>TIN</code> A triangulated irregular network surface.</li></ul>
+      <p class="field-tip"><span class="tip-mark">Tip</span>Can be given twice to combine a conversion with a type, e.g. -nlt CONVERT_TO_LINEAR -nlt PROMOTE_TO_MULTI. Any type also accepts a Z, M or ZM suffix (MULTIPOLYGONZ); 25D is an older spelling of Z.</p>
+      
+    </div><div class="field" id="opt-dim">
+      <div class="field-head"><h3 class="field-label">Coordinate dimension</h3><code class="flag">-dim &lt;dim&gt;</code></div>
+      <p class="field-help">Force the number of coordinate dimensions: drop heights (2/XY), keep or add Z (3/XYZ), or include measures (XYM, XYZM). layer_dim uses the layer's declared dimension.</p>
+      <ul class="ref-choices"><li><code>XY</code> 2D only — drop any Z and M values.</li><li><code>XYZ</code> Keep or add a Z (height) value.</li><li><code>XYM</code> X, Y and a measure value.</li><li><code>XYZM</code> X, Y, Z and measure.</li><li><code>2</code> Same as XY.</li><li><code>3</code> Same as XYZ.</li><li><code>layer_dim</code> Use the dimension declared by the source layer, dropping extra dimensions from individual features.</li></ul>
+      <p class="field-tip"><span class="tip-mark">Tip</span>-dim XY is the quick fix when a 3D Shapefile won't load into a 2D table.</p>
+      
+    </div><div class="field" id="opt-explodecollections">
+      <div class="field-head"><h3 class="field-label">Explode multi-part features</h3><code class="flag">-explodecollections</code></div>
+      <p class="field-help">Split each multi-part feature (MultiPolygon, MultiLineString, GeometryCollection…) into one feature per part. Attributes are copied to every part.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Combine with -nlt POLYGON (etc.) to get a single-part layer.</p>
+      
+    </div><div class="field" id="opt-makevalid">
+      <div class="field-head"><h3 class="field-label">Fix invalid geometries</h3><code class="flag">-makevalid</code></div>
+      <p class="field-help">Repair self-intersecting or otherwise invalid geometries so they follow the Simple Features rules. Needs GDAL built with GEOS.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Fixing can change the geometry type (a bow-tie polygon becomes a MultiPolygon), so pair it with -nlt PROMOTE_TO_MULTI.</p>
+      
+    </div><div class="field" id="opt-skipinvalid">
+      <div class="field-head"><h3 class="field-label">Skip invalid geometries</h3><code class="flag">-skipinvalid</code></div>
+      <p class="field-help">Drop features whose geometry is invalid instead of copying them.</p>
+      
+      
+      
+    </div><div class="field" id="opt-simplify">
+      <div class="field-head"><h3 class="field-label">Simplify</h3><code class="flag">-simplify &lt;tolerance&gt;</code></div>
+      <p class="field-help">Reduce the number of vertices so that shapes stay within this distance of the original. The distance is in the units of the coordinates (degrees for EPSG:4326, metres for most projected CRSs).</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Great for making lighter web layers. Neighbouring polygons are simplified independently, so small gaps or overlaps can appear between them.</p>
+      
+    </div><div class="field" id="opt-segmentize">
+      <div class="field-head"><h3 class="field-label">Densify</h3><code class="flag">-segmentize &lt;max_dist&gt;</code></div>
+      <p class="field-help">Add extra vertices so no segment is longer than this distance (in coordinate units). Helps long straight lines bend correctly when reprojected.</p>
+      
+      
+      
+    </div><div class="field" id="opt-zfield">
+      <div class="field-head"><h3 class="field-label">Z from field</h3><code class="flag">-zfield &lt;field&gt;</code></div>
+      <p class="field-help">Use the value of this attribute field as the Z (height) coordinate of each geometry.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Handy for turning contour lines with an elevation attribute into 3D lines.</p>
+      
+    </div><div class="field" id="opt-xyRes">
+      <div class="field-head"><h3 class="field-label">XY coordinate resolution</h3><code class="flag">-xyRes &lt;resolution&gt;</code></div>
+      <p class="field-help">Round X/Y coordinates to this precision and record it on the output layer (for formats that store it, e.g. GPKG, FlatGeobuf, GeoJSON). Add a unit: m, mm or deg.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Smaller files with no visible change: 1 mm for engineering data, 0.01 m or 1e-7 deg for most mapping.</p>
+      
+    </div><div class="field" id="opt-zRes">
+      <div class="field-head"><h3 class="field-label">Z coordinate resolution</h3><code class="flag">-zRes &lt;resolution&gt;</code></div>
+      <p class="field-help">Round Z (height) values to this precision. Add a unit: m or mm.</p>
+      
+      
+      
+    </div><div class="field" id="opt-mRes">
+      <div class="field-head"><h3 class="field-label">M coordinate resolution</h3><code class="flag">-mRes &lt;resolution&gt;</code></div>
+      <p class="field-help">Round M (measure) values to this precision.</p>
+      
+      
+      
+    </div><div class="field" id="opt-unsetCoordPrecision">
+      <div class="field-head"><h3 class="field-label">Don't record coordinate precision</h3><code class="flag">-unsetCoordPrecision</code></div>
+      <p class="field-help">Do not copy the source's coordinate precision setting to the output layer.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Appending &amp; updating</h2><div class="field" id="opt-overwrite">
+      <div class="field-head"><h3 class="field-label">Overwrite layer</h3><code class="flag">-overwrite</code></div>
+      <p class="field-help">If the output layer already exists, delete it and recreate it with the new data. Other layers in the output are left alone.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>The usual choice when re-running a load into GeoPackage or PostGIS. For Shapefiles/GeoJSON you can simply delete the file first.</p>
+      
+    </div><div class="field" id="opt-append">
+      <div class="field-head"><h3 class="field-label">Append to layer</h3><code class="flag">-append</code></div>
+      <p class="field-help">Add the features to an existing layer instead of creating a new one. The output dataset is opened for update automatically.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Fields are matched by name; input fields not in the target are dropped unless you use -addfields. Use -nln to target a layer with a different name.</p>
+      
+    </div><div class="field" id="opt-upsert">
+      <div class="field-head"><h3 class="field-label">Upsert (insert or update)</h3><code class="flag">-upsert</code></div>
+      <p class="field-help">Like -append, but features whose ID already exists in the target are updated instead of duplicated. Only works with formats that support it (e.g. GPKG, PostgreSQL, Elasticsearch, MongoDB).</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Matching is on the feature ID, so usually combine with -preserve_fid or an FID column (-lco FID=…).</p>
+      
+    </div><div class="field" id="opt-update">
+      <div class="field-head"><h3 class="field-label">Open output for update</h3><code class="flag">-update</code></div>
+      <p class="field-help">Open the existing output dataset and add new layers to it instead of creating a fresh dataset. Needed to put several layers in one GeoPackage or database.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Without -update, writing to an existing file fails (or, for some formats, replaces it).</p>
+      
+    </div><div class="field" id="opt-addfields">
+      <div class="field-head"><h3 class="field-label">Append and add new fields</h3><code class="flag">-addfields</code></div>
+      <p class="field-help">Like -append, but also add to the target layer any fields that exist in the input but not yet in the target.</p>
+      
+      
+      
+    </div><div class="field" id="opt-relaxedFieldNameMatch">
+      <div class="field-head"><h3 class="field-label">Relaxed field-name matching</h3><code class="flag">-relaxedFieldNameMatch</code></div>
+      <p class="field-help">When appending, match input and target fields more loosely (e.g. ignoring case and shortened names such as Shapefile's 10-character limit).</p>
+      
+      
+      
+    </div><div class="field" id="opt-preserve-fid">
+      <div class="field-head"><h3 class="field-label">Keep feature IDs</h3><code class="flag">-preserve_fid</code></div>
+      <p class="field-help">Write each feature with the same ID it had in the input, instead of letting the output assign new ones.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Don't use with -explodecollections (parts would share an ID) or when appending to a layer that may already contain those IDs.</p>
+      
+    </div><div class="field" id="opt-unsetFid">
+      <div class="field-head"><h3 class="field-label">Don't reuse source FID column</h3><code class="flag">-unsetFid</code></div>
+      <p class="field-help">Stop the name of the input's feature-ID column (and the ID values) from being reused in the output. Use when the output should get a fresh ID column.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Field types &amp; mapping</h2><div class="field" id="opt-fieldTypeToString">
+      <div class="field-head"><h3 class="field-label">Convert field types to text</h3><code class="flag">-fieldTypeToString &lt;types&gt;</code></div>
+      <p class="field-help">Turn every field of the listed types into a text (String) field in the output. Use All for every field.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Types: Integer, Integer64, Real, String, Date, Time, DateTime, Binary, IntegerList, Integer64List, RealList, StringList. Useful for formats that can't store a type, e.g. 64-bit integers in old Shapefile readers.</p>
+      
+    </div><div class="field" id="opt-mapFieldType">
+      <div class="field-head"><h3 class="field-label">Map field types</h3><code class="flag">-mapFieldType &lt;mapping&gt;</code></div>
+      <p class="field-help">Convert fields of one type into another, as SourceType=TargetType pairs separated by commas. All=TargetType converts everything.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Subtypes are written like Integer(Boolean) or Real(Float32).</p>
+      
+    </div><div class="field" id="opt-fieldmap">
+      <div class="field-head"><h3 class="field-label">Field map (for append)</h3><code class="flag">-fieldmap &lt;map&gt;</code></div>
+      <p class="field-help">When appending, say which target field each input field goes into, as a comma-separated list of target field positions (0-based) in input field order. Use -1 to skip a field, or identity to keep the order.</p>
+      
+      
+      
+    </div><div class="field" id="opt-splitlistfields">
+      <div class="field-head"><h3 class="field-label">Split list fields</h3><code class="flag">-splitlistfields</code></div>
+      <p class="field-help">Turn list fields (e.g. a StringList from GML or OSM) into several ordinary fields, one per item, for formats like Shapefile that can't store lists.</p>
+      
+      
+      
+    </div><div class="field" id="opt-maxsubfields">
+      <div class="field-head"><h3 class="field-label">Max fields per split list</h3><code class="flag">-maxsubfields &lt;n&gt;</code></div>
+      <p class="field-help">With -splitlistfields, the maximum number of fields to create for each list.</p>
+      
+      
+      
+    </div><div class="field" id="opt-emptyStrAsNull">
+      <div class="field-head"><h3 class="field-label">Empty text as null</h3><code class="flag">-emptyStrAsNull</code></div>
+      <p class="field-help">Store empty text values as NULL in the output.</p>
+      
+      
+      
+    </div><div class="field" id="opt-forceNullable">
+      <div class="field-head"><h3 class="field-label">Allow nulls everywhere</h3><code class="flag">-forceNullable</code></div>
+      <p class="field-help">Don't copy NOT NULL constraints from the input fields; every output field will accept empty values.</p>
+      
+      
+      
+    </div><div class="field" id="opt-unsetDefault">
+      <div class="field-head"><h3 class="field-label">Drop default values</h3><code class="flag">-unsetDefault</code></div>
+      <p class="field-help">Don't copy field default values from the input to the output.</p>
+      
+      
+      
+    </div><div class="field" id="opt-unsetFieldWidth">
+      <div class="field-head"><h3 class="field-label">Drop field widths</h3><code class="flag">-unsetFieldWidth</code></div>
+      <p class="field-help">Set every field's width and precision to 0 (unlimited), instead of copying them. Avoids values being truncated or rejected when the target format interprets widths differently.</p>
+      
+      
+      
+    </div><div class="field" id="opt-resolveDomains">
+      <div class="field-head"><h3 class="field-label">Resolve coded domains</h3><code class="flag">-resolveDomains</code></div>
+      <p class="field-help">For fields linked to a coded-value domain (common in File Geodatabases), add an extra field holding the human-readable description next to the code.</p>
+      
+      
+      
+    </div><div class="field" id="opt-dateTimeTo">
+      <div class="field-head"><h3 class="field-label">Convert date-times to timezone</h3><code class="flag">-dateTimeTo &lt;timezone&gt;</code></div>
+      <p class="field-help">Convert date-time values (that have a known timezone) to UTC or a fixed offset such as UTC+05:30.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Performance</h2><div class="field" id="opt-gt">
+      <div class="field-head"><h3 class="field-label">Features per transaction</h3><code class="flag">-gt &lt;n&gt;</code></div>
+      <p class="field-help">How many features to write in each database transaction (default 100 000). Bigger groups load much faster into GPKG, SQLite and PostGIS. Use unlimited for one single transaction.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>-gt 65536 is a good speed setting for GeoPackage/PostGIS. Can't be combined with -skipfailures, which forces one feature per transaction.</p>
+      
+    </div><div class="field" id="opt-ds-transaction">
+      <div class="field-head"><h3 class="field-label">Dataset-level transaction</h3><code class="flag">-ds_transaction</code></div>
+      <p class="field-help">Wrap the whole operation (all layers) in one dataset transaction, where the format supports it. Gives all-or-nothing loads and can be faster.</p>
+      
+      
+      
+    </div><div class="field" id="opt-config">
+      <div class="field-head"><h3 class="field-label">Configuration option</h3><code class="flag">--config &lt;option&gt;</code></div>
+      <p class="field-help">Set a GDAL configuration option for this run only, as NAME=VALUE. Repeat for several.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Speed-ups: OGR_SQLITE_SYNCHRONOUS=OFF and OGR_SQLITE_CACHE=1024 for GPKG/SQLite; PG_USE_COPY=YES for PostGIS (default when creating tables); SHAPE_ENCODING=CP1252 to read old Shapefiles with accents; OGR_GEOJSON_MAX_OBJ_SIZE=0 for huge GeoJSON features.</p>
+      
+    </div><div class="field" id="opt-progress">
+      <div class="field-head"><h3 class="field-label">Show progress</h3><code class="flag">-progress</code></div>
+      <p class="field-help">Print a progress bar while copying. Only works when the input can count its features quickly.</p>
+      
+      
+      
+    </div><div class="field" id="opt-q">
+      <div class="field-head"><h3 class="field-label">Quiet</h3><code class="flag" title="Also written --quiet">-q</code></div>
+      <p class="field-help">Don't print progress or informational messages.</p>
+      
+      
+      <p class="field-gdal">Also written <code>--quiet</code>.</p>
+    </div></section><section class="group" data-expanded="true"><h2>Input &amp; error handling</h2><div class="field" id="opt-skipfailures">
+      <div class="field-head"><h3 class="field-label">Skip failures</h3><code class="flag" title="Also written -skip">-skipfailures</code></div>
+      <p class="field-help">Carry on past features that fail to write (e.g. wrong geometry type or bad value) instead of stopping. Each failure is reported and skipped.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Forces one feature per transaction, which is much slower on databases. Better to fix the cause (often -nlt PROMOTE_TO_MULTI or -makevalid).</p>
+      <p class="field-gdal">Also written <code>-skip</code>.</p>
+    </div><div class="field" id="opt-if">
+      <div class="field-head"><h3 class="field-label">Input format</h3><code class="flag">-if &lt;format&gt;</code></div>
+      <p class="field-help">Only try this driver (or these drivers, if repeated) when opening the input, instead of letting GDAL guess.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Useful when a file has an unusual extension, e.g. a .txt that is really CSV.</p>
+      
+    </div><div class="field" id="opt-oo">
+      <div class="field-head"><h3 class="field-label">Input open option</h3><code class="flag">-oo &lt;option&gt;</code></div>
+      <p class="field-help">Format-specific setting used when opening the input, as NAME=VALUE.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>CSV examples: -oo X_POSSIBLE_NAMES=lon* -oo Y_POSSIBLE_NAMES=lat* -oo KEEP_GEOM_COLUMNS=NO -oo AUTODETECT_TYPE=YES.</p>
+      
+    </div><div class="field" id="opt-doo">
+      <div class="field-head"><h3 class="field-label">Output open option</h3><code class="flag">-doo &lt;option&gt;</code></div>
+      <p class="field-help">Format-specific setting used when opening an existing output dataset (with -update, -append etc.), as NAME=VALUE.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Advanced: georeferencing with GCPs</h2><div class="field" id="opt-gcp">
+      <div class="field-head"><h3 class="field-label">Ground control point</h3><code class="flag">-gcp &lt;source_x&gt; &lt;source_y&gt; &lt;real-world_x&gt; &lt;real-world_y&gt; [&lt;elevation&gt;]</code></div>
+      <p class="field-help">Georeference unreferenced vector data (e.g. digitised from a scanned map) by pairing a pixel/line position with a real-world coordinate. Repeat for each point; at least 3 are needed.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Also set -a_srs (or -t_srs) to say which CRS the real-world coordinates are in.</p>
+      
+    </div><div class="field" id="opt-order">
+      <div class="field-head"><h3 class="field-label">Polynomial order</h3><code class="flag">-order &lt;order&gt;</code></div>
+      <p class="field-help">Order of the polynomial used to warp the geometries with GCPs. Higher orders bend more but need more points (1: 3+, 2: 6+, 3: 10+). By default chosen from the number of GCPs.</p>
+      <ul class="ref-choices"><li><code>1</code> Affine: shift, scale, rotate, skew. Needs 3+ GCPs.</li><li><code>2</code> Second order: gentle bending. Needs 6+ GCPs.</li><li><code>3</code> Third order: stronger bending. Needs 10+ GCPs.</li></ul>
+      
+      
+    </div><div class="field" id="opt-tps">
+      <div class="field-head"><h3 class="field-label">Thin plate spline</h3><code class="flag">-tps</code></div>
+      <p class="field-help">Warp using a thin plate spline through the GCPs, fitting every point exactly. Good for many unevenly distorted GCPs.</p>
+      
+      
+      
+    </div></section>
+    </section>
+    <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related</h2>
+      <h3>How-to guides using ogr2ogr</h3><ul><li><a href="how-to/convert-a-shapefile-to-geopackage/">Convert a shapefile to GeoPackage</a></li><li><a href="how-to/export-vector-data-as-geojson-for-the-web/">Export vector data as GeoJSON for the web</a></li><li><a href="how-to/turn-a-csv-of-coordinates-into-points/">Turn a CSV of coordinates into points</a></li><li><a href="how-to/reproject-a-vector-layer/">Reproject a vector layer</a></li><li><a href="how-to/keep-only-features-that-match-a-condition/">Keep only features that match a condition</a></li><li><a href="how-to/clip-vector-data-to-a-bounding-box/">Clip vector data to a bounding box</a></li></ul>
+      <h3>In the new gdal CLI</h3><ul><li><a href="gdal-vector-convert/"><code>gdal vector convert</code>: Convert vector data to another format</a></li></ul>
+      <h3>Similar tools</h3><ul><li><a href="gdal_polygonize.py/"><code>gdal_polygonize.py</code>: Raster to polygons</a></li><li><a href="gdal_footprint/"><code>gdal_footprint</code>: Outline of valid data</a></li><li><a href="ogrmerge.py/"><code>ogrmerge.py</code>: Merge vector files</a></li></ul>
+    </section>
+    <footer class="site-foot">
+      <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" rel="noopener">GDAL</a> is the work of its many contributors.</p>
+      <p><a href="tools/">All GDAL tools and commands</a> · <a href="how-to/">GDAL how-to guides</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">Source on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" rel="noopener">Improve an explanation</a></p>
+    </footer>
+    </main>
+
+    <aside class="dock" aria-label="Your command"></aside>
+  </div>
+
+  <dialog class="paste-dialog" aria-labelledby="paste-title">
+    <form method="dialog" class="paste-form">
+      <h2 id="paste-title">Read a command</h2>
+      <p>Paste any GDAL or OGR command. It opens in the form with each part explained.</p>
+      <textarea name="cmd" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="gdalwarp -t_srs EPSG:3857 -r bilinear input.tif output.tif"></textarea>
+      <p class="paste-error" role="alert" hidden></p>
+      <div class="paste-actions">
+        <button class="text-btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="solid-btn" value="open" type="submit">Open in the form</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

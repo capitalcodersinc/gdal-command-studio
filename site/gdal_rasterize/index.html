@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <title>gdal_rasterize examples: Burn vectors into a raster</title>
+  <meta name="description" content="Converts vector features (points, lines, polygons) into raster pixels, burning in a fixed value or an attribute. 6 tested examples, 26 options explained.">
+  <link rel="canonical" href="https://capitalcoders.ca/gdal/gdal_rasterize/">
+  <meta name="theme-color" content="#edf1ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121c21" media="(prefers-color-scheme: dark)">
+  <meta property="og:site_name" content="GDAL Command Studio">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="gdal_rasterize examples: Burn vectors into a raster">
+  <meta property="og:description" content="Converts vector features (points, lines, polygons) into raster pixels, burning in a fixed value or an attribute. 6 tested examples, 26 options explained.">
+  <meta property="og:url" content="https://capitalcoders.ca/gdal/gdal_rasterize/">
+  <meta property="og:image" content="https://capitalcoders.ca/gdal/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="modulepreload" href="assets/js/app.js">
+  <script>
+    (function () {
+      var t = localStorage.getItem('gcs-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"gdal_rasterize: Burn vectors into a raster","description":"Converts vector features (points, lines, polygons) into raster pixels, burning in a fixed value or an attribute.","url":"https://capitalcoders.ca/gdal/gdal_rasterize/","dateModified":"2026-11-28","inLanguage":"en","isPartOf":{"@id":"https://capitalcoders.ca/gdal/#website"},"about":{"@type":"SoftwareApplication","name":"GDAL","url":"https://gdal.org","applicationCategory":"GIS software"},"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GDAL Command Studio","item":"https://capitalcoders.ca/gdal/"},{"@type":"ListItem","position":2,"name":"Convert & reproject rasters","item":"https://capitalcoders.ca/gdal/tools/"},{"@type":"ListItem","position":3,"name":"gdal_rasterize","item":"https://capitalcoders.ca/gdal/gdal_rasterize/"}]}]}</script>
+</head>
+<body data-view="tool">
+  <a class="skip" href="/gdal/gdal_rasterize/#main">Skip to the content</a>
+  <header class="topbar">
+    <button class="icon-btn rail-toggle" type="button" aria-controls="rail" aria-expanded="false" title="Show tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Tools</span>
+    </button>
+    <a class="wordmark" href="./">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 22c4-6 8-2 12-8s9-4 12-8" />
+        <path d="M4 27c5-5 9-1 13-6s8-3 11-6" />
+        <path d="M4 17c3-5 7-3 10-8s7-4 10-5" />
+      </svg>
+      <span>GDAL <b>Command Studio</b></span>
+    </a>
+    <nav class="top-actions" aria-label="Site">
+      <a class="text-btn" href="how-to/">Guides</a>
+      <a class="text-btn" href="tools/">All tools</a>
+      <button class="text-btn" type="button" data-action="paste">Paste a command</button>
+      <a class="text-btn" href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      <button class="icon-btn" type="button" data-action="theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <span class="sr-only">Switch theme</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Tools">
+      <nav class="rail-nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="how-to/">How-to guides</a>
+        <a href="tools/">All tools</a>
+        <button type="button" data-action="paste">Paste a command</button>
+        <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      </nav>
+      <div class="catalog-switch" role="tablist" aria-label="Which commands">
+        <button role="tab" type="button" data-catalog="classic" aria-selected="true">Classic tools</button>
+        <button role="tab" type="button" data-catalog="modern" aria-selected="false">New <code>gdal</code> CLI</button>
+      </div>
+      <label class="rail-search">
+        <span class="sr-only">Find a tool</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" placeholder="Find a tool" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <kbd>/</kbd>
+      </label>
+      <nav class="rail-list" aria-label="Tool list"><section><h2>Inspect</h2><ul><li><a href="gdalinfo/"><span class="rail-title">Inspect a raster</span><code>gdalinfo</code></a></li><li><a href="ogrinfo/"><span class="rail-title">Inspect vector data</span><code>ogrinfo</code></a></li><li><a href="gdallocationinfo/"><span class="rail-title">Read pixel values at a point</span><code>gdallocationinfo</code></a></li></ul></section><section><h2>Convert &amp; reproject rasters</h2><ul><li><a href="gdal_translate/"><span class="rail-title">Convert &amp; subset rasters</span><code>gdal_translate</code></a></li><li><a href="gdalwarp/"><span class="rail-title">Reproject, resample &amp; clip</span><code>gdalwarp</code></a></li><li><a href="gdal_edit.py/"><span class="rail-title">Edit raster metadata in place</span><code>gdal_edit.py</code></a></li><li><a href="gdal_create/"><span class="rail-title">Create an empty raster</span><code>gdal_create</code></a></li><li><a href="gdaladdo/"><span class="rail-title">Build overviews (pyramids)</span><code>gdaladdo</code></a></li><li><a href="gdal_rasterize/" aria-current="page"><span class="rail-title">Burn vectors into a raster</span><code>gdal_rasterize</code></a></li><li><a href="nearblack/"><span class="rail-title">Clean black/white collars</span><code>nearblack</code></a></li></ul></section><section><h2>Mosaics, VRTs &amp; overviews</h2><ul><li><a href="gdalbuildvrt/"><span class="rail-title">Build a virtual mosaic (VRT)</span><code>gdalbuildvrt</code></a></li><li><a href="gdal_merge.py/"><span class="rail-title">Merge rasters into one file</span><code>gdal_merge.py</code></a></li><li><a href="gdaltindex/"><span class="rail-title">Raster tile index</span><code>gdaltindex</code></a></li><li><a href="ogrtindex/"><span class="rail-title">Build a vector tile index</span><code>ogrtindex</code></a></li></ul></section><section><h2>Terrain &amp; elevation</h2><ul><li><a href="gdaldem/"><span class="rail-title">Terrain analysis (hillshade, slope…)</span><code>gdaldem</code></a></li><li><a href="gdal_contour/"><span class="rail-title">Contour lines from a DEM</span><code>gdal_contour</code></a></li><li><a href="gdal_viewshed/"><span class="rail-title">Line-of-sight visibility</span><code>gdal_viewshed</code></a></li></ul></section><section><h2>Raster analysis</h2><ul><li><a href="gdal_fillnodata.py/"><span class="rail-title">Fill gaps (nodata)</span><code>gdal_fillnodata.py</code></a></li><li><a href="gdal_calc.py/"><span class="rail-title">Raster calculator</span><code>gdal_calc.py</code></a></li><li><a href="gdal_proximity.py/"><span class="rail-title">Distance-to-feature raster</span><code>gdal_proximity.py</code></a></li><li><a href="gdal_sieve.py/"><span class="rail-title">Remove small patches</span><code>gdal_sieve.py</code></a></li><li><a href="gdal_grid/"><span class="rail-title">Interpolate points to a grid</span><code>gdal_grid</code></a></li><li><a href="ogr_layer_algebra.py/"><span class="rail-title">Overlay two vector layers</span><code>ogr_layer_algebra.py</code></a></li><li><a href="ogrlineref/"><span class="rail-title">Linear referencing</span><code>ogrlineref</code></a></li></ul></section><section><h2>Tiles &amp; indexes</h2><ul><li><a href="gdal_retile.py/"><span class="rail-title">Split into tiles &amp; pyramids</span><code>gdal_retile.py</code></a></li><li><a href="gdal2tiles.py/"><span class="rail-title">Web map tiles (XYZ/TMS)</span><code>gdal2tiles.py</code></a></li></ul></section><section><h2>Vector data</h2><ul><li><a href="gdal_polygonize.py/"><span class="rail-title">Raster to polygons</span><code>gdal_polygonize.py</code></a></li><li><a href="gdal_footprint/"><span class="rail-title">Outline of valid data</span><code>gdal_footprint</code></a></li><li><a href="ogr2ogr/"><span class="rail-title">Convert &amp; transform vector data</span><code>ogr2ogr</code></a></li><li><a href="ogrmerge.py/"><span class="rail-title">Merge vector files</span><code>ogrmerge.py</code></a></li></ul></section><section><h2>Coordinates &amp; projections</h2><ul><li><a href="gdalsrsinfo/"><span class="rail-title">Describe a coordinate system</span><code>gdalsrsinfo</code></a></li><li><a href="gdaltransform/"><span class="rail-title">Convert coordinates</span><code>gdaltransform</code></a></li></ul></section></nav>
+      <p class="rail-foot">32 classic tools and 116 <code>gdal</code> commands, from GDAL 3.13.3.</p>
+    </aside>
+    <div class="rail-backdrop" hidden></div>
+
+    <main id="main" class="main" tabindex="-1">
+<header class="tool-head">
+      <p class="tool-kind">Convert &amp; reproject rasters</p>
+      <h1><code class="h1-prog">gdal_rasterize</code><span class="h1-title">Burn vectors into a raster</span></h1>
+      
+      <p class="tool-summary">Converts vector features (points, lines, polygons) into raster pixels, burning in a fixed value or an attribute.</p>
+      <details class="tool-about"><summary>When to use it</summary><p>gdal_rasterize 'burns' vector shapes into a raster grid. Each pixel covered by a feature gets a value - either a fixed number (-burn), the value of an attribute (-a), or the feature's Z height (-3d). Use it to make masks from polygons, class rasters from land-use maps, or to prepare inputs for gdal_proximity.py and raster maths.</p><p>You can write into an existing raster (it keeps its size and georeferencing) or create a new one, in which case you must give a resolution (-tr) or size (-ts); the extent defaults to the vector's bounds. Modern equivalent: `gdal vector rasterize`.</p></details>
+      <p class="tool-links"><a href="https://gdal.org/programs/gdal_rasterize.html" rel="noopener">GDAL documentation</a><a href="gdal-vector-rasterize/">Same job in the new CLI: gdal vector rasterize</a></p>
+    </header>
+    <details class="examples" open>
+      <summary><h2>gdal_rasterize examples</h2><span class="examples-count">6 to try</span></summary>
+      <p class="examples-note">Choose one to load it into the form, then change the file names to your own.</p>
+      <ul class="examples-list"><li><a href="gdal_rasterize/?cmd=gdal_rasterize%20-burn%201%20-tr%205%205%20-ot%20Byte%20-l%20buildings%20buildings.gpkg%20buildings_mask.tif" data-example="gdal_rasterize -burn 1 -tr 5 5 -ot Byte -l buildings buildings.gpkg buildings_mask.tif"><span class="example-title">Turn building outlines into a raster mask</span><span class="example-why">Burns the value 1 wherever there is a building, on a 5 m grid, giving a simple built-up mask.</span><code class="example-cmd"><span class="tok tok-program">gdal_rasterize</span> <span class="tok tok-flag">-burn</span> <span class="tok tok-value">1</span> <span class="tok tok-flag">-l</span> <span class="tok tok-value">buildings</span> <span class="tok tok-flag">-tr</span> <span class="tok tok-value">5</span> <span class="tok tok-value">5</span> <span class="tok tok-flag">-ot</span> <span class="tok tok-value">Byte</span> <span class="tok tok-input">buildings.gpkg</span> <span class="tok tok-output">buildings_mask.tif</span></code></a></li><li><a href="gdal_rasterize/?cmd=gdal_rasterize%20-a%20height%20-tr%205%205%20-a_nodata%200%20-ot%20Float32%20-l%20buildings%20buildings.gpkg%20building_heights.tif" data-example="gdal_rasterize -a height -tr 5 5 -a_nodata 0 -ot Float32 -l buildings buildings.gpkg building_heights.tif"><span class="example-title">Rasterize building heights from an attribute</span><span class="example-why">Each pixel takes the height value of the building it falls in, handy for shadow or skyline studies.</span><code class="example-cmd"><span class="tok tok-program">gdal_rasterize</span> <span class="tok tok-flag">-a</span> <span class="tok tok-value">height</span> <span class="tok tok-flag">-l</span> <span class="tok tok-value">buildings</span> <span class="tok tok-flag">-tr</span> <span class="tok tok-value">5</span> <span class="tok tok-value">5</span> <span class="tok tok-flag">-a_nodata</span> <span class="tok tok-value">0</span> <span class="tok tok-flag">-ot</span> <span class="tok tok-value">Float32</span> <span class="tok tok-input">buildings.gpkg</span> <span class="tok tok-output">building_heights.tif</span></code></a></li><li><a href="gdal_rasterize/?cmd=gdal_rasterize%20-burn%201%20-where%20%22zoning%20%3D%20'R1'%22%20-te%20500000%204791000%20509000%204800000%20-tr%2030%2030%20-ot%20Byte%20-l%20parcels%20parcels.shp%20residential.tif" data-example="gdal_rasterize -burn 1 -where &quot;zoning = 'R1'&quot; -te 500000 4791000 509000 4800000 -tr 30 30 -ot Byte -l parcels parcels.shp residential.tif"><span class="example-title">Rasterize selected parcels onto the DEM's grid</span><span class="example-why">Using the same extent and pixel size as dem.tif means the two rasters line up pixel for pixel for later maths.</span><code class="example-cmd"><span class="tok tok-program">gdal_rasterize</span> <span class="tok tok-flag">-burn</span> <span class="tok tok-value">1</span> <span class="tok tok-flag">-l</span> <span class="tok tok-value">parcels</span> <span class="tok tok-flag">-where</span> <span class="tok tok-value">&quot;zoning = 'R1'&quot;</span> <span class="tok tok-flag">-tr</span> <span class="tok tok-value">30</span> <span class="tok tok-value">30</span> <span class="tok tok-flag">-te</span> <span class="tok tok-value">500000</span> <span class="tok tok-value">4791000</span> <span class="tok tok-value">509000</span> <span class="tok tok-value">4800000</span> <span class="tok tok-flag">-ot</span> <span class="tok tok-value">Byte</span> <span class="tok tok-input">parcels.shp</span> <span class="tok tok-output">residential.tif</span></code></a></li><li><a href="gdal_rasterize/?cmd=gdal_rasterize%20-a%20speed%20-at%20-init%200%20-te%20500000%204791000%20509000%204800000%20-tr%2030%2030%20-ot%20Byte%20-l%20roads%20roads.gpkg%20road_speed.tif" data-example="gdal_rasterize -a speed -at -init 0 -te 500000 4791000 509000 4800000 -tr 30 30 -ot Byte -l roads roads.gpkg road_speed.tif"><span class="example-title">Rasterize thin lines without gaps</span><span class="example-why">All-touched mode marks every pixel a road passes through, so narrow lines stay connected in the raster.</span><code class="example-cmd"><span class="tok tok-program">gdal_rasterize</span> <span class="tok tok-flag">-a</span> <span class="tok tok-value">speed</span> <span class="tok tok-flag">-at</span> <span class="tok tok-flag">-init</span> <span class="tok tok-value">0</span> <span class="tok tok-flag">-l</span> <span class="tok tok-value">roads</span> <span class="tok tok-flag">-tr</span> <span class="tok tok-value">30</span> <span class="tok tok-value">30</span> <span class="tok tok-flag">-te</span> <span class="tok tok-value">500000</span> <span class="tok tok-value">4791000</span> <span class="tok tok-value">509000</span> <span class="tok tok-value">4800000</span> <span class="tok tok-flag">-ot</span> <span class="tok tok-value">Byte</span> <span class="tok tok-input">roads.gpkg</span> <span class="tok tok-output">road_speed.tif</span></code></a></li><li><a href="gdal_rasterize/?cmd=gdal_rasterize%20-3d%20-te%20500000%204791000%20509000%204800000%20-tr%2030%2030%20-a_nodata%20-9999%20-init%20-9999%20-ot%20Float32%20-l%20survey_points%20survey_points.gpkg%20point_heights.tif" data-example="gdal_rasterize -3d -te 500000 4791000 509000 4800000 -tr 30 30 -a_nodata -9999 -init -9999 -ot Float32 -l survey_points survey_points.gpkg point_heights.tif"><span class="example-title">Burn point heights from their Z values</span><span class="example-why">Uses the elevation stored inside each 3D point, not an attribute, as the pixel value, on the same 30 m grid as the DEM.</span><code class="example-cmd"><span class="tok tok-program">gdal_rasterize</span> <span class="tok tok-flag">-3d</span> <span class="tok tok-flag">-init</span> <span class="tok tok-value">-9999</span> <span class="tok tok-flag">-l</span> <span class="tok tok-value">survey_points</span> <span class="tok tok-flag">-tr</span> <span class="tok tok-value">30</span> <span class="tok tok-value">30</span> <span class="tok tok-flag">-te</span> <span class="tok tok-value">500000</span> <span class="tok tok-value">4791000</span> <span class="tok tok-value">509000</span> <span class="tok tok-value">4800000</span> <span class="tok tok-flag">-a_nodata</span> <span class="tok tok-value">-9999</span> <span class="tok tok-flag">-ot</span> <span class="tok tok-value">Float32</span> <span class="tok tok-input">survey_points.gpkg</span> <span class="tok tok-output">point_heights.tif</span></code></a></li><li><a href="gdal_rasterize/?cmd=gdal_rasterize%20-i%20-burn%20-9999%20-l%20boundary%20boundary.gpkg%20dem.tif" data-example="gdal_rasterize -i -burn -9999 -l boundary boundary.gpkg dem.tif"><span class="example-title">Blank out everything outside a study area</span><span class="example-why">Writes -9999 into an existing DEM wherever it falls outside the boundary polygon (this changes dem.tif in place).</span><code class="example-cmd"><span class="tok tok-program">gdal_rasterize</span> <span class="tok tok-flag">-burn</span> <span class="tok tok-value">-9999</span> <span class="tok tok-flag">-i</span> <span class="tok tok-flag">-l</span> <span class="tok tok-value">boundary</span> <span class="tok tok-input">boundary.gpkg</span> <span class="tok tok-output">dem.tif</span></code></a></li></ul>
+    </details>
+    <section class="ref" aria-labelledby="ref-h">
+      <h2 id="ref-h">gdal_rasterize options</h2>
+      <p class="ref-intro">26 options, each explained below. Usage:</p>
+      <pre class="usage"><code>gdal_rasterize [options] &lt;input_vector&gt; &lt;output_raster&gt;</code></pre>
+      <section class="group" data-expanded="true"><h2>Inputs &amp; outputs</h2><div class="field field-input" id="opt-pos-src-datasource">
+      <div class="field-head"><h3 class="field-label">Input vector</h3><code class="flag">input</code><span class="req">Required</span></div>
+      <p class="field-help">The vector data to burn: a Shapefile, GeoPackage, GeoJSON, PostGIS connection, etc.</p>
+      
+      
+      
+    </div><div class="field field-output" id="opt-pos-dst-filename">
+      <div class="field-head"><h3 class="field-label">Output raster</h3><code class="flag">output</code><span class="req">Required</span></div>
+      <p class="field-help">The raster to burn into. If it exists, it is updated in place; otherwise a new one is created (then -tr or -ts is required).</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>What to burn</h2><div class="field" id="opt-burn">
+      <div class="field-head"><h3 class="field-label">Burn value</h3><code class="flag">-burn &lt;value&gt;</code></div>
+      <p class="field-help">Fixed value written into every pixel a feature touches. Give one per output band (e.g. three for an RGB colour).</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>For a simple 0/1 mask: -burn 1 -init 0 -ot Byte.</p>
+      
+    </div><div class="field" id="opt-a">
+      <div class="field-head"><h3 class="field-label">Burn attribute</h3><code class="flag">-a &lt;field&gt;</code></div>
+      <p class="field-help">Take each feature's burn value from this attribute field instead of a fixed number, e.g. a land-use code or population.</p>
+      
+      
+      
+    </div><div class="field" id="opt-3d">
+      <div class="field-head"><h3 class="field-label">Burn Z values</h3><code class="flag">-3d</code></div>
+      <p class="field-help">Use the features' Z (height) coordinates as burn values, interpolated along lines and polygons. Handy for turning 3D contours or breaklines into a surface.</p>
+      
+      
+      
+    </div><div class="field" id="opt-add">
+      <div class="field-head"><h3 class="field-label">Add instead of replace</h3><code class="flag">-add</code></div>
+      <p class="field-help">Add the burn value to what is already in the pixel rather than overwriting it. Overlapping features then accumulate, e.g. to count overlaps.</p>
+      
+      
+      
+    </div><div class="field" id="opt-i">
+      <div class="field-head"><h3 class="field-label">Invert</h3><code class="flag">-i</code></div>
+      <p class="field-help">Burn the value into pixels NOT covered by any feature. Useful to mask out everything outside your polygons.</p>
+      
+      
+      
+    </div><div class="field" id="opt-at">
+      <div class="field-head"><h3 class="field-label">All touched</h3><code class="flag">-at</code></div>
+      <p class="field-help">Burn every pixel the shape touches, not just those whose centre is inside it. Thin lines and small polygons won't disappear.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Recommended for lines and small features; it slightly grows polygons by up to one pixel.</p>
+      
+    </div><div class="field" id="opt-b">
+      <div class="field-head"><h3 class="field-label">Target band</h3><code class="flag">-b &lt;band&gt;</code></div>
+      <p class="field-help">Which band(s) of an existing raster to burn into. Repeat for several bands.</p>
+      
+      
+      
+    </div><div class="field" id="opt-init">
+      <div class="field-head"><h3 class="field-label">Initial value</h3><code class="flag">-init &lt;value&gt;</code></div>
+      <p class="field-help">Fill new output bands with this value before burning. Give one per band, or one for all.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Feature selection</h2><div class="field" id="opt-l">
+      <div class="field-head"><h3 class="field-label">Layer</h3><code class="flag">-l &lt;layer&gt;</code></div>
+      <p class="field-help">Which layer(s) of the input to burn. Repeat for several. Needed for multi-layer files like GeoPackage if you don't use -sql.</p>
+      
+      
+      
+    </div><div class="field" id="opt-where">
+      <div class="field-head"><h3 class="field-label">Attribute filter</h3><code class="flag">-where &lt;expression&gt;</code></div>
+      <p class="field-help">An SQL WHERE clause to pick which features are burned, e.g. landuse = 'forest'.</p>
+      
+      
+      
+    </div><div class="field" id="opt-sql">
+      <div class="field-head"><h3 class="field-label">SQL query</h3><code class="flag">-sql &lt;statement&gt;</code></div>
+      <p class="field-help">An SQL SELECT whose result is burned instead of a whole layer. Lets you filter, join or compute values on the fly.</p>
+      
+      
+      
+    </div><div class="field" id="opt-dialect">
+      <div class="field-head"><h3 class="field-label">SQL dialect</h3><code class="flag">-dialect &lt;dialect&gt;</code></div>
+      <p class="field-help">Which SQL flavour to use for -sql/-where.</p>
+      <ul class="ref-choices"><li><code>OGRSQL</code> GDAL's built-in simple SQL.</li><li><code>SQLITE</code> Full SQLite SQL with SpatiaLite functions (ST_Buffer etc.).</li><li><code>INDIRECT_SQLITE</code> Force SQLite dialect even on databases with native SQL.</li></ul>
+      
+      
+    </div><div class="field" id="opt-oo">
+      <div class="field-head"><h3 class="field-label">Open option</h3><code class="flag">-oo &lt;option&gt;</code></div>
+      <p class="field-help">A format-specific setting used when opening the input, e.g. how to read a CSV's coordinate columns. Add one per setting.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Output grid</h2><div class="field" id="opt-tr">
+      <div class="field-head"><h3 class="field-label">Resolution</h3><code class="flag">-tr &lt;x_resolution&gt; &lt;y_resolution&gt;</code></div>
+      <p class="field-help">Pixel size of a new output raster, in the vector's coordinate units (e.g. 10 10 for 10 m pixels).</p>
+      
+      
+      
+    </div><div class="field" id="opt-ts">
+      <div class="field-head"><h3 class="field-label">Size in pixels</h3><code class="flag">-ts &lt;width&gt; &lt;height&gt;</code></div>
+      <p class="field-help">Width and height of a new output raster in pixels. Pixel size then follows from the extent.</p>
+      
+      
+      
+    </div><div class="field" id="opt-te">
+      <div class="field-head"><h3 class="field-label">Extent</h3><code class="flag">-te &lt;min_x&gt; &lt;min_y&gt; &lt;max_x&gt; &lt;max_y&gt;</code></div>
+      <p class="field-help">Area covered by a new output raster, in georeferenced coordinates. Defaults to the bounds of the input features.</p>
+      
+      
+      
+    </div><div class="field" id="opt-tap">
+      <div class="field-head"><h3 class="field-label">Align to resolution</h3><code class="flag">-tap</code></div>
+      <p class="field-help">Snap the output extent to multiples of the resolution, so rasters made separately line up pixel for pixel.</p>
+      
+      
+      
+    </div><div class="field" id="opt-a-srs">
+      <div class="field-head"><h3 class="field-label">Assign CRS</h3><code class="flag">-a_srs &lt;srs&gt;</code></div>
+      <p class="field-help">Coordinate system to record in the output. Normally taken from the vector; set it if the vector has none. This doesn't reproject anything.</p>
+      
+      
+      
+    </div><div class="field" id="opt-a-nodata">
+      <div class="field-head"><h3 class="field-label">Nodata value</h3><code class="flag">-a_nodata &lt;value&gt;</code></div>
+      <p class="field-help">Declare this value as nodata in the output, so unburned areas show as transparent/empty.</p>
+      
+      
+      
+    </div><div class="field" id="opt-to">
+      <div class="field-head"><h3 class="field-label">Transformer option</h3><code class="flag">-to &lt;option&gt;</code></div>
+      <p class="field-help">Advanced setting for the coordinate transformer used when the raster and vector differ, e.g. a georeferencing method.</p>
+      
+      
+      
+    </div><div class="field" id="opt-optim">
+      <div class="field-head"><h3 class="field-label">Optimisation</h3><code class="flag">-optim &lt;mode&gt;</code></div>
+      <p class="field-help">Force how the burning is processed. AUTO is right almost always.</p>
+      <ul class="ref-choices"><li><code>AUTO</code> Default. GDAL picks the faster strategy.</li><li><code>VECTOR</code> Loop over features; best with few large features.</li><li><code>RASTER</code> Loop over raster blocks; best with many small features.</li></ul>
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Output format</h2><div class="field" id="opt-ot">
+      <div class="field-head"><h3 class="field-label">Output data type</h3><code class="flag">-ot &lt;type&gt;</code></div>
+      <p class="field-help">The number type used to store pixel values in the output. Pick one that can hold your results without clipping or rounding.</p>
+      <ul class="ref-choices"><li><code>Byte</code> Whole numbers 0-255. Smallest files; right for images, masks and classes.</li><li><code>Int8</code> Whole numbers -128 to 127.</li><li><code>UInt16</code> Whole numbers 0-65,535. Common for satellite imagery.</li><li><code>Int16</code> Whole numbers -32,768 to 32,767. Common for elevation in metres.</li><li><code>UInt32</code> Whole numbers 0 to about 4.3 billion.</li><li><code>Int32</code> Whole numbers, roughly +/-2.1 billion.</li><li><code>UInt64</code> Very large non-negative whole numbers.</li><li><code>Int64</code> Very large whole numbers.</li><li><code>Float32</code> Decimal numbers with ~7 significant digits. The usual choice for measurements.</li><li><code>Float64</code> Decimal numbers with ~15 significant digits. Doubles file size versus Float32.</li><li><code>CInt16</code> Complex numbers with 16-bit integer parts (radar data).</li><li><code>CInt32</code> Complex numbers with 32-bit integer parts (radar data).</li><li><code>CFloat32</code> Complex numbers with 32-bit float parts (radar data).</li><li><code>CFloat64</code> Complex numbers with 64-bit float parts (radar data).</li></ul>
+      <p class="field-tip"><span class="tip-mark">Tip</span>Use Float32 when results have decimals; Byte when values are 0-255 classes or image colours.</p>
+      
+    </div><div class="field" id="opt-of">
+      <div class="field-head"><h3 class="field-label">Output format</h3><code class="flag">-of &lt;format&gt;</code></div>
+      <p class="field-help">Which file format (GDAL driver) to write. If left out, GDAL guesses from the output file extension, falling back to GeoTIFF.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Use COG for a cloud-optimized GeoTIFF that web maps and cloud storage can read efficiently.</p>
+      
+    </div><div class="field" id="opt-co">
+      <div class="field-head"><h3 class="field-label">Creation option</h3><code class="flag">-co &lt;option&gt;</code></div>
+      <p class="field-help">A format-specific setting for the output raster, such as compression or tiling. Add one per setting.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>For GeoTIFF, COMPRESS=DEFLATE (or ZSTD) plus TILED=YES gives much smaller, faster files. BIGTIFF=IF_SAFER avoids the 4 GB limit.</p>
+      
+    </div><div class="field" id="opt-q">
+      <div class="field-head"><h3 class="field-label">Quiet</h3><code class="flag" title="Also written --quiet">-q</code></div>
+      <p class="field-help">Don't print the progress bar or routine messages. Handy in scripts and batch jobs.</p>
+      
+      
+      <p class="field-gdal">Also written <code>--quiet</code>.</p>
+    </div></section><section class="group" data-expanded="true"><h2>General</h2><div class="field" id="opt-config">
+      <div class="field-head"><h3 class="field-label">Configuration option</h3><code class="flag">--config &lt;key=value&gt;</code></div>
+      <p class="field-help">Sets a GDAL configuration option for this run only, as KEY=VALUE. Used to tune caching, networking and driver behaviour.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>GDAL_CACHEMAX=1024 gives GDAL 1 GB of block cache. GDAL_NUM_THREADS=ALL_CPUS lets compression use every core. Older GDAL (before 3.8) writes this as --config KEY VALUE.</p>
+      
+    </div></section>
+    </section>
+    <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related</h2>
+      <h3>How-to guides using gdal_rasterize</h3><ul><li><a href="how-to/burn-polygons-into-a-raster/">Burn polygons into a raster</a></li></ul>
+      <h3>In the new gdal CLI</h3><ul><li><a href="gdal-vector-rasterize/"><code>gdal vector rasterize</code>: Burn vector data into a raster</a></li></ul>
+      <h3>Similar tools</h3><ul><li><a href="gdal_translate/"><code>gdal_translate</code>: Convert &amp; subset rasters</a></li><li><a href="gdalwarp/"><code>gdalwarp</code>: Reproject, resample &amp; clip</a></li><li><a href="gdal_edit.py/"><code>gdal_edit.py</code>: Edit raster metadata in place</a></li><li><a href="gdal_create/"><code>gdal_create</code>: Create an empty raster</a></li><li><a href="gdaladdo/"><code>gdaladdo</code>: Build overviews (pyramids)</a></li><li><a href="nearblack/"><code>nearblack</code>: Clean black/white collars</a></li></ul>
+    </section>
+    <footer class="site-foot">
+      <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" rel="noopener">GDAL</a> is the work of its many contributors.</p>
+      <p><a href="tools/">All GDAL tools and commands</a> · <a href="how-to/">GDAL how-to guides</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">Source on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" rel="noopener">Improve an explanation</a></p>
+    </footer>
+    </main>
+
+    <aside class="dock" aria-label="Your command"></aside>
+  </div>
+
+  <dialog class="paste-dialog" aria-labelledby="paste-title">
+    <form method="dialog" class="paste-form">
+      <h2 id="paste-title">Read a command</h2>
+      <p>Paste any GDAL or OGR command. It opens in the form with each part explained.</p>
+      <textarea name="cmd" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="gdalwarp -t_srs EPSG:3857 -r bilinear input.tif output.tif"></textarea>
+      <p class="paste-error" role="alert" hidden></p>
+      <div class="paste-actions">
+        <button class="text-btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="solid-btn" value="open" type="submit">Open in the form</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

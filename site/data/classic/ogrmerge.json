@@ -1,0 +1,430 @@
+{
+  "id": "ogrmerge.py",
+  "title": "Merge vector files",
+  "category": "vector",
+  "summary": "Combines several vector files or layers into one dataset — either as separate layers or merged into a single layer.",
+  "about": "ogrmerge.py collects many vector inputs (for example a folder of Shapefiles, or tiles of the same dataset) into one output. By default each input layer becomes its own layer in the output, which is a quick way to pack many files into a single GeoPackage. With -single, all inputs are merged into one layer, optionally with a column recording which file each feature came from.\n\nUnlike ogr2ogr, the output is given with -o and the inputs follow as positional arguments; shell wildcards such as *.shp work. To append one file at a time into an existing layer, ogr2ogr -append is the alternative.",
+  "docs": "https://gdal.org/programs/ogrmerge.html",
+  "modern": "gdal vector concat",
+  "since": null,
+  "python": true,
+  "positionals": [
+    {
+      "name": "src",
+      "label": "Input datasets",
+      "kind": "input",
+      "required": true,
+      "repeat": true,
+      "placeholder": "*.shp",
+      "help": "The files or datasets to merge, separated by spaces. Wildcards such as tiles/*.gpkg are expanded by your shell. All layers of each input are used."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Output",
+      "options": [
+        {
+          "flag": "-o",
+          "aliases": [],
+          "label": "Output dataset",
+          "help": "The file or database to write the merged result to. Required.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "dst",
+              "type": "file",
+              "placeholder": "merged.gpkg"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-o merged.gpkg"
+        },
+        {
+          "flag": "-f",
+          "aliases": [
+            "-of"
+          ],
+          "label": "Output format",
+          "help": "Which format writes the output. Guessed from the -o file extension if left out.",
+          "tip": "Use GPKG when you want several layers in one file — Shapefile can only hold one layer per file.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "vector"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-f GPKG"
+        },
+        {
+          "flag": "-single",
+          "aliases": [],
+          "label": "Merge into one layer",
+          "help": "Put every feature from every input into a single output layer, instead of one output layer per input layer.",
+          "tip": "Inputs should share a similar geometry type and fields; see -field_strategy for how differing fields are handled.",
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-single"
+        },
+        {
+          "flag": "-nln",
+          "aliases": [],
+          "label": "Output layer name",
+          "help": "Name of the output layer(s). Can contain placeholders: {AUTO_NAME}, {DS_NAME}, {DS_BASENAME}, {DS_INDEX}, {LAYER_NAME}, {LAYER_INDEX}.",
+          "tip": "Without -single the default is {AUTO_NAME} (file name + layer name, or just the layer name if they match). With -single the default is \"merged\".",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "template",
+              "type": "string",
+              "placeholder": "{DS_BASENAME}"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-nln \"{DS_BASENAME}\""
+        },
+        {
+          "flag": "-dsco",
+          "aliases": [],
+          "label": "Dataset creation option",
+          "help": "Format-specific setting for the output dataset, as NAME=VALUE.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "creation",
+              "placeholder": "NAME=VALUE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-dsco SPATIALITE=YES"
+        },
+        {
+          "flag": "-lco",
+          "aliases": [],
+          "label": "Layer creation option",
+          "help": "Format-specific setting for each output layer, as NAME=VALUE.",
+          "tip": "e.g. -lco SPATIAL_INDEX=YES, -lco ENCODING=UTF-8 (Shapefile).",
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "layer-creation",
+              "placeholder": "NAME=VALUE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-lco SPATIAL_INDEX=YES"
+        }
+      ]
+    },
+    {
+      "title": "Existing output",
+      "options": [
+        {
+          "flag": "-overwrite_ds",
+          "aliases": [],
+          "label": "Overwrite dataset",
+          "help": "Delete the output dataset if it exists and create it again from scratch.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-update"
+          ],
+          "example": "-overwrite_ds"
+        },
+        {
+          "flag": "-update",
+          "aliases": [],
+          "label": "Update existing dataset",
+          "help": "Open an existing output dataset and add new layers to it.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-overwrite_ds"
+          ],
+          "example": "-update"
+        },
+        {
+          "flag": "-append",
+          "aliases": [],
+          "label": "Append to layers",
+          "help": "Add features to existing layers of the same name in the output. Implies -update.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-overwrite_layer"
+          ],
+          "example": "-append"
+        },
+        {
+          "flag": "-overwrite_layer",
+          "aliases": [],
+          "label": "Overwrite layers",
+          "help": "Replace existing layers of the same name in the output. Implies -update.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-append"
+          ],
+          "example": "-overwrite_layer"
+        }
+      ]
+    },
+    {
+      "title": "Merging into one layer (-single)",
+      "options": [
+        {
+          "flag": "-field_strategy",
+          "aliases": [],
+          "label": "Field strategy",
+          "help": "With -single, how to build the output's field list when inputs have different fields.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "strategy",
+              "type": "enum",
+              "choices": [
+                "Union",
+                "FirstLayer",
+                "Intersection"
+              ],
+              "choiceHelp": {
+                "Union": "Keep every field found in any input; missing values are left empty. Default.",
+                "FirstLayer": "Use the fields of the first input only.",
+                "Intersection": "Keep only fields present in every input."
+              }
+            }
+          ],
+          "default": "Union",
+          "conflicts": [],
+          "example": "-field_strategy Intersection"
+        },
+        {
+          "flag": "-src_layer_field_name",
+          "aliases": [],
+          "label": "Source column name",
+          "help": "With -single, add a field with this name that records where each feature came from.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "name",
+              "type": "string",
+              "placeholder": "source"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-src_layer_field_name source"
+        },
+        {
+          "flag": "-src_layer_field_content",
+          "aliases": [],
+          "label": "Source column content",
+          "help": "What to write in the -src_layer_field_name field. Uses the same placeholders as -nln; default {AUTO_NAME}.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "template",
+              "type": "string",
+              "placeholder": "{DS_BASENAME}"
+            }
+          ],
+          "default": "{AUTO_NAME}",
+          "conflicts": [],
+          "example": "-src_layer_field_content \"{DS_BASENAME}\""
+        }
+      ]
+    },
+    {
+      "title": "Filtering & reprojection",
+      "options": [
+        {
+          "flag": "-src_geom_type",
+          "aliases": [],
+          "label": "Only these geometry types",
+          "help": "Only take input layers whose geometry type is one of these (comma-separated), e.g. POINT or POLYGON,MULTIPOLYGON. Other layers are skipped.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "types",
+              "type": "string",
+              "placeholder": "POLYGON,MULTIPOLYGON"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-src_geom_type POLYGON,MULTIPOLYGON"
+        },
+        {
+          "flag": "-t_srs",
+          "aliases": [],
+          "label": "Reproject to",
+          "help": "Reproject all inputs into this coordinate system.",
+          "tip": "Recommended with -single when inputs are in different projections.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "placeholder": "EPSG:4326"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-a_srs"
+          ],
+          "example": "-t_srs EPSG:4326"
+        },
+        {
+          "flag": "-s_srs",
+          "aliases": [],
+          "label": "Source CRS",
+          "help": "Override the coordinate system of the inputs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "placeholder": "EPSG:26918"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-s_srs EPSG:26918"
+        },
+        {
+          "flag": "-a_srs",
+          "aliases": [],
+          "label": "Assign CRS",
+          "help": "Label the output with this coordinate system without changing coordinates.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "placeholder": "EPSG:26918"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-t_srs"
+          ],
+          "example": "-a_srs EPSG:26918"
+        }
+      ]
+    },
+    {
+      "title": "Progress & errors",
+      "options": [
+        {
+          "flag": "-progress",
+          "aliases": [],
+          "label": "Show progress",
+          "help": "Print a progress bar while merging.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-progress"
+        },
+        {
+          "flag": "-skipfailures",
+          "aliases": [],
+          "label": "Skip failures",
+          "help": "Carry on past features that fail to be written instead of stopping.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-skipfailures"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "-quiet"
+          ],
+          "label": "Quiet",
+          "help": "Don't print informational messages.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "Merge several files into one layer",
+      "why": "Combines the north and south parcel shapefiles into a single parcels layer in one GeoPackage.",
+      "cmd": "ogrmerge.py -single -nln parcels -o parcels_all.gpkg parcels_north.shp parcels_south.shp"
+    },
+    {
+      "title": "Collect several files into one GeoPackage",
+      "why": "Keeps each input as its own layer but bundles them all into a single file that's easy to share.",
+      "cmd": "ogrmerge.py -o project.gpkg roads.shp rivers.shp floodzone.shp"
+    },
+    {
+      "title": "Record which file each feature came from",
+      "why": "Adds a source field holding the original layer name, so you can still tell the inputs apart after merging.",
+      "cmd": "ogrmerge.py -single -nln parcels -src_layer_field_name source -o parcels_all.gpkg parcels_north.shp parcels_south.shp"
+    },
+    {
+      "title": "Merge many tiles into one reprojected GeoJSON",
+      "why": "Joins every shapefile in a folder into one layer in longitude/latitude, ready for a web map.",
+      "cmd": "ogrmerge.py -single -f GeoJSON -t_srs EPSG:4326 -o parcels_all.geojson tiles/*.shp"
+    }
+  ]
+}

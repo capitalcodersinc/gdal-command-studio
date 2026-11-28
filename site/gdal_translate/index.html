@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <title>gdal_translate examples: Convert &amp; subset rasters</title>
+  <meta name="description" content="Converts a raster between formats, and can cut out a window, pick bands, change the data type, resize and rescale. 6 tested examples, 41 options explained.">
+  <link rel="canonical" href="https://capitalcoders.ca/gdal/gdal_translate/">
+  <meta name="theme-color" content="#edf1ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121c21" media="(prefers-color-scheme: dark)">
+  <meta property="og:site_name" content="GDAL Command Studio">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="gdal_translate examples: Convert &amp; subset rasters">
+  <meta property="og:description" content="Converts a raster between formats, and can cut out a window, pick bands, change the data type, resize and rescale. 6 tested examples, 41 options explained.">
+  <meta property="og:url" content="https://capitalcoders.ca/gdal/gdal_translate/">
+  <meta property="og:image" content="https://capitalcoders.ca/gdal/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="modulepreload" href="assets/js/app.js">
+  <script>
+    (function () {
+      var t = localStorage.getItem('gcs-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"gdal_translate: Convert & subset rasters","description":"Converts a raster between formats, and can cut out a window, pick bands, change the data type, resize and rescale values on the way.","url":"https://capitalcoders.ca/gdal/gdal_translate/","dateModified":"2026-11-28","inLanguage":"en","isPartOf":{"@id":"https://capitalcoders.ca/gdal/#website"},"about":{"@type":"SoftwareApplication","name":"GDAL","url":"https://gdal.org","applicationCategory":"GIS software"},"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GDAL Command Studio","item":"https://capitalcoders.ca/gdal/"},{"@type":"ListItem","position":2,"name":"Convert & reproject rasters","item":"https://capitalcoders.ca/gdal/tools/"},{"@type":"ListItem","position":3,"name":"gdal_translate","item":"https://capitalcoders.ca/gdal/gdal_translate/"}]}]}</script>
+</head>
+<body data-view="tool">
+  <a class="skip" href="/gdal/gdal_translate/#main">Skip to the content</a>
+  <header class="topbar">
+    <button class="icon-btn rail-toggle" type="button" aria-controls="rail" aria-expanded="false" title="Show tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Tools</span>
+    </button>
+    <a class="wordmark" href="./">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 22c4-6 8-2 12-8s9-4 12-8" />
+        <path d="M4 27c5-5 9-1 13-6s8-3 11-6" />
+        <path d="M4 17c3-5 7-3 10-8s7-4 10-5" />
+      </svg>
+      <span>GDAL <b>Command Studio</b></span>
+    </a>
+    <nav class="top-actions" aria-label="Site">
+      <a class="text-btn" href="how-to/">Guides</a>
+      <a class="text-btn" href="tools/">All tools</a>
+      <button class="text-btn" type="button" data-action="paste">Paste a command</button>
+      <a class="text-btn" href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      <button class="icon-btn" type="button" data-action="theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <span class="sr-only">Switch theme</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Tools">
+      <nav class="rail-nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="how-to/">How-to guides</a>
+        <a href="tools/">All tools</a>
+        <button type="button" data-action="paste">Paste a command</button>
+        <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      </nav>
+      <div class="catalog-switch" role="tablist" aria-label="Which commands">
+        <button role="tab" type="button" data-catalog="classic" aria-selected="true">Classic tools</button>
+        <button role="tab" type="button" data-catalog="modern" aria-selected="false">New <code>gdal</code> CLI</button>
+      </div>
+      <label class="rail-search">
+        <span class="sr-only">Find a tool</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" placeholder="Find a tool" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <kbd>/</kbd>
+      </label>
+      <nav class="rail-list" aria-label="Tool list"><section><h2>Inspect</h2><ul><li><a href="gdalinfo/"><span class="rail-title">Inspect a raster</span><code>gdalinfo</code></a></li><li><a href="ogrinfo/"><span class="rail-title">Inspect vector data</span><code>ogrinfo</code></a></li><li><a href="gdallocationinfo/"><span class="rail-title">Read pixel values at a point</span><code>gdallocationinfo</code></a></li></ul></section><section><h2>Convert &amp; reproject rasters</h2><ul><li><a href="gdal_translate/" aria-current="page"><span class="rail-title">Convert &amp; subset rasters</span><code>gdal_translate</code></a></li><li><a href="gdalwarp/"><span class="rail-title">Reproject, resample &amp; clip</span><code>gdalwarp</code></a></li><li><a href="gdal_edit.py/"><span class="rail-title">Edit raster metadata in place</span><code>gdal_edit.py</code></a></li><li><a href="gdal_create/"><span class="rail-title">Create an empty raster</span><code>gdal_create</code></a></li><li><a href="gdaladdo/"><span class="rail-title">Build overviews (pyramids)</span><code>gdaladdo</code></a></li><li><a href="gdal_rasterize/"><span class="rail-title">Burn vectors into a raster</span><code>gdal_rasterize</code></a></li><li><a href="nearblack/"><span class="rail-title">Clean black/white collars</span><code>nearblack</code></a></li></ul></section><section><h2>Mosaics, VRTs &amp; overviews</h2><ul><li><a href="gdalbuildvrt/"><span class="rail-title">Build a virtual mosaic (VRT)</span><code>gdalbuildvrt</code></a></li><li><a href="gdal_merge.py/"><span class="rail-title">Merge rasters into one file</span><code>gdal_merge.py</code></a></li><li><a href="gdaltindex/"><span class="rail-title">Raster tile index</span><code>gdaltindex</code></a></li><li><a href="ogrtindex/"><span class="rail-title">Build a vector tile index</span><code>ogrtindex</code></a></li></ul></section><section><h2>Terrain &amp; elevation</h2><ul><li><a href="gdaldem/"><span class="rail-title">Terrain analysis (hillshade, slope…)</span><code>gdaldem</code></a></li><li><a href="gdal_contour/"><span class="rail-title">Contour lines from a DEM</span><code>gdal_contour</code></a></li><li><a href="gdal_viewshed/"><span class="rail-title">Line-of-sight visibility</span><code>gdal_viewshed</code></a></li></ul></section><section><h2>Raster analysis</h2><ul><li><a href="gdal_fillnodata.py/"><span class="rail-title">Fill gaps (nodata)</span><code>gdal_fillnodata.py</code></a></li><li><a href="gdal_calc.py/"><span class="rail-title">Raster calculator</span><code>gdal_calc.py</code></a></li><li><a href="gdal_proximity.py/"><span class="rail-title">Distance-to-feature raster</span><code>gdal_proximity.py</code></a></li><li><a href="gdal_sieve.py/"><span class="rail-title">Remove small patches</span><code>gdal_sieve.py</code></a></li><li><a href="gdal_grid/"><span class="rail-title">Interpolate points to a grid</span><code>gdal_grid</code></a></li><li><a href="ogr_layer_algebra.py/"><span class="rail-title">Overlay two vector layers</span><code>ogr_layer_algebra.py</code></a></li><li><a href="ogrlineref/"><span class="rail-title">Linear referencing</span><code>ogrlineref</code></a></li></ul></section><section><h2>Tiles &amp; indexes</h2><ul><li><a href="gdal_retile.py/"><span class="rail-title">Split into tiles &amp; pyramids</span><code>gdal_retile.py</code></a></li><li><a href="gdal2tiles.py/"><span class="rail-title">Web map tiles (XYZ/TMS)</span><code>gdal2tiles.py</code></a></li></ul></section><section><h2>Vector data</h2><ul><li><a href="gdal_polygonize.py/"><span class="rail-title">Raster to polygons</span><code>gdal_polygonize.py</code></a></li><li><a href="gdal_footprint/"><span class="rail-title">Outline of valid data</span><code>gdal_footprint</code></a></li><li><a href="ogr2ogr/"><span class="rail-title">Convert &amp; transform vector data</span><code>ogr2ogr</code></a></li><li><a href="ogrmerge.py/"><span class="rail-title">Merge vector files</span><code>ogrmerge.py</code></a></li></ul></section><section><h2>Coordinates &amp; projections</h2><ul><li><a href="gdalsrsinfo/"><span class="rail-title">Describe a coordinate system</span><code>gdalsrsinfo</code></a></li><li><a href="gdaltransform/"><span class="rail-title">Convert coordinates</span><code>gdaltransform</code></a></li></ul></section></nav>
+      <p class="rail-foot">32 classic tools and 116 <code>gdal</code> commands, from GDAL 3.13.3.</p>
+    </aside>
+    <div class="rail-backdrop" hidden></div>
+
+    <main id="main" class="main" tabindex="-1">
+<header class="tool-head">
+      <p class="tool-kind">Convert &amp; reproject rasters</p>
+      <h1><code class="h1-prog">gdal_translate</code><span class="h1-title">Convert &amp; subset rasters</span></h1>
+      
+      <p class="tool-summary">Converts a raster between formats, and can cut out a window, pick bands, change the data type, resize and rescale values on the way.</p>
+      <details class="tool-about"><summary>When to use it</summary><p>gdal_translate copies a raster into a new file, optionally changing it along the way: a different format (GeoTIFF to Cloud Optimized GeoTIFF, JPEG, PNG…), a subset (a box in map coordinates or pixels, or only some bands), a different data type, a new size, or stretched pixel values. It can also fix up georeferencing by assigning a coordinate system, bounds or nodata value to the output.</p><p>It does not reproject: the output keeps the input's coordinate system and grid orientation. To change projection, or to clip to an irregular shape, use gdalwarp. To combine several files, use gdalbuildvrt or gdal_merge.py.</p></details>
+      <p class="tool-links"><a href="https://gdal.org/programs/gdal_translate.html" rel="noopener">GDAL documentation</a><a href="gdal-raster-convert/">Same job in the new CLI: gdal raster convert</a></p>
+    </header>
+    <details class="examples" open>
+      <summary><h2>gdal_translate examples</h2><span class="examples-count">6 to try</span></summary>
+      <p class="examples-note">Choose one to load it into the form, then change the file names to your own.</p>
+      <ul class="examples-list"><li><a href="gdal_translate/?cmd=gdal_translate%20-co%20COMPRESS%3DDEFLATE%20-co%20TILED%3DYES%20dem.tif%20dem_compressed.tif" data-example="gdal_translate -co COMPRESS=DEFLATE -co TILED=YES dem.tif dem_compressed.tif"><span class="example-title">Make a compressed, tiled GeoTIFF</span><span class="example-why">Shrinks a GeoTIFF on disk without losing any data and makes it faster to read in GIS software.</span><code class="example-cmd"><span class="tok tok-program">gdal_translate</span> <span class="tok tok-flag">-co</span> <span class="tok tok-value">COMPRESS=DEFLATE</span> <span class="tok tok-flag">-co</span> <span class="tok tok-value">TILED=YES</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">dem_compressed.tif</span></code></a></li><li><a href="gdal_translate/?cmd=gdal_translate%20-projwin%20500500%204799500%20501500%204798500%20dem.tif%20dem_clip.tif" data-example="gdal_translate -projwin 500500 4799500 501500 4798500 dem.tif dem_clip.tif"><span class="example-title">Cut out a rectangle using map coordinates</span><span class="example-why">Saves just the area you need, given as upper-left and lower-right corners in the raster's coordinates.</span><code class="example-cmd"><span class="tok tok-program">gdal_translate</span> <span class="tok tok-flag">-projwin</span> <span class="tok tok-value">500500</span> <span class="tok tok-value">4799500</span> <span class="tok tok-value">501500</span> <span class="tok tok-value">4798500</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">dem_clip.tif</span></code></a></li><li><a href="gdal_translate/?cmd=gdal_translate%20-outsize%2025%25%2025%25%20-r%20average%20ortho.tif%20ortho_small.tif" data-example="gdal_translate -outsize 25% 25% -r average ortho.tif ortho_small.tif"><span class="example-title">Make a smaller preview image</span><span class="example-why">Resizes an image to a quarter of its width and height, averaging pixels so the preview stays smooth.</span><code class="example-cmd"><span class="tok tok-program">gdal_translate</span> <span class="tok tok-flag">-outsize</span> <span class="tok tok-value">25%</span> <span class="tok tok-value">25%</span> <span class="tok tok-flag">-r</span> <span class="tok tok-value">average</span> <span class="tok tok-input">ortho.tif</span> <span class="tok tok-output">ortho_small.tif</span></code></a></li><li><a href="gdal_translate/?cmd=gdal_translate%20-of%20PNG%20-ot%20Byte%20-scale%20200%20300%200%20255%20dem.tif%20dem_preview.png" data-example="gdal_translate -of PNG -ot Byte -scale 200 300 0 255 dem.tif dem_preview.png"><span class="example-title">Turn a DEM into an 8-bit PNG</span><span class="example-why">Stretches elevations between 200 and 300 metres to 0–255 grey levels so the DEM can be viewed as an ordinary picture.</span><code class="example-cmd"><span class="tok tok-program">gdal_translate</span> <span class="tok tok-flag">-of</span> <span class="tok tok-value">PNG</span> <span class="tok tok-flag">-ot</span> <span class="tok tok-value">Byte</span> <span class="tok tok-flag">-scale</span> <span class="tok tok-value">200</span> <span class="tok tok-value">300</span> <span class="tok tok-value">0</span> <span class="tok tok-value">255</span> <span class="tok tok-input">dem.tif</span> <span class="tok tok-output">dem_preview.png</span></code></a></li><li><a href="gdal_translate/?cmd=gdal_translate%20-of%20COG%20-co%20COMPRESS%3DJPEG%20-co%20QUALITY%3D85%20ortho.tif%20ortho_cog.tif" data-example="gdal_translate -of COG -co COMPRESS=JPEG -co QUALITY=85 ortho.tif ortho_cog.tif"><span class="example-title">Convert to a Cloud Optimized GeoTIFF</span><span class="example-why">Makes a COG that web maps and cloud tools can stream piece by piece, with JPEG compression for a small aerial photo.</span><code class="example-cmd"><span class="tok tok-program">gdal_translate</span> <span class="tok tok-flag">-of</span> <span class="tok tok-value">COG</span> <span class="tok tok-flag">-co</span> <span class="tok tok-value">COMPRESS=JPEG</span> <span class="tok tok-flag">-co</span> <span class="tok tok-value">QUALITY=85</span> <span class="tok tok-input">ortho.tif</span> <span class="tok tok-output">ortho_cog.tif</span></code></a></li><li><a href="gdal_translate/?cmd=gdal_translate%20-a_srs%20EPSG%3A32617%20-a_ullr%20500200%204799800%20501200%204798800%20-a_nodata%200%20scan.tif%20scan_georef.tif" data-example="gdal_translate -a_srs EPSG:32617 -a_ullr 500200 4799800 501200 4798800 -a_nodata 0 scan.tif scan_georef.tif"><span class="example-title">Georeference a scanned map from its corners</span><span class="example-why">Gives an image with no location a coordinate system and corner coordinates, so it lines up with other data.</span><code class="example-cmd"><span class="tok tok-program">gdal_translate</span> <span class="tok tok-flag">-a_nodata</span> <span class="tok tok-value">0</span> <span class="tok tok-flag">-a_srs</span> <span class="tok tok-value">EPSG:32617</span> <span class="tok tok-flag">-a_ullr</span> <span class="tok tok-value">500200</span> <span class="tok tok-value">4799800</span> <span class="tok tok-value">501200</span> <span class="tok tok-value">4798800</span> <span class="tok tok-input">scan.tif</span> <span class="tok tok-output">scan_georef.tif</span></code></a></li></ul>
+    </details>
+    <section class="ref" aria-labelledby="ref-h">
+      <h2 id="ref-h">gdal_translate options</h2>
+      <p class="ref-intro">41 options, each explained below. Usage:</p>
+      <pre class="usage"><code>gdal_translate [options] &lt;input_raster&gt; &lt;output_file&gt;</code></pre>
+      <section class="group" data-expanded="true"><h2>Inputs &amp; outputs</h2><div class="field field-input" id="opt-pos-src">
+      <div class="field-head"><h3 class="field-label">Input raster</h3><code class="flag">input</code><span class="req">Required</span></div>
+      <p class="field-help">Any raster GDAL can read: a file, a URL with /vsicurl/, a file inside a zip with /vsizip/, a VRT, or a subdataset name such as NETCDF:&quot;file.nc&quot;:temperature.</p>
+      
+      
+      
+    </div><div class="field field-output" id="opt-pos-dst">
+      <div class="field-head"><h3 class="field-label">Output file</h3><code class="flag">output</code><span class="req">Required</span></div>
+      <p class="field-help">The file to create. Its format comes from -of (or is guessed from the extension). It is overwritten if it already exists.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Output format</h2><div class="field" id="opt-of">
+      <div class="field-head"><h3 class="field-label">Output format</h3><code class="flag">-of &lt;format&gt;</code></div>
+      <p class="field-help">Which driver writes the output file, e.g. GTiff, COG, PNG, JPEG. If omitted GDAL guesses from the output file extension, falling back to GeoTIFF.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Use COG (Cloud Optimized GeoTIFF) for files that will be served over the web; it includes overviews and tiling automatically.</p>
+      
+    </div><div class="field" id="opt-co">
+      <div class="field-head"><h3 class="field-label">Creation option</h3><code class="flag">-co &lt;option&gt;</code></div>
+      <p class="field-help">Format-specific setting for the output file, as NAME=VALUE, such as compression or tiling. Repeat for several options.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>For GeoTIFF, COMPRESS=DEFLATE (or ZSTD) with PREDICTOR=2 shrinks integer data like elevation a lot, PREDICTOR=3 for floating point; add TILED=YES for faster display. Use COMPRESS=JPEG only for photos, never for measurements.</p>
+      
+    </div><div class="field" id="opt-ot">
+      <div class="field-head"><h3 class="field-label">Output data type</h3><code class="flag">-ot &lt;type&gt;</code></div>
+      <p class="field-help">Changes the pixel type of the output (e.g. Byte, Int16, Float32). Values are converted, and clipped if they do not fit, unless you also use -scale.</p>
+      <ul class="ref-choices"><li><code>Byte</code> Whole numbers 0 to 255. Smallest files; standard for RGB photos and simple class maps.</li><li><code>Int8</code> Whole numbers -128 to 127.</li><li><code>UInt16</code> Whole numbers 0 to 65,535. Common for satellite imagery (e.g. Landsat, Sentinel-2).</li><li><code>Int16</code> Whole numbers -32,768 to 32,767. Common for elevation in whole metres.</li><li><code>UInt32</code> Whole numbers 0 to about 4.29 billion.</li><li><code>Int32</code> Whole numbers from about -2.1 to +2.1 billion. Good for IDs and counts.</li><li><code>UInt64</code> Very large non-negative whole numbers. Not all formats support it.</li><li><code>Int64</code> Very large whole numbers. Not all formats support it.</li><li><code>Float32</code> Decimal numbers with about 7 significant digits. The usual choice for elevation, indices like NDVI, and other measurements.</li><li><code>Float64</code> Decimal numbers with about 15 significant digits. Doubles the file size of Float32; rarely needed.</li><li><code>CInt16</code> Complex numbers made of two Int16 parts (radar data).</li><li><code>CInt32</code> Complex numbers made of two Int32 parts (radar data).</li><li><code>CFloat32</code> Complex numbers made of two Float32 parts (radar/SAR data).</li><li><code>CFloat64</code> Complex numbers made of two Float64 parts.</li></ul>
+      <p class="field-tip"><span class="tip-mark">Tip</span>When going from 16-bit or floating point data to Byte for display, combine with -scale, otherwise values above 255 are simply cut off.</p>
+      
+    </div><div class="field" id="opt-strict">
+      <div class="field-head"><h3 class="field-label">Strict mode</h3><code class="flag">-strict</code></div>
+      <p class="field-help">Fails instead of quietly adapting when the output format cannot store the data exactly (e.g. data type not supported).</p>
+      
+      
+      
+    </div><div class="field" id="opt-not-strict">
+      <div class="field-head"><h3 class="field-label">Lenient mode</h3><code class="flag">-not_strict</code></div>
+      <p class="field-help">Allows the output format to adapt the data (for example changing the data type) when it cannot store it exactly. This is the default.</p>
+      
+      
+      
+    </div><div class="field" id="opt-sds">
+      <div class="field-head"><h3 class="field-label">Copy all subdatasets</h3><code class="flag">-sds</code></div>
+      <p class="field-help">For inputs with subdatasets (NetCDF, HDF), writes each subdataset to its own output file, numbered after the output name.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Bands</h2><div class="field" id="opt-b">
+      <div class="field-head"><h3 class="field-label">Band</h3><code class="flag">-b &lt;band_number&gt;</code></div>
+      <p class="field-help">Copies only the listed band into the output. Repeat to pick several bands or change their order (e.g. -b 3 -b 2 -b 1). Use 'mask' or 'mask,N' to pick a mask band.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>To make a true-color image from Sentinel-2 or Landsat stacks, pick the red, green and blue bands in that order.</p>
+      
+    </div><div class="field" id="opt-mask">
+      <div class="field-head"><h3 class="field-label">Mask from band</h3><code class="flag">-mask &lt;band_or_keyword&gt;</code></div>
+      <p class="field-help">Builds the output's mask band from the given input band. Use 'none' to drop the mask, 'auto' for the default behaviour, or 'mask'/'mask,N' to use an existing mask.</p>
+      
+      
+      
+    </div><div class="field" id="opt-expand">
+      <div class="field-head"><h3 class="field-label">Expand palette</h3><code class="flag">-expand &lt;mode&gt;</code></div>
+      <p class="field-help">Turns a single-band paletted (color table) image into real gray, RGB or RGBA bands. Needed for formats or software that do not support color tables.</p>
+      <ul class="ref-choices"><li><code>gray</code> One grey band.</li><li><code>rgb</code> Three bands: red, green, blue.</li><li><code>rgba</code> Four bands including transparency from the palette.</li></ul>
+      
+      
+    </div><div class="field" id="opt-colorinterp">
+      <div class="field-head"><h3 class="field-label">Band colors</h3><code class="flag">-colorinterp &lt;comma-separated_interpretations&gt;</code></div>
+      <p class="field-help">Sets what each output band represents, as a comma-separated list in band order (e.g. red,green,blue,alpha). Helps viewers show the bands correctly.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Subset (crop)</h2><div class="field" id="opt-projwin">
+      <div class="field-head"><h3 class="field-label">Crop by map coordinates</h3><code class="flag">-projwin &lt;upper-left_x&gt; &lt;upper-left_y&gt; &lt;lower-right_x&gt; &lt;lower-right_y&gt;</code></div>
+      <p class="field-help">Keeps only the box between the upper-left and lower-right corners, given in the raster's coordinate system (or the one set with -projwin_srs).</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Note the order: west, north, east, south. gdalwarp -te uses a different order (xmin ymin xmax ymax).</p>
+      
+    </div><div class="field" id="opt-projwin-srs">
+      <div class="field-head"><h3 class="field-label">Coordinate system of -projwin</h3><code class="flag">-projwin_srs &lt;coordinate_system&gt;</code></div>
+      <p class="field-help">Lets you give the -projwin corners in another coordinate system, e.g. EPSG:4326 to use longitude/latitude. The raster itself is not reprojected.</p>
+      
+      
+      
+    </div><div class="field" id="opt-srcwin">
+      <div class="field-head"><h3 class="field-label">Crop by pixels</h3><code class="flag">-srcwin &lt;column_offset&gt; &lt;row_offset&gt; &lt;width&gt; &lt;height&gt;</code></div>
+      <p class="field-help">Keeps a window given in pixel positions: column and row offset from the top-left corner, then width and height in pixels.</p>
+      
+      
+      
+    </div><div class="field" id="opt-epo">
+      <div class="field-head"><h3 class="field-label">Error if partly outside</h3><code class="flag">-epo</code></div>
+      <p class="field-help">Stops with an error if the requested window extends past the edge of the raster, instead of filling the missing area.</p>
+      
+      
+      
+    </div><div class="field" id="opt-eco">
+      <div class="field-head"><h3 class="field-label">Error if completely outside</h3><code class="flag">-eco</code></div>
+      <p class="field-help">Stops with an error if the requested window does not overlap the raster at all.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Output size &amp; resampling</h2><div class="field" id="opt-outsize">
+      <div class="field-head"><h3 class="field-label">Output size</h3><code class="flag">-outsize &lt;width&gt; &lt;height&gt;</code></div>
+      <p class="field-help">Resizes the output to a width and height in pixels, or a percentage with %. Set one of them to 0 to keep the aspect ratio.</p>
+      
+      
+      
+    </div><div class="field" id="opt-tr">
+      <div class="field-head"><h3 class="field-label">Output resolution</h3><code class="flag">-tr &lt;pixel_width&gt; &lt;pixel_height&gt;</code></div>
+      <p class="field-help">Resizes the output so each pixel covers this size in map units (e.g. metres). Both values are positive.</p>
+      
+      
+      
+    </div><div class="field" id="opt-r">
+      <div class="field-head"><h3 class="field-label">Resampling method</h3><code class="flag">-r &lt;method&gt;</code></div>
+      <p class="field-help">How pixel values are computed when the output size differs from the input.</p>
+      <ul class="ref-choices"><li><code>nearest</code> Takes the value of the single closest input pixel. Never invents new values, so use it for categories (land cover, class codes, masks). Fastest.</li><li><code>bilinear</code> Weighted average of the 4 surrounding pixels. Smooth result for continuous data such as elevation or temperature.</li><li><code>cubic</code> Cubic curve through the 16 surrounding pixels. Smooth but a bit sharper than bilinear; a good default for imagery and elevation.</li><li><code>cubicspline</code> Smoother cubic B-spline over 16 pixels. Very smooth, slightly blurry.</li><li><code>lanczos</code> Lanczos windowed sinc over 36 pixels. Sharpest result for photos, but slowest and can create faint halos near hard edges.</li><li><code>average</code> Mean of every input pixel that falls in the output pixel (ignoring nodata). The best choice when making continuous data coarser.</li><li><code>mode</code> The most common value among contributing pixels. The best choice when making categorical data coarser.</li></ul>
+      <p class="field-tip"><span class="tip-mark">Tip</span>Use nearest or mode for categories (land cover, classes); bilinear, cubic or average for continuous data like elevation or imagery.</p>
+      
+    </div><div class="field" id="opt-ovr">
+      <div class="field-head"><h3 class="field-label">Source overview level</h3><code class="flag">-ovr &lt;level&gt;</code></div>
+      <p class="field-help">Reads from one of the input's pre-built overviews (lower-resolution copies) instead of full resolution. AUTO picks the best one for the output size, AUTO-n a coarser one, NONE forces full resolution, a number picks a level (0 = first overview).</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Rescale values</h2><div class="field" id="opt-scale">
+      <div class="field-head"><h3 class="field-label">Rescale values</h3><code class="flag">-scale [&lt;input_min&gt;] [&lt;input_max&gt;] [&lt;output_min&gt;] [&lt;output_max&gt;]</code></div>
+      <p class="field-help">Stretches pixel values linearly from the input range (src_min to src_max) to the output range (dst_min to dst_max). Without numbers, uses the band's actual min/max mapped to 0–255. Repeat once per band to use different ranges.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Common recipe for a viewable 8-bit image: -ot Byte -scale 0 3000 0 255. Values outside the input range are clipped.</p>
+      
+    </div><div class="field" id="opt-exponent">
+      <div class="field-head"><h3 class="field-label">Non-linear stretch</h3><code class="flag">-exponent &lt;exponent&gt;</code></div>
+      <p class="field-help">Applies a power curve when rescaling (requires -scale). Values below 1 brighten dark areas, above 1 darken them.</p>
+      
+      
+      
+    </div><div class="field" id="opt-unscale">
+      <div class="field-head"><h3 class="field-label">Apply scale/offset</h3><code class="flag">-unscale</code></div>
+      <p class="field-help">Converts stored values to real-world values using each band's scale and offset metadata (value × scale + offset). Usually combine with -ot Float32.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Georeferencing &amp; nodata</h2><div class="field" id="opt-a-nodata">
+      <div class="field-head"><h3 class="field-label">Set nodata value</h3><code class="flag">-a_nodata &lt;value&gt;</code></div>
+      <p class="field-help">Marks this pixel value as 'no data' in the output, so software treats it as empty/transparent. Use 'none' to remove the nodata setting. Pixel values themselves are not changed.</p>
+      
+      
+      
+    </div><div class="field" id="opt-a-srs">
+      <div class="field-head"><h3 class="field-label">Assign coordinate system</h3><code class="flag">-a_srs &lt;coordinate_system&gt;</code></div>
+      <p class="field-help">Labels the output with this coordinate system without moving any pixels. Use it when a file has no or a wrong projection; to actually reproject, use gdalwarp.</p>
+      
+      
+      
+    </div><div class="field" id="opt-a-coord-epoch">
+      <div class="field-head"><h3 class="field-label">Assign coordinate epoch</h3><code class="flag">-a_coord_epoch &lt;decimal_year&gt;</code></div>
+      <p class="field-help">Records the date (as a decimal year, e.g. 2021.3) the coordinates refer to. Only meaningful for dynamic datums such as ITRF or WGS 84 realizations.</p>
+      
+      
+      
+    </div><div class="field" id="opt-a-ullr">
+      <div class="field-head"><h3 class="field-label">Assign bounds</h3><code class="flag">-a_ullr &lt;upper-left_x&gt; &lt;upper-left_y&gt; &lt;lower-right_x&gt; &lt;lower-right_y&gt;</code></div>
+      <p class="field-help">Places the output on the map by setting its upper-left and lower-right corner coordinates, without changing pixels.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Handy for georeferencing a plain image whose corner coordinates you know; pair it with -a_srs.</p>
+      
+    </div><div class="field" id="opt-a-gt">
+      <div class="field-head"><h3 class="field-label">Assign geotransform</h3><code class="flag">-a_gt &lt;top-left_x&gt; &lt;pixel_width&gt; &lt;row_rotation&gt; &lt;top-left_y&gt; &lt;column_rotation&gt; &lt;pixel_height&gt;</code></div>
+      <p class="field-help">Sets the six geotransform numbers directly: top-left X, pixel width, row rotation, top-left Y, column rotation, pixel height (negative for north-up).</p>
+      
+      
+      
+    </div><div class="field" id="opt-a-scale">
+      <div class="field-head"><h3 class="field-label">Assign scale</h3><code class="flag">-a_scale &lt;scale&gt;</code></div>
+      <p class="field-help">Sets the band scale metadata (real value = stored value × scale + offset) without changing pixels.</p>
+      
+      
+      
+    </div><div class="field" id="opt-a-offset">
+      <div class="field-head"><h3 class="field-label">Assign offset</h3><code class="flag">-a_offset &lt;offset&gt;</code></div>
+      <p class="field-help">Sets the band offset metadata (real value = stored value × scale + offset) without changing pixels.</p>
+      
+      
+      
+    </div><div class="field" id="opt-gcp">
+      <div class="field-head"><h3 class="field-label">Add ground control point</h3><code class="flag">-gcp &lt;pixel&gt; &lt;line&gt; &lt;easting_/_x&gt; &lt;northing_/_y&gt; [&lt;elevation&gt;]</code></div>
+      <p class="field-help">Adds a ground control point tying an image position (pixel, line) to a map position (easting, northing, optional elevation). Repeat for several. Use gdalwarp afterwards to warp the image using them.</p>
+      
+      
+      
+    </div><div class="field" id="opt-nogcp">
+      <div class="field-head"><h3 class="field-label">Drop GCPs</h3><code class="flag">-nogcp</code></div>
+      <p class="field-help">Does not copy the source's ground control points to the output.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Metadata &amp; statistics</h2><div class="field" id="opt-stats">
+      <div class="field-head"><h3 class="field-label">Compute statistics</h3><code class="flag">-stats</code></div>
+      <p class="field-help">Computes and stores exact min, max, mean and standard deviation for each output band, so viewers can stretch the image correctly.</p>
+      
+      
+      
+    </div><div class="field" id="opt-approx-stats">
+      <div class="field-head"><h3 class="field-label">Approximate statistics</h3><code class="flag">-approx_stats</code></div>
+      <p class="field-help">Like -stats but computed from a sample, which is faster on large rasters.</p>
+      
+      
+      
+    </div><div class="field" id="opt-mo">
+      <div class="field-head"><h3 class="field-label">Set metadata item</h3><code class="flag">-mo &lt;key=value&gt;</code></div>
+      <p class="field-help">Adds or replaces a metadata item on the output as KEY=VALUE. Repeat for several.</p>
+      
+      
+      
+    </div><div class="field" id="opt-dmo">
+      <div class="field-head"><h3 class="field-label">Set metadata in domain</h3><code class="flag">-dmo &lt;domain:key=value&gt;</code></div>
+      <p class="field-help">Like -mo but writes into a named metadata domain, as DOMAIN:KEY=VALUE.</p>
+      
+      
+      
+    </div><div class="field" id="opt-norat">
+      <div class="field-head"><h3 class="field-label">Drop attribute table</h3><code class="flag">-norat</code></div>
+      <p class="field-help">Does not copy the raster attribute table (class descriptions) to the output.</p>
+      
+      
+      
+    </div><div class="field" id="opt-noxmp">
+      <div class="field-head"><h3 class="field-label">Drop XMP</h3><code class="flag">-noxmp</code></div>
+      <p class="field-help">Does not copy XMP metadata (often embedded by photo software) to the output.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Opening the input</h2><div class="field" id="opt-oo">
+      <div class="field-head"><h3 class="field-label">Open option</h3><code class="flag">-oo &lt;option&gt;</code></div>
+      <p class="field-help">Passes a format-specific open option to the input driver, as NAME=VALUE. Repeat for several options.</p>
+      
+      
+      
+    </div><div class="field" id="opt-if">
+      <div class="field-head"><h3 class="field-label">Input format</h3><code class="flag">-if &lt;format&gt;</code></div>
+      <p class="field-help">Limits which format drivers GDAL tries when opening the input. Only needed when a file is ambiguous or detected as the wrong format. Repeat to allow several.</p>
+      
+      
+      
+    </div><div class="field" id="opt-q">
+      <div class="field-head"><h3 class="field-label">Quiet</h3><code class="flag" title="Also written --quiet">-q</code></div>
+      <p class="field-help">Hides the progress bar and informational messages.</p>
+      
+      
+      <p class="field-gdal">Also written <code>--quiet</code>.</p>
+    </div></section><section class="group" data-expanded="true"><h2>General</h2><div class="field" id="opt-config">
+      <div class="field-head"><h3 class="field-label">Configuration option</h3><code class="flag">--config &lt;key=value&gt;</code></div>
+      <p class="field-help">Sets a GDAL configuration option for this run only, as KEY=VALUE. Used to tune caching, networking and driver behaviour.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>GDAL_CACHEMAX=1024 gives GDAL 1 GB of block cache. GDAL_NUM_THREADS=ALL_CPUS lets compression use every core. Older GDAL (before 3.8) writes this as --config KEY VALUE.</p>
+      
+    </div></section>
+    </section>
+    <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related</h2>
+      <h3>How-to guides using gdal_translate</h3><ul><li><a href="how-to/make-a-cloud-optimized-geotiff/">Make a Cloud Optimized GeoTIFF</a></li><li><a href="how-to/shrink-a-geotiff-without-losing-data/">Shrink a GeoTIFF without losing data</a></li><li><a href="how-to/turn-a-raster-into-a-png-preview/">Turn a raster into a PNG preview</a></li><li><a href="how-to/cut-a-rectangle-out-of-a-raster/">Cut a rectangle out of a raster</a></li><li><a href="how-to/keep-some-bands-and-reorder-them/">Keep some bands and reorder them</a></li></ul>
+      <h3>In the new gdal CLI</h3><ul><li><a href="gdal-raster-convert/"><code>gdal raster convert</code>: Convert a raster to another format</a></li></ul>
+      <h3>Similar tools</h3><ul><li><a href="gdalwarp/"><code>gdalwarp</code>: Reproject, resample &amp; clip</a></li><li><a href="gdal_edit.py/"><code>gdal_edit.py</code>: Edit raster metadata in place</a></li><li><a href="gdal_create/"><code>gdal_create</code>: Create an empty raster</a></li><li><a href="gdaladdo/"><code>gdaladdo</code>: Build overviews (pyramids)</a></li><li><a href="gdal_rasterize/"><code>gdal_rasterize</code>: Burn vectors into a raster</a></li><li><a href="nearblack/"><code>nearblack</code>: Clean black/white collars</a></li></ul>
+    </section>
+    <footer class="site-foot">
+      <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" rel="noopener">GDAL</a> is the work of its many contributors.</p>
+      <p><a href="tools/">All GDAL tools and commands</a> · <a href="how-to/">GDAL how-to guides</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">Source on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" rel="noopener">Improve an explanation</a></p>
+    </footer>
+    </main>
+
+    <aside class="dock" aria-label="Your command"></aside>
+  </div>
+
+  <dialog class="paste-dialog" aria-labelledby="paste-title">
+    <form method="dialog" class="paste-form">
+      <h2 id="paste-title">Read a command</h2>
+      <p>Paste any GDAL or OGR command. It opens in the form with each part explained.</p>
+      <textarea name="cmd" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="gdalwarp -t_srs EPSG:3857 -r bilinear input.tif output.tif"></textarea>
+      <p class="paste-error" role="alert" hidden></p>
+      <div class="paste-actions">
+        <button class="text-btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="solid-btn" value="open" type="submit">Open in the form</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

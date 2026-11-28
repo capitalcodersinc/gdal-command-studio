@@ -1,0 +1,561 @@
+{
+  "id": "gdal_edit.py",
+  "title": "Edit raster metadata in place",
+  "category": "raster",
+  "summary": "Python script that changes a raster's coordinate system, bounds, nodata, statistics or metadata directly in the existing file, without rewriting pixels.",
+  "about": "gdal_edit.py fixes up a raster's descriptive information in place: assign the right coordinate system, set its position on the map, mark a nodata value, set scale/offset or units, recompute statistics, or add metadata. Because pixels are not rewritten it is instant even on huge files.\n\nIt only works with formats that support updating (GeoTIFF, Erdas .img, VRT and some others); for anything else, gdal_translate with -a_srs, -a_ullr, -a_nodata etc. produces a fixed copy. Note that assigning a coordinate system or bounds does not move pixels — to reproject use gdalwarp.",
+  "docs": "https://gdal.org/programs/gdal_edit.html",
+  "modern": "gdal raster edit",
+  "since": null,
+  "python": true,
+  "positionals": [
+    {
+      "name": "dataset",
+      "label": "Raster to edit",
+      "kind": "input",
+      "required": true,
+      "repeat": false,
+      "placeholder": "input.tif",
+      "help": "The existing raster file to modify. Changes are written into it (or into a .aux.xml sidecar with -ro)."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Georeferencing",
+      "options": [
+        {
+          "flag": "-a_srs",
+          "aliases": [],
+          "label": "Assign coordinate system",
+          "help": "Sets the file's coordinate system without moving pixels. Pass an empty string (\"\") to remove it.",
+          "tip": "Use this when a file shows up in the wrong place because its projection is missing or wrong, not to reproject.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "label": "Coordinate system",
+              "placeholder": "EPSG:4326"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-a_srs EPSG:32633"
+        },
+        {
+          "flag": "-a_ullr",
+          "aliases": [],
+          "label": "Assign bounds",
+          "help": "Places the raster on the map by setting the upper-left and lower-right corner coordinates.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "ulx",
+              "type": "number",
+              "label": "Upper-left X"
+            },
+            {
+              "name": "uly",
+              "type": "number",
+              "label": "Upper-left Y"
+            },
+            {
+              "name": "lrx",
+              "type": "number",
+              "label": "Lower-right X"
+            },
+            {
+              "name": "lry",
+              "type": "number",
+              "label": "Lower-right Y"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-a_ulurll",
+            "-unsetgt"
+          ],
+          "example": "-a_ullr -180 90 180 -90"
+        },
+        {
+          "flag": "-a_ulurll",
+          "aliases": [],
+          "label": "Assign rotated bounds",
+          "help": "Sets the georeferencing from the upper-left, upper-right and lower-left corner coordinates, which allows a rotated image.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "ulx",
+              "type": "number",
+              "label": "Upper-left X"
+            },
+            {
+              "name": "uly",
+              "type": "number",
+              "label": "Upper-left Y"
+            },
+            {
+              "name": "urx",
+              "type": "number",
+              "label": "Upper-right X"
+            },
+            {
+              "name": "ury",
+              "type": "number",
+              "label": "Upper-right Y"
+            },
+            {
+              "name": "llx",
+              "type": "number",
+              "label": "Lower-left X"
+            },
+            {
+              "name": "lly",
+              "type": "number",
+              "label": "Lower-left Y"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-a_ullr",
+            "-unsetgt"
+          ],
+          "example": "-a_ulurll 0 10 10 10 0 0"
+        },
+        {
+          "flag": "-tr",
+          "aliases": [],
+          "label": "Pixel size",
+          "help": "Changes the pixel size in map units, keeping the top-left corner in place. The map extent changes accordingly.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "xres",
+              "type": "number",
+              "label": "Pixel width",
+              "placeholder": "10"
+            },
+            {
+              "name": "yres",
+              "type": "number",
+              "label": "Pixel height",
+              "placeholder": "10"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-tr 10 10"
+        },
+        {
+          "flag": "-unsetgt",
+          "aliases": [],
+          "label": "Remove georeferencing",
+          "help": "Removes the geotransform (position on the map) from the file.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-a_ullr",
+            "-a_ulurll"
+          ],
+          "example": "-unsetgt"
+        },
+        {
+          "flag": "-unsetrpc",
+          "aliases": [],
+          "label": "Remove RPCs",
+          "help": "Removes RPC (rational polynomial coefficient) georeferencing metadata.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-unsetrpc"
+        },
+        {
+          "flag": "-gcp",
+          "aliases": [],
+          "label": "Ground control point",
+          "help": "Adds a ground control point tying a pixel/line position to map coordinates (easting, northing, optional elevation). Repeat for several. Uses the -a_srs coordinate system if given.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "pixel",
+              "type": "number",
+              "label": "Pixel (column)"
+            },
+            {
+              "name": "line",
+              "type": "number",
+              "label": "Line (row)"
+            },
+            {
+              "name": "easting",
+              "type": "number",
+              "label": "Easting / X"
+            },
+            {
+              "name": "northing",
+              "type": "number",
+              "label": "Northing / Y"
+            },
+            {
+              "name": "elevation",
+              "type": "number",
+              "label": "Elevation",
+              "optional": true
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-gcp 0 0 -75.7 45.4"
+        },
+        {
+          "flag": "-a_coord_epoch",
+          "aliases": [],
+          "label": "Assign coordinate epoch",
+          "help": "Records the date (decimal year) of the coordinates, for dynamic datums such as ITRF.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "epoch",
+              "type": "number",
+              "label": "Decimal year",
+              "placeholder": "2021.3"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-unsetepoch"
+          ],
+          "example": "-a_coord_epoch 2021.3"
+        },
+        {
+          "flag": "-unsetepoch",
+          "aliases": [],
+          "label": "Remove coordinate epoch",
+          "help": "Removes the coordinate epoch.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-a_coord_epoch"
+          ],
+          "example": "-unsetepoch"
+        }
+      ]
+    },
+    {
+      "title": "Nodata & values",
+      "options": [
+        {
+          "flag": "-a_nodata",
+          "aliases": [],
+          "label": "Set nodata value",
+          "help": "Marks this value as 'no data' on all bands, so software treats those pixels as empty. Pixel values are not changed.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "value",
+              "type": "number",
+              "label": "Value",
+              "placeholder": "0"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-unsetnodata"
+          ],
+          "example": "-a_nodata -9999"
+        },
+        {
+          "flag": "-unsetnodata",
+          "aliases": [],
+          "label": "Remove nodata",
+          "help": "Removes the nodata setting, so every pixel is treated as valid data.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-a_nodata"
+          ],
+          "example": "-unsetnodata"
+        },
+        {
+          "flag": "-scale",
+          "aliases": [],
+          "label": "Scale",
+          "help": "Sets the band scale factor (real value = stored value × scale + offset). Give one value for all bands or one per band.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "value",
+              "type": "number",
+              "label": "Scale",
+              "placeholder": "0.01"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-scale 0.01"
+        },
+        {
+          "flag": "-offset",
+          "aliases": [],
+          "label": "Offset",
+          "help": "Sets the band offset (real value = stored value × scale + offset). Give one value for all bands or one per band.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "value",
+              "type": "number",
+              "label": "Offset",
+              "placeholder": "0"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-offset -273.15"
+        },
+        {
+          "flag": "-units",
+          "aliases": [],
+          "label": "Units",
+          "help": "Sets the unit label of the bands, e.g. metre or ft.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "units",
+              "type": "string",
+              "label": "Unit",
+              "placeholder": "metre"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-units metre"
+        }
+      ]
+    },
+    {
+      "title": "Statistics",
+      "options": [
+        {
+          "flag": "-stats",
+          "aliases": [],
+          "label": "Compute statistics",
+          "help": "Calculates and stores exact min, max, mean and standard deviation for every band.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-approx_stats",
+            "-unsetstats"
+          ],
+          "example": "-stats"
+        },
+        {
+          "flag": "-approx_stats",
+          "aliases": [],
+          "label": "Approximate statistics",
+          "help": "Like -stats but calculated from a sample, which is much faster on large files.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-stats",
+            "-unsetstats"
+          ],
+          "example": "-approx_stats"
+        },
+        {
+          "flag": "-setstats",
+          "aliases": [],
+          "label": "Set statistics",
+          "help": "Stores statistics you supply. Use None for any value you want GDAL to compute instead.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "min",
+              "type": "string",
+              "label": "Min",
+              "placeholder": "0"
+            },
+            {
+              "name": "max",
+              "type": "string",
+              "label": "Max",
+              "placeholder": "255"
+            },
+            {
+              "name": "mean",
+              "type": "string",
+              "label": "Mean",
+              "placeholder": "None"
+            },
+            {
+              "name": "stddev",
+              "type": "string",
+              "label": "Std dev",
+              "placeholder": "None"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-setstats 0 255 None None"
+        },
+        {
+          "flag": "-unsetstats",
+          "aliases": [],
+          "label": "Remove statistics",
+          "help": "Deletes stored statistics (and the STATISTICS_* metadata), for example after the pixel values have changed.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-stats",
+            "-approx_stats"
+          ],
+          "example": "-unsetstats"
+        }
+      ]
+    },
+    {
+      "title": "Metadata",
+      "options": [
+        {
+          "flag": "-mo",
+          "aliases": [],
+          "label": "Set metadata item",
+          "help": "Adds or replaces a metadata item, as KEY=VALUE. Repeat for several.",
+          "tip": null,
+          "essential": true,
+          "repeat": true,
+          "args": [
+            {
+              "name": "item",
+              "type": "string",
+              "label": "KEY=VALUE",
+              "placeholder": "AUTHOR=Jane"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-mo AUTHOR=Jane"
+        },
+        {
+          "flag": "-unsetmd",
+          "aliases": [],
+          "label": "Clear metadata",
+          "help": "Removes existing dataset metadata before applying any -mo items.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-unsetmd"
+        }
+      ]
+    },
+    {
+      "title": "Opening the file",
+      "options": [
+        {
+          "flag": "-ro",
+          "aliases": [],
+          "label": "Read-only mode",
+          "help": "Opens the file read-only, so changes go into a .aux.xml sidecar file instead of the file itself. Useful for formats that cannot be updated.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-ro"
+        },
+        {
+          "flag": "-oo",
+          "aliases": [],
+          "label": "Open option",
+          "help": "Passes a format-specific open option to the input driver, as NAME=VALUE. Repeat for several options.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "placeholder": "NAME=VALUE",
+              "source": "open"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-oo NAME=VALUE"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "title": "Set the coordinate system of a file",
+      "why": "Fixes a raster whose coordinate system is missing or wrong, editing the file in place without copying the pixels.",
+      "cmd": "gdal_edit.py -a_srs EPSG:32617 dem.tif"
+    },
+    {
+      "title": "Set which value means no data",
+      "why": "Tells GIS software to treat -9999 as empty, so those pixels are transparent and left out of statistics.",
+      "cmd": "gdal_edit.py -a_nodata -9999 dem.tif"
+    },
+    {
+      "title": "Georeference an image in place from its corners",
+      "why": "Gives a scanned image a location by setting its corner coordinates and coordinate system directly in the file.",
+      "cmd": "gdal_edit.py -a_srs EPSG:32617 -a_ullr 500200 4799800 501200 4798800 scan.tif"
+    },
+    {
+      "title": "Add descriptive metadata",
+      "why": "Stores notes such as the author and survey date inside the file so they travel with the data.",
+      "cmd": "gdal_edit.py -mo \"AUTHOR=Survey team\" -mo DATE=2024-06-01 dem.tif"
+    },
+    {
+      "title": "Store fresh statistics in the file",
+      "why": "Calculates the min, max, mean and standard deviation and saves them, so viewers can pick a good colour stretch straight away.",
+      "cmd": "gdal_edit.py -stats dem.tif"
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="../">
+  <title>nearblack examples: Clean black/white collars</title>
+  <meta name="description" content="Turns the nearly-black (or white) borders around scanned or reprojected images into true black, white, or. 5 tested examples, 12 options explained.">
+  <link rel="canonical" href="https://capitalcoders.ca/gdal/nearblack/">
+  <meta name="theme-color" content="#edf1ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121c21" media="(prefers-color-scheme: dark)">
+  <meta property="og:site_name" content="GDAL Command Studio">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="nearblack examples: Clean black/white collars">
+  <meta property="og:description" content="Turns the nearly-black (or white) borders around scanned or reprojected images into true black, white, or. 5 tested examples, 12 options explained.">
+  <meta property="og:url" content="https://capitalcoders.ca/gdal/nearblack/">
+  <meta property="og:image" content="https://capitalcoders.ca/gdal/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="modulepreload" href="assets/js/app.js">
+  <script>
+    (function () {
+      var t = localStorage.getItem('gcs-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"nearblack: Clean black/white collars","description":"Turns the nearly-black (or white) borders around scanned or reprojected images into true black, white, or transparency.","url":"https://capitalcoders.ca/gdal/nearblack/","dateModified":"2026-11-28","inLanguage":"en","isPartOf":{"@id":"https://capitalcoders.ca/gdal/#website"},"about":{"@type":"SoftwareApplication","name":"GDAL","url":"https://gdal.org","applicationCategory":"GIS software"},"proficiencyLevel":"Beginner"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GDAL Command Studio","item":"https://capitalcoders.ca/gdal/"},{"@type":"ListItem","position":2,"name":"Convert & reproject rasters","item":"https://capitalcoders.ca/gdal/tools/"},{"@type":"ListItem","position":3,"name":"nearblack","item":"https://capitalcoders.ca/gdal/nearblack/"}]}]}</script>
+</head>
+<body data-view="tool">
+  <a class="skip" href="/gdal/nearblack/#main">Skip to the content</a>
+  <header class="topbar">
+    <button class="icon-btn rail-toggle" type="button" aria-controls="rail" aria-expanded="false" title="Show tools">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="sr-only">Tools</span>
+    </button>
+    <a class="wordmark" href="./">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M4 22c4-6 8-2 12-8s9-4 12-8" />
+        <path d="M4 27c5-5 9-1 13-6s8-3 11-6" />
+        <path d="M4 17c3-5 7-3 10-8s7-4 10-5" />
+      </svg>
+      <span>GDAL <b>Command Studio</b></span>
+    </a>
+    <nav class="top-actions" aria-label="Site">
+      <a class="text-btn" href="how-to/">Guides</a>
+      <a class="text-btn" href="tools/">All tools</a>
+      <button class="text-btn" type="button" data-action="paste">Paste a command</button>
+      <a class="text-btn" href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      <button class="icon-btn" type="button" data-action="theme" title="Switch light / dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+        <span class="sr-only">Switch theme</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Tools">
+      <nav class="rail-nav" aria-label="Site">
+        <a href="./">Home</a>
+        <a href="how-to/">How-to guides</a>
+        <a href="tools/">All tools</a>
+        <button type="button" data-action="paste">Paste a command</button>
+        <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">GitHub</a>
+      </nav>
+      <div class="catalog-switch" role="tablist" aria-label="Which commands">
+        <button role="tab" type="button" data-catalog="classic" aria-selected="true">Classic tools</button>
+        <button role="tab" type="button" data-catalog="modern" aria-selected="false">New <code>gdal</code> CLI</button>
+      </div>
+      <label class="rail-search">
+        <span class="sr-only">Find a tool</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" placeholder="Find a tool" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <kbd>/</kbd>
+      </label>
+      <nav class="rail-list" aria-label="Tool list"><section><h2>Inspect</h2><ul><li><a href="gdalinfo/"><span class="rail-title">Inspect a raster</span><code>gdalinfo</code></a></li><li><a href="ogrinfo/"><span class="rail-title">Inspect vector data</span><code>ogrinfo</code></a></li><li><a href="gdallocationinfo/"><span class="rail-title">Read pixel values at a point</span><code>gdallocationinfo</code></a></li></ul></section><section><h2>Convert &amp; reproject rasters</h2><ul><li><a href="gdal_translate/"><span class="rail-title">Convert &amp; subset rasters</span><code>gdal_translate</code></a></li><li><a href="gdalwarp/"><span class="rail-title">Reproject, resample &amp; clip</span><code>gdalwarp</code></a></li><li><a href="gdal_edit.py/"><span class="rail-title">Edit raster metadata in place</span><code>gdal_edit.py</code></a></li><li><a href="gdal_create/"><span class="rail-title">Create an empty raster</span><code>gdal_create</code></a></li><li><a href="gdaladdo/"><span class="rail-title">Build overviews (pyramids)</span><code>gdaladdo</code></a></li><li><a href="gdal_rasterize/"><span class="rail-title">Burn vectors into a raster</span><code>gdal_rasterize</code></a></li><li><a href="nearblack/" aria-current="page"><span class="rail-title">Clean black/white collars</span><code>nearblack</code></a></li></ul></section><section><h2>Mosaics, VRTs &amp; overviews</h2><ul><li><a href="gdalbuildvrt/"><span class="rail-title">Build a virtual mosaic (VRT)</span><code>gdalbuildvrt</code></a></li><li><a href="gdal_merge.py/"><span class="rail-title">Merge rasters into one file</span><code>gdal_merge.py</code></a></li><li><a href="gdaltindex/"><span class="rail-title">Raster tile index</span><code>gdaltindex</code></a></li><li><a href="ogrtindex/"><span class="rail-title">Build a vector tile index</span><code>ogrtindex</code></a></li></ul></section><section><h2>Terrain &amp; elevation</h2><ul><li><a href="gdaldem/"><span class="rail-title">Terrain analysis (hillshade, slope…)</span><code>gdaldem</code></a></li><li><a href="gdal_contour/"><span class="rail-title">Contour lines from a DEM</span><code>gdal_contour</code></a></li><li><a href="gdal_viewshed/"><span class="rail-title">Line-of-sight visibility</span><code>gdal_viewshed</code></a></li></ul></section><section><h2>Raster analysis</h2><ul><li><a href="gdal_fillnodata.py/"><span class="rail-title">Fill gaps (nodata)</span><code>gdal_fillnodata.py</code></a></li><li><a href="gdal_calc.py/"><span class="rail-title">Raster calculator</span><code>gdal_calc.py</code></a></li><li><a href="gdal_proximity.py/"><span class="rail-title">Distance-to-feature raster</span><code>gdal_proximity.py</code></a></li><li><a href="gdal_sieve.py/"><span class="rail-title">Remove small patches</span><code>gdal_sieve.py</code></a></li><li><a href="gdal_grid/"><span class="rail-title">Interpolate points to a grid</span><code>gdal_grid</code></a></li><li><a href="ogr_layer_algebra.py/"><span class="rail-title">Overlay two vector layers</span><code>ogr_layer_algebra.py</code></a></li><li><a href="ogrlineref/"><span class="rail-title">Linear referencing</span><code>ogrlineref</code></a></li></ul></section><section><h2>Tiles &amp; indexes</h2><ul><li><a href="gdal_retile.py/"><span class="rail-title">Split into tiles &amp; pyramids</span><code>gdal_retile.py</code></a></li><li><a href="gdal2tiles.py/"><span class="rail-title">Web map tiles (XYZ/TMS)</span><code>gdal2tiles.py</code></a></li></ul></section><section><h2>Vector data</h2><ul><li><a href="gdal_polygonize.py/"><span class="rail-title">Raster to polygons</span><code>gdal_polygonize.py</code></a></li><li><a href="gdal_footprint/"><span class="rail-title">Outline of valid data</span><code>gdal_footprint</code></a></li><li><a href="ogr2ogr/"><span class="rail-title">Convert &amp; transform vector data</span><code>ogr2ogr</code></a></li><li><a href="ogrmerge.py/"><span class="rail-title">Merge vector files</span><code>ogrmerge.py</code></a></li></ul></section><section><h2>Coordinates &amp; projections</h2><ul><li><a href="gdalsrsinfo/"><span class="rail-title">Describe a coordinate system</span><code>gdalsrsinfo</code></a></li><li><a href="gdaltransform/"><span class="rail-title">Convert coordinates</span><code>gdaltransform</code></a></li></ul></section></nav>
+      <p class="rail-foot">32 classic tools and 116 <code>gdal</code> commands, from GDAL 3.13.3.</p>
+    </aside>
+    <div class="rail-backdrop" hidden></div>
+
+    <main id="main" class="main" tabindex="-1">
+<header class="tool-head">
+      <p class="tool-kind">Convert &amp; reproject rasters</p>
+      <h1><code class="h1-prog">nearblack</code><span class="h1-title">Clean black/white collars</span></h1>
+      
+      <p class="tool-summary">Turns the nearly-black (or white) borders around scanned or reprojected images into true black, white, or transparency.</p>
+      <details class="tool-about"><summary>When to use it</summary><p>Compressed imagery (JPEG, ECW…) often has a 'collar' of almost-black pixels around the real image, with values like 1, 3 or 7 rather than a clean 0. That makes nodata and transparency fail and leaves ugly fringes in mosaics. nearblack scans inward from each edge and replaces such pixels with pure black (or white with -white), stopping when it reaches real image content.</p><p>Add -setalpha or -setmask to make the collar transparent. Without -o the input file is modified in place. Modern equivalent: `gdal raster clean-collar`.</p></details>
+      <p class="tool-links"><a href="https://gdal.org/programs/nearblack.html" rel="noopener">GDAL documentation</a><a href="gdal-raster-clean-collar/">Same job in the new CLI: gdal raster clean-collar</a></p>
+    </header>
+    <details class="examples" open>
+      <summary><h2>nearblack examples</h2><span class="examples-count">5 to try</span></summary>
+      <p class="examples-note">Choose one to load it into the form, then change the file names to your own.</p>
+      <ul class="examples-list"><li><a href="nearblack/?cmd=nearblack%20-o%20ortho_clean.tif%20ortho.tif" data-example="nearblack -o ortho_clean.tif ortho.tif"><span class="example-title">Clean up a black collar</span><span class="example-why">Turns the not-quite-black pixels around the edge of a scanned or JPEG-compressed image into pure black, so they can be set as nodata.</span><code class="example-cmd"><span class="tok tok-program">nearblack</span> <span class="tok tok-flag">-o</span> <span class="tok tok-value">ortho_clean.tif</span> <span class="tok tok-input">ortho.tif</span></code></a></li><li><a href="nearblack/?cmd=nearblack%20-setalpha%20-o%20ortho_alpha.tif%20ortho.tif" data-example="nearblack -setalpha -o ortho_alpha.tif ortho.tif"><span class="example-title">Make the collar transparent</span><span class="example-why">Adds an alpha band so the black edge becomes transparent when you mosaic or display the image.</span><code class="example-cmd"><span class="tok tok-program">nearblack</span> <span class="tok tok-flag">-o</span> <span class="tok tok-value">ortho_alpha.tif</span> <span class="tok tok-flag">-setalpha</span> <span class="tok tok-input">ortho.tif</span></code></a></li><li><a href="nearblack/?cmd=nearblack%20-white%20-near%2010%20-o%20ortho_clean.tif%20ortho.tif" data-example="nearblack -white -near 10 -o ortho_clean.tif ortho.tif"><span class="example-title">Clean a white border with more tolerance</span><span class="example-why">Looks for a white border instead of black and accepts values up to 10 away from pure white.</span><code class="example-cmd"><span class="tok tok-program">nearblack</span> <span class="tok tok-flag">-o</span> <span class="tok tok-value">ortho_clean.tif</span> <span class="tok tok-flag">-near</span> <span class="tok tok-value">10</span> <span class="tok tok-flag">-white</span> <span class="tok tok-input">ortho.tif</span></code></a></li><li><a href="nearblack/?cmd=nearblack%20-color%200%2C0%2C0%20-color%20255%2C255%2C255%20-nb%205%20-setmask%20-co%20COMPRESS%3DDEFLATE%20-o%20ortho_masked.tif%20ortho.tif" data-example="nearblack -color 0,0,0 -color 255,255,255 -nb 5 -setmask -co COMPRESS=DEFLATE -o ortho_masked.tif ortho.tif"><span class="example-title">Mask both black and white edges</span><span class="example-why">Treats both black and white edge pixels as collar, allows a few bright speckles, and stores the result as a mask in a compressed file.</span><code class="example-cmd"><span class="tok tok-program">nearblack</span> <span class="tok tok-flag">-o</span> <span class="tok tok-value">ortho_masked.tif</span> <span class="tok tok-flag">-co</span> <span class="tok tok-value">COMPRESS=DEFLATE</span> <span class="tok tok-flag">-setmask</span> <span class="tok tok-flag">-nb</span> <span class="tok tok-value">5</span> <span class="tok tok-flag">-color</span> <span class="tok tok-value">0,0,0</span> <span class="tok tok-flag">-color</span> <span class="tok tok-value">255,255,255</span> <span class="tok tok-input">ortho.tif</span></code></a></li><li><a href="nearblack/?cmd=nearblack%20-alg%20floodfill%20-setalpha%20-o%20ortho_alpha.tif%20ortho.tif" data-example="nearblack -alg floodfill -setalpha -o ortho_alpha.tif ortho.tif"><span class="example-title">Follow an irregular collar</span><span class="example-why">Uses the flood-fill method, which follows concave or ragged edges better than scanning row by row.</span><code class="example-cmd"><span class="tok tok-program">nearblack</span> <span class="tok tok-flag">-o</span> <span class="tok tok-value">ortho_alpha.tif</span> <span class="tok tok-flag">-setalpha</span> <span class="tok tok-flag">-alg</span> <span class="tok tok-value">floodfill</span> <span class="tok tok-input">ortho.tif</span></code></a></li></ul>
+    </details>
+    <section class="ref" aria-labelledby="ref-h">
+      <h2 id="ref-h">nearblack options</h2>
+      <p class="ref-intro">12 options, each explained below. Usage:</p>
+      <pre class="usage"><code>nearblack [options] &lt;input_raster&gt;</code></pre>
+      <section class="group" data-expanded="true"><h2>Inputs &amp; outputs</h2><div class="field field-input" id="opt-pos-input-file">
+      <div class="field-head"><h3 class="field-label">Input raster</h3><code class="flag">input</code><span class="req">Required</span></div>
+      <p class="field-help">The image to clean, normally 8-bit (Byte) bands. Modified in place unless you give -o.</p>
+      
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>Output</h2><div class="field" id="opt-o">
+      <div class="field-head"><h3 class="field-label">Output file</h3><code class="flag">-o &lt;file&gt;</code></div>
+      <p class="field-help">Write the result to a new file instead of modifying the input in place.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Always set this unless you have a backup - in-place edits can't be undone.</p>
+      
+    </div><div class="field" id="opt-of">
+      <div class="field-head"><h3 class="field-label">Output format</h3><code class="flag">-of &lt;format&gt;</code></div>
+      <p class="field-help">Which file format (GDAL driver) to write. If left out, GDAL guesses from the output file extension, falling back to GeoTIFF.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>Use COG for a cloud-optimized GeoTIFF that web maps and cloud storage can read efficiently.</p>
+      
+    </div><div class="field" id="opt-co">
+      <div class="field-head"><h3 class="field-label">Creation option</h3><code class="flag">-co &lt;option&gt;</code></div>
+      <p class="field-help">A format-specific setting for the output raster, such as compression or tiling. Add one per setting.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>For GeoTIFF, COMPRESS=DEFLATE (or ZSTD) plus TILED=YES gives much smaller, faster files. BIGTIFF=IF_SAFER avoids the 4 GB limit.</p>
+      
+    </div><div class="field" id="opt-setalpha">
+      <div class="field-head"><h3 class="field-label">Add alpha band</h3><code class="flag">-setalpha</code></div>
+      <p class="field-help">Add (or use) an alpha band so collar pixels become transparent.</p>
+      
+      
+      
+    </div><div class="field" id="opt-setmask">
+      <div class="field-head"><h3 class="field-label">Add mask band</h3><code class="flag">-setmask</code></div>
+      <p class="field-help">Write a separate mask band marking the collar as invalid. Applies to the -o file, or the input if no -o.</p>
+      
+      
+      
+    </div><div class="field" id="opt-q">
+      <div class="field-head"><h3 class="field-label">Quiet</h3><code class="flag" title="Also written --quiet">-q</code></div>
+      <p class="field-help">Don't print the progress bar or routine messages. Handy in scripts and batch jobs.</p>
+      
+      
+      <p class="field-gdal">Also written <code>--quiet</code>.</p>
+    </div></section><section class="group" data-expanded="true"><h2>What counts as collar</h2><div class="field" id="opt-near">
+      <div class="field-head"><h3 class="field-label">Tolerance</h3><code class="flag">-near &lt;distance&gt;</code></div>
+      <p class="field-help">How far from pure black (or white/your colour) a pixel may be and still count as collar. Higher catches more noise but risks eating dark image areas.</p>
+      
+      
+      
+    </div><div class="field" id="opt-nb">
+      <div class="field-head"><h3 class="field-label">Non-black pixels to stop</h3><code class="flag">-nb &lt;count&gt;</code></div>
+      <p class="field-help">How many consecutive non-collar pixels must be seen before the scan decides it has reached real image data. Higher tolerates more speckle in the collar.</p>
+      
+      
+      
+    </div><div class="field" id="opt-white">
+      <div class="field-head"><h3 class="field-label">Look for white</h3><code class="flag">-white</code></div>
+      <p class="field-help">Search for nearly-white (255) collars instead of black ones.</p>
+      
+      
+      
+    </div><div class="field" id="opt-color">
+      <div class="field-head"><h3 class="field-label">Custom collar colour</h3><code class="flag">-color &lt;color&gt;</code></div>
+      <p class="field-help">Search for pixels near this colour, given as comma-separated band values (e.g. 0,0,0 or 255,255,255). Repeat to match several colours.</p>
+      
+      
+      
+    </div><div class="field" id="opt-alg">
+      <div class="field-head"><h3 class="field-label">Algorithm</h3><code class="flag">-alg &lt;algorithm&gt;</code></div>
+      <p class="field-help">How the collar is traced.</p>
+      <ul class="ref-choices"><li><code>floodfill</code> Flood fill from the edges; follows irregular, concave collars better. Used by default with -setalpha/-setmask.</li><li><code>twopasses</code> Classic top-to-bottom then bottom-to-top scan of each row.</li></ul>
+      
+      
+    </div></section><section class="group" data-expanded="true"><h2>General</h2><div class="field" id="opt-config">
+      <div class="field-head"><h3 class="field-label">Configuration option</h3><code class="flag">--config &lt;key=value&gt;</code></div>
+      <p class="field-help">Sets a GDAL configuration option for this run only, as KEY=VALUE. Used to tune caching, networking and driver behaviour.</p>
+      
+      <p class="field-tip"><span class="tip-mark">Tip</span>GDAL_CACHEMAX=1024 gives GDAL 1 GB of block cache. GDAL_NUM_THREADS=ALL_CPUS lets compression use every core. Older GDAL (before 3.8) writes this as --config KEY VALUE.</p>
+      
+    </div></section>
+    </section>
+    <section class="related" aria-labelledby="rel-h"><h2 id="rel-h">Related</h2>
+      
+      <h3>In the new gdal CLI</h3><ul><li><a href="gdal-raster-clean-collar/"><code>gdal raster clean-collar</code>: Clean scanned or compressed image borders</a></li></ul>
+      <h3>Similar tools</h3><ul><li><a href="gdal_translate/"><code>gdal_translate</code>: Convert &amp; subset rasters</a></li><li><a href="gdalwarp/"><code>gdalwarp</code>: Reproject, resample &amp; clip</a></li><li><a href="gdal_edit.py/"><code>gdal_edit.py</code>: Edit raster metadata in place</a></li><li><a href="gdal_create/"><code>gdal_create</code>: Create an empty raster</a></li><li><a href="gdaladdo/"><code>gdaladdo</code>: Build overviews (pyramids)</a></li><li><a href="gdal_rasterize/"><code>gdal_rasterize</code>: Burn vectors into a raster</a></li></ul>
+    </section>
+    <footer class="site-foot">
+      <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" rel="noopener">GDAL</a> is the work of its many contributors.</p>
+      <p><a href="tools/">All GDAL tools and commands</a> · <a href="how-to/">GDAL how-to guides</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio" rel="noopener">Source on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" rel="noopener">Improve an explanation</a></p>
+    </footer>
+    </main>
+
+    <aside class="dock" aria-label="Your command"></aside>
+  </div>
+
+  <dialog class="paste-dialog" aria-labelledby="paste-title">
+    <form method="dialog" class="paste-form">
+      <h2 id="paste-title">Read a command</h2>
+      <p>Paste any GDAL or OGR command. It opens in the form with each part explained.</p>
+      <textarea name="cmd" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="gdalwarp -t_srs EPSG:3857 -r bilinear input.tif output.tif"></textarea>
+      <p class="paste-error" role="alert" hidden></p>
+      <div class="paste-actions">
+        <button class="text-btn" value="cancel" type="submit" formnovalidate>Cancel</button>
+        <button class="solid-btn" value="open" type="submit">Open in the form</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
