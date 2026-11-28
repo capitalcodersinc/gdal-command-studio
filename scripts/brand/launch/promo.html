@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Launch video / image for GDAL Command Studio. Renders the frame at ?t=<seconds>; ?still=command|ui for stills.
+     Rendered to PNG frames by render.sh with headless Chrome, then stitched with ffmpeg. -->
+<link rel="stylesheet" href="fonts.css">
+<style>
+  :root {
+    --bg: #0f181c; --sheet: #17242a; --ink: #dde7e3; --ink2: #a1b3b1; --ink3: #708486;
+    --rule: rgba(221,231,227,.14); --flag: #e2a56f; --val: #7db6e2; --in: #8fc98a; --out: #c5a3ea;
+  }
+  html, body { margin: 0; width: 1080px; height: 1350px; overflow: hidden; background: var(--bg); }
+  body { color: var(--ink); font-family: Barlow, sans-serif; position: relative; }
+  .mono { font-family: 'Martian Mono', monospace; font-variation-settings: 'wdth' 87.5; }
+  .layer { position: absolute; inset: 0; }
+  .contours { position: absolute; right: -160px; top: -120px; width: 900px; height: 600px; opacity: .5; }
+  .contours.b { left: -260px; right: auto; top: auto; bottom: -220px; transform: rotate(160deg); opacity: .32; }
+
+  /* brand strip */
+  .brand { position: absolute; left: 72px; top: 64px; display: flex; align-items: center; gap: 14px; font: 600 34px/1 'Barlow Condensed'; letter-spacing: .01em; }
+  .brand b { font-weight: 700; }
+  .brand svg { width: 40px; height: 40px; }
+
+  /* scene 1: the problem */
+  .flagwall { position: absolute; inset: 0; overflow: hidden; }
+  .flagwall div { position: absolute; left: -40px; white-space: nowrap; font-size: 30px; color: var(--ink3); }
+  .s1 h1 { position: absolute; left: 72px; right: 72px; top: 430px; margin: 0; font: 700 148px/.9 'Barlow Condensed'; letter-spacing: -.01em; }
+  .s1 h1 .n { color: var(--flag); }
+  .s1 p { position: absolute; left: 76px; top: 760px; margin: 0; font: 500 52px/1.1 Barlow; color: var(--ink2); }
+
+  /* scene 2: the command, explained */
+  .s2 h2 { position: absolute; left: 72px; right: 72px; top: 150px; margin: 0; font: 700 92px/.95 'Barlow Condensed'; letter-spacing: -.005em; }
+  .sheet { position: absolute; left: 60px; right: 60px; top: 380px; box-sizing: border-box; border: 3px solid var(--ink); outline: 1px solid var(--rule); outline-offset: 9px; background: var(--sheet); padding: 34px 38px; }
+  .raw { position: absolute; left: 38px; right: 38px; top: 30px; font-size: 31px; line-height: 1.55; color: var(--ink2); word-break: break-word; min-height: 200px; }
+  .caret { display: inline-block; width: .55em; height: 1.05em; background: var(--flag); vertical-align: -.15em; margin-left: 2px; }
+  .rows { position: absolute; left: 38px; right: 38px; top: 30px; }
+  .row { display: grid; grid-template-columns: 470px 1fr; align-items: baseline; gap: 24px; padding: 19px 0; border-bottom: 1px solid var(--rule); }
+  .row:last-child { border-bottom: 0; }
+  .row code { font-size: 33px; white-space: nowrap; }
+  .row .ex { font: italic 400 31px/1.15 Barlow; color: var(--ink2); }
+  .p { color: var(--ink); font-weight: 600; } .f { color: var(--flag); } .v { color: var(--val); } .i { color: var(--in); } .o { color: var(--out); }
+
+  /* scene 3: the app */
+  .s3 h2 { position: absolute; left: 72px; right: 72px; top: 150px; margin: 0; font: 700 92px/.95 'Barlow Condensed'; }
+  .s3 h2 em { font-style: normal; color: var(--flag); }
+  .frame { position: absolute; left: 60px; right: 60px; top: 400px; height: 880px; border-radius: 18px; overflow: hidden; background: #0c1418; box-shadow: 0 30px 80px -20px rgba(0,0,0,.8), 0 0 0 1px rgba(221,231,227,.16); }
+  .frame .bar { height: 46px; display: flex; align-items: center; gap: 9px; padding: 0 18px; background: #1b2a31; }
+  .frame .bar i { width: 13px; height: 13px; border-radius: 50%; background: #3b4d54; display: block; }
+  .frame .bar span { margin-left: 18px; font-size: 21px; color: var(--ink2); background: #0f181c; border-radius: 8px; padding: 5px 16px; }
+  .frame .shot { position: absolute; left: 0; top: 46px; width: 100%; height: calc(100% - 46px); overflow: hidden; }
+  .frame img { position: absolute; left: 0; width: 100%; }
+
+  /* scene 4: end card */
+  .s4 .mark { position: absolute; left: 72px; top: 300px; width: 110px; height: 110px; }
+  .s4 h2 { position: absolute; left: 72px; right: 72px; top: 440px; margin: 0; font: 700 132px/.9 'Barlow Condensed'; letter-spacing: -.01em; }
+  .stats { position: absolute; left: 72px; right: 72px; top: 740px; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--rule); }
+  .stats div { padding: 26px 0 0; }
+  .stats b { display: block; font: 700 84px/1 'Barlow Condensed'; color: var(--flag); }
+  .stats span { display: block; margin-top: 8px; font: 500 28px/1.2 Barlow; color: var(--ink2); }
+  .url { position: absolute; left: 72px; right: 72px; top: 1030px; padding: 26px 32px; border: 3px solid var(--ink); outline: 1px solid var(--rule); outline-offset: 9px; font-size: 46px; }
+  .url .f { margin-right: 18px; }
+  .foot { position: absolute; left: 76px; bottom: 58px; font: 500 28px/1.2 Barlow; color: var(--ink3); }
+
+  /* still: command poster */
+  .still-cmd h2 { position: absolute; left: 72px; right: 72px; top: 150px; margin: 0; font: 700 112px/.92 'Barlow Condensed'; letter-spacing: -.01em; }
+  .still-cmd .sheet { top: 410px; }
+  .still-cmd .tag { position: absolute; left: 72px; right: 72px; bottom: 60px; display: flex; justify-content: space-between; align-items: end; border-top: 1px solid var(--rule); padding-top: 26px; }
+  .still-cmd .tag div { font: 500 30px/1.3 Barlow; color: var(--ink2); }
+  .still-cmd .tag div b { color: var(--ink); font-weight: 600; }
+  .still-cmd .tag .mono { font-size: 34px; color: var(--ink); }
+</style>
+</head>
+<body>
+<svg class="contours" viewBox="0 0 520 340" fill="none" stroke="#e2a56f" stroke-opacity=".3" stroke-width="1"><path d="M380 170c0-40 40-70 80-60s60 60 30 90-110 10-110-30z"/><path d="M340 170c-6-70 60-110 120-100s90 80 50 130-164 40-170-30z"/><path d="M300 175c-12-100 80-150 160-140s125 110 70 170-218 70-230-30z"/><path d="M258 182c-18-128 98-188 200-178s162 140 92 214-274 92-292-36z"/><path d="M214 190c-24-156 118-226 240-216s200 170 112 258-328 114-352-42z"/><path d="M170 200c-30-184 136-264 280-252s236 200 132 300-382 136-412-48z"/></svg>
+<svg class="contours b" viewBox="0 0 520 340" fill="none" stroke="#7db6e2" stroke-opacity=".25" stroke-width="1"><path d="M380 170c0-40 40-70 80-60s60 60 30 90-110 10-110-30z"/><path d="M340 170c-6-70 60-110 120-100s90 80 50 130-164 40-170-30z"/><path d="M300 175c-12-100 80-150 160-140s125 110 70 170-218 70-230-30z"/><path d="M258 182c-18-128 98-188 200-178s162 140 92 214-274 92-292-36z"/><path d="M214 190c-24-156 118-226 240-216s200 170 112 258-328 114-352-42z"/></svg>
+
+<div class="layer s1"><div class="flagwall mono"></div><h1>GDAL has <span class="n">2,681</span> options.</h1><p>Nobody remembers them all.</p></div>
+
+<div class="layer s2">
+  <h2>So we made every one of them readable.</h2>
+  <div class="sheet"><div class="raw mono"></div><div class="rows"></div></div>
+</div>
+
+<div class="layer s3">
+  <h2>Pick a tool. Fill in a form. <em>Copy the command.</em></h2>
+  <div class="frame"><div class="bar"><i></i><i></i><i></i><span>capitalcoders.ca/gdal</span></div><div class="shot"><img src="ui-portrait.png" alt=""></div></div>
+</div>
+
+<div class="layer s4">
+  <svg class="mark" viewBox="0 0 32 32" fill="none" stroke="#e2a56f" stroke-width="1.6" stroke-linecap="round"><path d="M4 22c4-6 8-2 12-8s9-4 12-8"/><path d="M4 27c5-5 9-1 13-6s8-3 11-6"/><path d="M4 17c3-5 7-3 10-8s7-4 10-5"/></svg>
+  <h2>GDAL Command Studio</h2>
+  <div class="stats"><div><b>148</b><span>GDAL &amp; OGR tools</span></div><div><b>476</b><span>tested examples</span></div><div><b>Free</b><span>and open source</span></div></div>
+  <div class="url mono"><span class="f">→</span>capitalcoders.ca/gdal</div>
+  <div class="foot">Built by Capital Coders, Ottawa</div>
+</div>
+
+<div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="#e2a56f" stroke-width="1.8" stroke-linecap="round"><path d="M4 22c4-6 8-2 12-8s9-4 12-8"/><path d="M4 27c5-5 9-1 13-6s8-3 11-6"/><path d="M4 17c3-5 7-3 10-8s7-4 10-5"/></svg><span>GDAL <b>Command Studio</b></span></div>
+
+<script>
+const q = new URLSearchParams(location.search);
+const T = parseFloat(q.get('t') || '0');
+const STILL = q.get('still');
+const $ = (s) => document.querySelector(s);
+
+const FLAGS = '-where -s_coord_epoch -tile_index -minsize -bands -xml -cwhere -max_pixel_size -update -projwin -mask -nomask -wgs84 -valonly -nosrcalpha -sds -separate -noextent -scale -recursive -tileIndex -ovr -overlap -tap -a_srs -dstalpha --tilesize -srcalpha -exact_color_entry -rpc -sql -a_offset -igor -explodecollections -segmentize -dialect -maxdist -zfield -clipsrclayer -ds_transaction -geom -alpha -forceNullable -vrtnodata -wrapdateline -addalpha -clipsrcwhere -cblend -nearest_color_entry -t_coord_epoch -csql -noxmp -mdd -projwin_srs -setci -crop_to_cutline -clipdst -near -checksum -stats -noct -spat -novshift -mRes -tps -nogeomtype --webp-lossless --xyz -wkt_format -nomd -fieldmap -t_srs -r -tr -te -te_srs -co -lco -dsco -oo -wo -wm -multi -ot -of -nln -nlt -select -dstnodata -srcnodata -cutline -overwrite -append -makevalid -simplify -dim -gt -preserve_fid -unsetFid'.split(' ');
+
+// seeded shuffle so every frame draws the same wall
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const wall = $('.flagwall');
+for (let r = 0; r < 26; r++) {
+  const d = document.createElement('div');
+  let s = '';
+  while (s.length < 140) s += FLAGS[Math.floor(rnd() * FLAGS.length)] + '   ';
+  d.textContent = s;
+  d.style.top = `${r * 54 - 20}px`;
+  d.dataset.speed = (rnd() * 40 + 25) * (r % 2 ? -1 : 1);
+  wall.append(d);
+}
+
+const CMD = [
+  ['<span class="p">gdalwarp</span>', 'the tool: reproject, resample &amp; clip'],
+  ['<span class="f">-t_srs</span> <span class="v">EPSG:3857</span>', 'into web-map coordinates'],
+  ['<span class="f">-r</span> <span class="v">bilinear</span>', 'smooth the pixels as they move'],
+  ['<span class="f">-cutline</span> <span class="v">park.gpkg</span>', 'clip to this boundary'],
+  ['<span class="f">-crop_to_cutline</span>', 'and shrink the file to fit'],
+  ['<span class="f">-co</span> <span class="v">COMPRESS=DEFLATE</span>', 'compress it, losslessly'],
+  ['<span class="i">dem.tif</span>', 'read this'],
+  ['<span class="o">park_3857.tif</span>', 'write this'],
+];
+const RAW = 'gdalwarp -t_srs EPSG:3857 -r bilinear -cutline park.gpkg -crop_to_cutline -co COMPRESS=DEFLATE dem.tif park_3857.tif';
+$('.rows').innerHTML = CMD.map(([c, e]) => `<div class="row"><code class="mono">${c}</code><span class="ex">${e}</span></div>`).join('');
+
+// helpers
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (x) => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+const inOut = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const span = (t, a, b) => clamp((t - a) / (b - a));
+function show(el, o, dy = 0) { el.style.opacity = o; el.style.transform = `translateY(${dy}px)`; }
+// scene visibility with crossfades
+function scene(el, t, a, b, fade = .35) { const o = Math.min(span(t, a, a + fade), 1 - span(t, b - fade, b)); el.style.opacity = o; el.style.visibility = o > 0 ? 'visible' : 'hidden'; return o; }
+
+function render(t) {
+  // Scene 1: 0 – 3.1
+  scene($('.s1'), t, -1, 3.1);
+  for (const d of wall.children) d.style.transform = `translateX(${(t * d.dataset.speed) % 300}px)`;
+  wall.style.opacity = 0.22 + 0.1 * ease(span(t, 0, 1.5));
+  show($('.s1 h1'), ease(span(t, .15, .75)), 30 * (1 - ease(span(t, .15, .75))));
+  show($('.s1 p'), ease(span(t, 1.2, 1.7)), 20 * (1 - ease(span(t, 1.2, 1.7))));
+
+  // Scene 2: 2.9 – 9.4
+  scene($('.s2'), t, 2.9, 9.4);
+  show($('.s2 h2'), ease(span(t, 3.0, 3.5)), 24 * (1 - ease(span(t, 3.0, 3.5))));
+  // the command box arrives with its headline, after the opening headline has gone
+  $('.sheet').style.opacity = ease(span(t, 3.15, 3.55));
+  $('.sheet').style.transform = `translateY(${20 * (1 - ease(span(t, 3.15, 3.55)))}px)`;
+  const typed = Math.round(RAW.length * span(t, 3.4, 5.0));
+  const raw = $('.raw');
+  raw.innerHTML = RAW.slice(0, typed).replace(/&/g, '&amp;') + (t < 5.4 && Math.floor(t * 3) % 2 === 0 ? '<i class="caret"></i>' : '');
+  const swap = ease(span(t, 5.3, 5.7));
+  raw.style.opacity = 1 - swap;
+  $('.rows').style.opacity = swap;
+  const full = $('.rows').offsetHeight + 60;
+  $('.sheet').style.height = `${215 + (full - 215) * inOut(span(t, 5.2, 5.75))}px`;
+  [...document.querySelectorAll('.row')].forEach((row, i) => {
+    const a = 5.6 + i * 0.42;
+    row.querySelector('.ex').style.opacity = ease(span(t, a, a + .35));
+    row.querySelector('.ex').style.transform = `translateX(${16 * (1 - ease(span(t, a, a + .35)))}px)`;
+  });
+
+  // Scene 3: 9.2 – 13.2
+  scene($('.s3'), t, 9.2, 13.2);
+  show($('.s3 h2'), ease(span(t, 9.3, 9.8)), 24 * (1 - ease(span(t, 9.3, 9.8))));
+  const fr = $('.frame');
+  const up = ease(span(t, 9.4, 10.1));
+  fr.style.transform = `translateY(${120 * (1 - up)}px)`;
+  fr.style.opacity = up;
+  // pan the screenshot from the title down to the command sheet
+  const img = $('.frame img');
+  const maxPan = (img.naturalHeight / img.naturalWidth) * 960 - 834;
+  img.style.top = `${-maxPan * inOut(span(t, 10.2, 12.6))}px`;
+
+  // Scene 4: 13.0 – end
+  scene($('.s4'), t, 13.0, 99);
+  show($('.s4 .mark'), ease(span(t, 13.1, 13.6)), 20 * (1 - ease(span(t, 13.1, 13.6))));
+  show($('.s4 h2'), ease(span(t, 13.25, 13.8)), 28 * (1 - ease(span(t, 13.25, 13.8))));
+  [...document.querySelectorAll('.stats div')].forEach((d, i) => show(d, ease(span(t, 13.7 + i * .18, 14.2 + i * .18)), 18 * (1 - ease(span(t, 13.7 + i * .18, 14.2 + i * .18)))));
+  show($('.url'), ease(span(t, 14.4, 14.9)), 18 * (1 - ease(span(t, 14.4, 14.9))));
+  show($('.foot'), ease(span(t, 14.7, 15.2)));
+  $('.brand').style.opacity = 1 - ease(span(t, 12.9, 13.3)) + ease(span(t, 99, 100));
+}
+
+const imgReady = new Promise((r) => { const i = $('.frame img'); i.complete ? r() : (i.onload = r); });
+Promise.all([document.fonts.ready, imgReady]).then(() => {
+if (STILL === 'command') {
+    // poster: the explained command + where to get it
+    document.body.className = 'still-cmd';
+    for (const s of ['.s1', '.s3', '.s4']) $(s).style.display = 'none';
+    $('.s2 h2').textContent = 'Build GDAL commands you can read.';
+    render(9.0);
+    $('.s2').style.opacity = 1;
+    $('.s2').insertAdjacentHTML('beforeend', '<div class="tag"><div><b>148 GDAL &amp; OGR tools · 476 tested examples</b><br>Free and open source</div><div class="mono">capitalcoders.ca/gdal</div></div>');
+  } else if (STILL === 'ui') {
+    for (const s of ['.s1', '.s2', '.s4']) $(s).style.display = 'none';
+    render(12.0);
+    $('.s3').style.opacity = 1;
+  } else {
+    render(T);
+  }
+});
+document.fonts.ready.then(() => document.body.setAttribute('data-ready', '1'));
+</script>
+</body>
+</html>
