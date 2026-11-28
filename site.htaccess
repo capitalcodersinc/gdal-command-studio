@@ -1,0 +1,38 @@
+# GDAL Command Studio is a static site. These rules suit cPanel / Apache hosting.
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+DirectorySlash On
+# Change /gdal/ if the site lives somewhere else.
+ErrorDocument 404 /gdal/404.html
+
+# Never execute anything in here (catalog files and scripts are data, not programs).
+<IfModule mime_module>
+  RemoveHandler .py .pl .cgi .php .phtml
+  AddType application/json .json
+  AddType text/javascript .js .mjs
+  AddType image/svg+xml .svg
+  AddType application/manifest+json .webmanifest
+</IfModule>
+
+# Repo-only folders aren't needed by the site.
+RedirectMatch 404 ^/(.*/)?(scripts|tests|\.git)(/|$)
+
+<IfModule mod_deflate.c>
+  <FilesMatch "\.(html|css|js|json|svg|xml|txt|webmanifest)$">
+    SetOutputFilter DEFLATE
+  </FilesMatch>
+</IfModule>
+
+# Code and data change together on every deploy, so browsers re-check them each visit
+# (a cheap 304 when unchanged). Images can be cached for a day.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|xml|txt|js|css|json|webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(png|svg)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

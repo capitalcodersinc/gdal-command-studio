@@ -1,34 +1,25 @@
-# GDAL Command Studio is a static site. These rules suit cPanel / Apache hosting.
+# Deploy shim for capitalcoders.ca, where PhpStorm uploads this whole folder to public_html/gdal/.
+# The real site is the built site/ folder; this serves it at /gdal/ and hides everything else.
+# (Hosting site/ directly? You don't need this file: site/.htaccess has the site's own rules.)
 
 Options -Indexes -MultiViews
-DirectoryIndex index.html
-# Change /gdal/ if the site lives somewhere else.
-ErrorDocument 404 /gdal/404.html
+DirectorySlash Off
 
-# Never execute anything in here (catalog files and scripts are data, not programs).
-<IfModule mime_module>
-  RemoveHandler .py .pl .cgi .php .phtml
-  AddType application/json .json
-  AddType text/javascript .js .mjs
-  AddType image/svg+xml .svg
-  AddType application/manifest+json .webmanifest
-</IfModule>
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /gdal/
 
-# Repo-only folders aren't needed by the site.
-RedirectMatch 404 ^/(.*/)?(scripts|tests|\.git)(/|$)
+  # Old or direct /gdal/site/... links → the clean address (one copy of each page for search engines)
+  RewriteCond %{ENV:REDIRECT_STATUS} ^$
+  RewriteCond %{THE_REQUEST} \s/gdal/site/(\S*)\s
+  RewriteRule ^ /gdal/%1 [R=301,L,NE]
 
-<IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml
-</IfModule>
+  # Folders without a trailing slash → with one (gdal/gdalwarp → gdal/gdalwarp/)
+  RewriteCond %{REQUEST_URI} !^/gdal/site/
+  RewriteCond %{DOCUMENT_ROOT}/gdal/site/$1 -d
+  RewriteRule ^(.+[^/])$ /gdal/$1/ [R=301,L]
 
-# Catalog JSON is large; let browsers keep it but check for updates.
-<IfModule mod_headers.c>
-  <FilesMatch "\.(json|js|css|svg|png|webmanifest)$">
-    Header set Cache-Control "public, max-age=3600, must-revalidate"
-  </FilesMatch>
-  <FilesMatch "\.(html|xml|txt)$">
-    Header set Cache-Control "no-cache"
-  </FilesMatch>
-  Header set X-Content-Type-Options "nosniff"
-  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  # Everything else is served from site/
+  RewriteCond %{REQUEST_URI} !^/gdal/site/
+  RewriteRule ^(.*)$ site/$1 [L]
 </IfModule>

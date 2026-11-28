@@ -1,0 +1,750 @@
+{
+ "": {
+  "hash": "bdac257cd547f53b",
+  "date": "2026-11-28"
+ },
+ "gdalinfo": {
+  "hash": "68c47ca6528430ec",
+  "date": "2026-11-28"
+ },
+ "ogrinfo": {
+  "hash": "903f544f587e214d",
+  "date": "2026-11-28"
+ },
+ "gdalsrsinfo": {
+  "hash": "6e2fe94357d088ee",
+  "date": "2026-11-28"
+ },
+ "gdallocationinfo": {
+  "hash": "39832cb0d43de1be",
+  "date": "2026-11-28"
+ },
+ "gdaltransform": {
+  "hash": "6bcc457b4dbe0ddb",
+  "date": "2026-11-28"
+ },
+ "gdal_translate": {
+  "hash": "31eb2fba2e775834",
+  "date": "2026-11-28"
+ },
+ "gdalwarp": {
+  "hash": "75d3d4e8f999f96c",
+  "date": "2026-11-28"
+ },
+ "gdal_edit.py": {
+  "hash": "7759495304f4094f",
+  "date": "2026-11-28"
+ },
+ "gdal_create": {
+  "hash": "59aa9089fd70e765",
+  "date": "2026-11-28"
+ },
+ "gdalbuildvrt": {
+  "hash": "aff0f8aeb6da4132",
+  "date": "2026-11-28"
+ },
+ "gdal_merge.py": {
+  "hash": "653873a4b4ca3ab2",
+  "date": "2026-11-28"
+ },
+ "gdaladdo": {
+  "hash": "bfcdd3145d896d34",
+  "date": "2026-11-28"
+ },
+ "gdaltindex": {
+  "hash": "e2652f6e2e4cc930",
+  "date": "2026-11-28"
+ },
+ "gdal_retile.py": {
+  "hash": "220070a3c061804c",
+  "date": "2026-11-28"
+ },
+ "gdaldem": {
+  "hash": "d3121aa1c3a4ea8b",
+  "date": "2026-11-28"
+ },
+ "gdal_contour": {
+  "hash": "61e5201f65a4ceb2",
+  "date": "2026-11-28"
+ },
+ "gdal_viewshed": {
+  "hash": "4fd7951325ae0840",
+  "date": "2026-11-28"
+ },
+ "gdal_fillnodata.py": {
+  "hash": "c13f13fa4559e30b",
+  "date": "2026-11-28"
+ },
+ "gdal_calc.py": {
+  "hash": "fb5b70343f8e5f2a",
+  "date": "2026-11-28"
+ },
+ "gdal_rasterize": {
+  "hash": "383fa52931c60783",
+  "date": "2026-11-28"
+ },
+ "gdal_polygonize.py": {
+  "hash": "7345fc642cb9b0a6",
+  "date": "2026-11-28"
+ },
+ "gdal_proximity.py": {
+  "hash": "8666cb70b641ff3c",
+  "date": "2026-11-28"
+ },
+ "gdal_sieve.py": {
+  "hash": "bd9773c5ef37c614",
+  "date": "2026-11-28"
+ },
+ "gdal_grid": {
+  "hash": "aa2d709c5114cb75",
+  "date": "2026-11-28"
+ },
+ "nearblack": {
+  "hash": "6f215f72a870a2e0",
+  "date": "2026-11-28"
+ },
+ "gdal_footprint": {
+  "hash": "e2ae87af097b77be",
+  "date": "2026-11-28"
+ },
+ "gdal2tiles.py": {
+  "hash": "679f4157ab76476b",
+  "date": "2026-11-28"
+ },
+ "ogr2ogr": {
+  "hash": "fe2dab061b5c4326",
+  "date": "2026-11-28"
+ },
+ "ogrmerge.py": {
+  "hash": "87843ce297ddb311",
+  "date": "2026-11-28"
+ },
+ "ogrtindex": {
+  "hash": "03026383791c6760",
+  "date": "2026-11-28"
+ },
+ "ogr_layer_algebra.py": {
+  "hash": "31e25ce4114fe7db",
+  "date": "2026-11-28"
+ },
+ "ogrlineref": {
+  "hash": "967bc4303775e6a2",
+  "date": "2026-11-28"
+ },
+ "gdal-dataset-check": {
+  "hash": "2e59ba242f5d7fed",
+  "date": "2026-11-28"
+ },
+ "gdal-dataset-copy": {
+  "hash": "1a3b92cdf490d302",
+  "date": "2026-11-28"
+ },
+ "gdal-dataset-delete": {
+  "hash": "170fa354150aa4cf",
+  "date": "2026-11-28"
+ },
+ "gdal-dataset-identify": {
+  "hash": "014575b0265a111b",
+  "date": "2026-11-28"
+ },
+ "gdal-dataset-rename": {
+  "hash": "d1fd1a8dbd929a83",
+  "date": "2026-11-28"
+ },
+ "gdal-driver-cog-validate": {
+  "hash": "fb7d56773f821284",
+  "date": "2026-11-28"
+ },
+ "gdal-driver-gpkg-repack": {
+  "hash": "12d8dc4dc028d48f",
+  "date": "2026-11-28"
+ },
+ "gdal-driver-gpkg-validate": {
+  "hash": "a2154a90b7ba03c2",
+  "date": "2026-11-28"
+ },
+ "gdal-driver-gti-create": {
+  "hash": "4c9053d5e51e5390",
+  "date": "2026-11-28"
+ },
+ "gdal-driver-openfilegdb-repack": {
+  "hash": "72f04ef0bd0a8397",
+  "date": "2026-11-28"
+ },
+ "gdal-driver-parquet-create-metadata-file": {
+  "hash": "689f95492a6ca8ac",
+  "date": "2026-11-28"
+ },
+ "gdal-driver-pdf-list-layers": {
+  "hash": "8535018540d0c889",
+  "date": "2026-11-28"
+ },
+ "gdal-driver-rpftoc-create": {
+  "hash": "8a44e8ed1c6629ac",
+  "date": "2026-11-28"
+ },
+ "gdal-mdim-convert": {
+  "hash": "76554954595bdc3d",
+  "date": "2026-11-28"
+ },
+ "gdal-mdim-info": {
+  "hash": "1abf180f2945a10c",
+  "date": "2026-11-28"
+ },
+ "gdal-mdim-mosaic": {
+  "hash": "c105768424fa35e0",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-as-features": {
+  "hash": "cc52df6f6c3b1d63",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-aspect": {
+  "hash": "331e736185902286",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-blend": {
+  "hash": "15b70898dcb11bf7",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-calc": {
+  "hash": "6bfdf22e5cf131e6",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-clean-collar": {
+  "hash": "371f9aaa15ae7e9b",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-clip": {
+  "hash": "86f56b4502afc2d3",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-color-map": {
+  "hash": "14bdf0b1f9675d79",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-compare": {
+  "hash": "01398b9d0e49dec5",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-contour": {
+  "hash": "3c0d5de484a08c37",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-convert": {
+  "hash": "8cd38812ea2df3e0",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-create": {
+  "hash": "abafaac5c7f93673",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-edit": {
+  "hash": "be19443e2b913a10",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-fill-nodata": {
+  "hash": "31bb38c18c6a6b02",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-footprint": {
+  "hash": "31f836f6c9a83c6b",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-hillshade": {
+  "hash": "5305abbc09911440",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-index": {
+  "hash": "b5ee6530f61b5ec8",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-info": {
+  "hash": "5f74ff45e3b511fe",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-mosaic": {
+  "hash": "8f2bef601aca9a73",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-neighbors": {
+  "hash": "ca2ba0fd754fdd4b",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-nodata-to-alpha": {
+  "hash": "473b4c490537057e",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-overview-add": {
+  "hash": "26895c15a76ce036",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-overview-delete": {
+  "hash": "14e195e723a15f16",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-overview-refresh": {
+  "hash": "9c9a35ac107ace48",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-pansharpen": {
+  "hash": "63c5a3d147afdf19",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-pixel-info": {
+  "hash": "4e4f866479e968f2",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-polygonize": {
+  "hash": "0bebd4903f5be1a6",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-proximity": {
+  "hash": "dd51bb4694591d30",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-reclassify": {
+  "hash": "ebcbfff0b1116835",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-reproject": {
+  "hash": "b2f54626340ddc01",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-resize": {
+  "hash": "7493e3ef06670f07",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-rgb-to-palette": {
+  "hash": "1122522c8f85ede9",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-roughness": {
+  "hash": "51a48582410a678c",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-scale": {
+  "hash": "f7e0edc040d74401",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-select": {
+  "hash": "b823dc6c8bae46a3",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-set-type": {
+  "hash": "eca18941f2bccac7",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-sieve": {
+  "hash": "d5316c6cf7a91e35",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-slope": {
+  "hash": "0e1726c21fdbfa6e",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-stack": {
+  "hash": "5a449273669bdf9d",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-tile": {
+  "hash": "33784a188abd4a36",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-tpi": {
+  "hash": "68907e41c9f75d69",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-tri": {
+  "hash": "ac101d1d91ffc53e",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-unscale": {
+  "hash": "9a4494bd5f7ab983",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-update": {
+  "hash": "48fc7eb6cee55633",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-viewshed": {
+  "hash": "6c3dbe4f58e5777f",
+  "date": "2026-11-28"
+ },
+ "gdal-raster-zonal-stats": {
+  "hash": "0ce551163a778b5b",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-buffer": {
+  "hash": "6503e46e12ad84ed",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-check-coverage": {
+  "hash": "7d1ab0c92ae72358",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-check-geometry": {
+  "hash": "ee8425f3854e7c6d",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-clean-coverage": {
+  "hash": "f87fdc9b8ee9f1d9",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-clip": {
+  "hash": "3a4a7d3b28e0cfac",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-combine": {
+  "hash": "7bddb6c494150c7c",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-concat": {
+  "hash": "369a549a7fdd5722",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-concave-hull": {
+  "hash": "c8945ea60cd1526e",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-convert": {
+  "hash": "a92a54781c943569",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-convex-hull": {
+  "hash": "b4bfedde98cf6b98",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-create": {
+  "hash": "3eb5e942ba893258",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-dissolve": {
+  "hash": "0271b8f578511e09",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-edit": {
+  "hash": "cf0cb72a6ff78a62",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-explode-collections": {
+  "hash": "d389ea3865b8f930",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-export-schema": {
+  "hash": "9028555c49c69990",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-filter": {
+  "hash": "d2a98844b6fb4230",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-grid-average": {
+  "hash": "3d4353055d301ece",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-grid-average-distance": {
+  "hash": "ac9b41cb6d509b42",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-grid-average-distance-points": {
+  "hash": "408513ddac8893ee",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-grid-count": {
+  "hash": "31954e023ca9a790",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-grid-invdist": {
+  "hash": "aa6eef26d5656365",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-grid-invdistnn": {
+  "hash": "7057160fa887ccaa",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-grid-linear": {
+  "hash": "df009b72a6c783a0",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-grid-maximum": {
+  "hash": "61de5910600cef84",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-grid-minimum": {
+  "hash": "027574e7570c44a6",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-grid-nearest": {
+  "hash": "dcba5683a5458838",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-grid-range": {
+  "hash": "0a2d8dc01f26b470",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-index": {
+  "hash": "88404277ba7c6bb5",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-info": {
+  "hash": "a9767c740994b509",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-layer-algebra": {
+  "hash": "fc0774469112f868",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-make-point": {
+  "hash": "b2f76bece3dfb217",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-make-valid": {
+  "hash": "76726972789f6813",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-partition": {
+  "hash": "3d4121a2f02ae721",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-rasterize": {
+  "hash": "68d87a35e982d494",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-rename-layer": {
+  "hash": "3d357b5d4a4c07ff",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-reproject": {
+  "hash": "86aa6c80600e6310",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-segmentize": {
+  "hash": "fe945d0e85aaf2a9",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-select": {
+  "hash": "a3eb1416fc43a5d7",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-set-field-type": {
+  "hash": "557183d62ac2f695",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-set-geom-type": {
+  "hash": "c043ebb1b5feba7c",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-simplify": {
+  "hash": "95156785c37c86dc",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-simplify-coverage": {
+  "hash": "cb97f68e0bc450e8",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-sort": {
+  "hash": "81ced882d923894b",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-sql": {
+  "hash": "d50649075405a296",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-swap-xy": {
+  "hash": "c3121329a1cfb912",
+  "date": "2026-11-28"
+ },
+ "gdal-vector-update": {
+  "hash": "19dd7fba8b4378f0",
+  "date": "2026-11-28"
+ },
+ "gdal-vsi-copy": {
+  "hash": "d8e3102f686297d3",
+  "date": "2026-11-28"
+ },
+ "gdal-vsi-delete": {
+  "hash": "300425731714a7fd",
+  "date": "2026-11-28"
+ },
+ "gdal-vsi-list": {
+  "hash": "2a83fc870041fe16",
+  "date": "2026-11-28"
+ },
+ "gdal-vsi-move": {
+  "hash": "bca068655d701f69",
+  "date": "2026-11-28"
+ },
+ "gdal-vsi-sozip-create": {
+  "hash": "d69d9b34a790cc7e",
+  "date": "2026-11-28"
+ },
+ "gdal-vsi-sozip-list": {
+  "hash": "8b5c7910014d19a8",
+  "date": "2026-11-28"
+ },
+ "gdal-vsi-sozip-optimize": {
+  "hash": "6bfee22639730f8c",
+  "date": "2026-11-28"
+ },
+ "gdal-vsi-sozip-validate": {
+  "hash": "d1a918d1c52d853f",
+  "date": "2026-11-28"
+ },
+ "gdal-vsi-sync": {
+  "hash": "56e729ddee18d4c9",
+  "date": "2026-11-28"
+ },
+ "how-to/see-a-rasters-size-crs-and-statistics": {
+  "hash": "f724d6827f84880f",
+  "date": "2026-11-28"
+ },
+ "how-to/list-the-layers-and-fields-in-vector-data": {
+  "hash": "59fdbc719425a3c3",
+  "date": "2026-11-28"
+ },
+ "how-to/read-the-value-at-a-coordinate": {
+  "hash": "ae386e9e1eccc201",
+  "date": "2026-11-28"
+ },
+ "how-to/describe-a-coordinate-system": {
+  "hash": "ec66213e023708ed",
+  "date": "2026-11-28"
+ },
+ "how-to/inspect-a-geotiff-on-the-web-without-downloading-it": {
+  "hash": "6a7230106b8c27b2",
+  "date": "2026-11-28"
+ },
+ "how-to/make-a-cloud-optimized-geotiff": {
+  "hash": "bfbaeef9b04cbbec",
+  "date": "2026-11-28"
+ },
+ "how-to/shrink-a-geotiff-without-losing-data": {
+  "hash": "72022d35086b4776",
+  "date": "2026-11-28"
+ },
+ "how-to/turn-a-raster-into-a-png-preview": {
+  "hash": "12b0e22092c56c0c",
+  "date": "2026-11-28"
+ },
+ "how-to/convert-a-shapefile-to-geopackage": {
+  "hash": "559c4d218b7009a0",
+  "date": "2026-11-28"
+ },
+ "how-to/export-vector-data-as-geojson-for-the-web": {
+  "hash": "6e5072791d35f06a",
+  "date": "2026-11-28"
+ },
+ "how-to/turn-a-csv-of-coordinates-into-points": {
+  "hash": "7d62ff5d4911dee1",
+  "date": "2026-11-28"
+ },
+ "how-to/reproject-a-raster-for-a-web-map": {
+  "hash": "87b2ce11290ea4d1",
+  "date": "2026-11-28"
+ },
+ "how-to/reproject-to-utm-on-a-clean-10-m-grid": {
+  "hash": "65092609c6590f54",
+  "date": "2026-11-28"
+ },
+ "how-to/reproject-a-vector-layer": {
+  "hash": "02ca1e9e0c330348",
+  "date": "2026-11-28"
+ },
+ "how-to/label-a-raster-that-has-no-crs": {
+  "hash": "edc2214c3909fd4b",
+  "date": "2026-11-28"
+ },
+ "how-to/clip-a-raster-to-a-polygon": {
+  "hash": "c4f4e5943c255fb1",
+  "date": "2026-11-28"
+ },
+ "how-to/cut-a-rectangle-out-of-a-raster": {
+  "hash": "72b9db757e6c87e8",
+  "date": "2026-11-28"
+ },
+ "how-to/keep-some-bands-and-reorder-them": {
+  "hash": "cc0dc175617de827",
+  "date": "2026-11-28"
+ },
+ "how-to/keep-only-features-that-match-a-condition": {
+  "hash": "bc0786b704a77800",
+  "date": "2026-11-28"
+ },
+ "how-to/clip-vector-data-to-a-bounding-box": {
+  "hash": "297104c6f57779e0",
+  "date": "2026-11-28"
+ },
+ "how-to/stitch-tiles-into-one-virtual-raster": {
+  "hash": "134f444b1b2f743e",
+  "date": "2026-11-28"
+ },
+ "how-to/merge-tiles-into-a-single-geotiff": {
+  "hash": "75c279521710a4a1",
+  "date": "2026-11-28"
+ },
+ "how-to/add-overviews-so-big-rasters-display-fast": {
+  "hash": "f491150c7b135320",
+  "date": "2026-11-28"
+ },
+ "how-to/shade-a-dem-to-show-relief": {
+  "hash": "6d552f2df63fd2aa",
+  "date": "2026-11-28"
+ },
+ "how-to/work-out-slope-in-degrees": {
+  "hash": "3d29483481635f0c",
+  "date": "2026-11-28"
+ },
+ "how-to/colour-a-dem-by-elevation": {
+  "hash": "00d62409c8161cac",
+  "date": "2026-11-28"
+ },
+ "how-to/draw-contour-lines-every-10-m": {
+  "hash": "947ef0c01e779b7e",
+  "date": "2026-11-28"
+ },
+ "how-to/calculate-ndvi-from-two-bands": {
+  "hash": "95e1318878770f61",
+  "date": "2026-11-28"
+ },
+ "how-to/turn-a-classified-raster-into-polygons": {
+  "hash": "5632ed184a22093f",
+  "date": "2026-11-28"
+ },
+ "how-to/burn-polygons-into-a-raster": {
+  "hash": "6b0d936131c7e650",
+  "date": "2026-11-28"
+ },
+ "how-to/fill-small-holes-in-a-dem": {
+  "hash": "2cf6f2a08ad93687",
+  "date": "2026-11-28"
+ },
+ "how-to/make-map-tiles-and-a-leaflet-viewer": {
+  "hash": "ba5fe5c413777819",
+  "date": "2026-11-28"
+ },
+ "how-to/reproject-a-raster": {
+  "hash": "85920f8438b16e4d",
+  "date": "2026-11-28"
+ },
+ "how-to/convert-vector-data": {
+  "hash": "eb1ea1a71296c5db",
+  "date": "2026-11-28"
+ },
+ "how-to/make-a-cog": {
+  "hash": "40f6a5c9c75ac26b",
+  "date": "2026-11-28"
+ },
+ "how-to/clip-a-raster-to-a-box": {
+  "hash": "aa2c7a418cab6d5c",
+  "date": "2026-11-28"
+ },
+ "how-to": {
+  "hash": "4e15fce62d5a0b79",
+  "date": "2026-11-28"
+ },
+ "tools": {
+  "hash": "21f31766c7fa5c9a",
+  "date": "2026-11-28"
+ }
+}

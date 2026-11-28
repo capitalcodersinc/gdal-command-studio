@@ -2,6 +2,7 @@
 
 Options -Indexes -MultiViews
 DirectoryIndex index.html
+DirectorySlash On
 # Change /gdal/ if the site lives somewhere else.
 ErrorDocument 404 /gdal/404.html
 
@@ -18,16 +19,19 @@ ErrorDocument 404 /gdal/404.html
 RedirectMatch 404 ^/(.*/)?(scripts|tests|\.git)(/|$)
 
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml
+  <FilesMatch "\.(html|css|js|json|svg|xml|txt|webmanifest)$">
+    SetOutputFilter DEFLATE
+  </FilesMatch>
 </IfModule>
 
-# Catalog JSON is large; let browsers keep it but check for updates.
+# Code and data change together on every deploy, so browsers re-check them each visit
+# (a cheap 304 when unchanged). Images can be cached for a day.
 <IfModule mod_headers.c>
-  <FilesMatch "\.(json|js|css|svg|png|webmanifest)$">
-    Header set Cache-Control "public, max-age=3600, must-revalidate"
-  </FilesMatch>
-  <FilesMatch "\.(html|xml|txt)$">
+  <FilesMatch "\.(html|xml|txt|js|css|json|webmanifest)$">
     Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(png|svg)$">
+    Header set Cache-Control "public, max-age=86400"
   </FilesMatch>
   Header set X-Content-Type-Options "nosniff"
   Header set Referrer-Policy "strict-origin-when-cross-origin"

@@ -8,9 +8,10 @@
 // and people without JavaScript see it; the app then takes over and adds the interactive form.
 // Run after changing anything in data/.
 
-import { readFile, writeFile, mkdir, rm, cp } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rm, readdir, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'site'); // the deployable folder: upload its contents
@@ -190,20 +191,44 @@ const crumbs = (items) => ({
 
 /* ---------- write pages ---------- */
 
+// A page's date only moves when its content changes (kept in scripts/page-dates.json),
+// so the sitemap's lastmod is honest and unchanged pages aren't re-uploaded.
+const DATES_FILE = path.join(ROOT, 'scripts', 'page-dates.json');
+let dates = {};
+try {
+  dates = JSON.parse(await readFile(DATES_FILE, 'utf8'));
+} catch {}
+const newDates = {};
 const written = [];
 async function write(rel, html, { sitemap = true, priority = '0.6' } = {}) {
-  const dir = path.join(OUT, rel);
-  await mkdir(dir, { recursive: true });
-  await writeFile(path.join(dir, 'index.html'), html);
-  if (sitemap) written.push({ rel, priority });
+  const hash = createHash('sha1').update(html).digest('hex').slice(0, 16);
+  const date = dates[rel]?.hash === hash ? dates[rel].date : TODAY;
+  newDates[rel] = { hash, date };
+  await put(path.join(OUT, rel, 'index.html'), html.replaceAll('__DATE__', date));
+  if (sitemap) written.push({ rel, priority, date });
 }
 
-// Fresh output folder with the static assets the pages use
-await rm(OUT, { recursive: true, force: true });
-await mkdir(OUT, { recursive: true });
-for (const f of ['assets', 'data', '.htaccess', 'manifest.webmanifest']) {
-  await cp(path.join(ROOT, f), path.join(OUT, f), { recursive: true });
+// Only files whose content changed are rewritten, and files no longer produced are removed,
+// so PhpStorm (or rsync) uploads just what changed.
+const produced = new Set();
+async function put(file, content) {
+  produced.add(file);
+  const buf = Buffer.isBuffer(content) ? content : Buffer.from(content);
+  try {
+    if (buf.equals(await readFile(file))) return;
+  } catch {}
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, buf);
 }
+async function copyTree(src, dst) {
+  if ((await stat(src)).isDirectory()) {
+    for (const e of await readdir(src)) await copyTree(path.join(src, e), path.join(dst, e));
+  } else await put(dst, await readFile(src));
+}
+await mkdir(OUT, { recursive: true });
+for (const f of ['assets', 'data', 'manifest.webmanifest']) await copyTree(path.join(ROOT, f), path.join(OUT, f));
+// the site's own Apache rules (the repo-root .htaccess is only a deploy shim)
+await put(path.join(OUT, '.htaccess'), await readFile(path.join(ROOT, 'site.htaccess')));
 
 // Home
 await write(
@@ -235,7 +260,7 @@ for (const tool of [...store.classic, ...store.modern]) {
     headline: `${prog}: ${tool.title}`,
     description: tool.summary,
     url: `${SITE}${rel}/`,
-    dateModified: TODAY,
+    dateModified: '__DATE__',
     inLanguage: 'en',
     isPartOf: { '@id': `${SITE}#website` },
     about: { '@type': 'SoftwareApplication', name: 'GDAL', url: 'https://gdal.org', applicationCategory: 'GIS software' },
@@ -318,7 +343,7 @@ await write(
 );
 
 // 404 (absolute base so it works at any depth)
-await writeFile(
+await put(
   path.join(OUT, '404.html'),
   page({
     rel: '',
@@ -332,12 +357,26 @@ await writeFile(
 
 // sitemap + robots
 const urls = written
-  .map(({ rel, priority }) => `  <url><loc>${esc(SITE + (rel ? `${rel}/` : ''))}</loc><lastmod>${TODAY}</lastmod><priority>${priority}</priority></url>`)
+  .map(({ rel, priority, date }) => `  <url><loc>${esc(SITE + (rel ? `${rel}/` : ''))}</loc><lastmod>${date}</lastmod><priority>${priority}</priority></url>`)
   .join('\n');
-await writeFile(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
-await writeFile(
+await put(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+await put(
   path.join(OUT, 'robots.txt'),
   `# Only used when this folder is the root of a site. On capitalcoders.ca add the Sitemap line to the root robots.txt.\nUser-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`,
 );
+
+await writeFile(DATES_FILE, `${JSON.stringify(newDates, null, 1)}\n`);
+
+// remove anything left from earlier builds
+async function prune(dir) {
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) {
+      await prune(p);
+      if (!(await readdir(p)).length) await rm(p, { recursive: true });
+    } else if (!produced.has(p)) await rm(p);
+  }
+}
+await prune(OUT);
 
 console.log(`Wrote site/ with ${written.length} pages + 404.html and sitemap.xml for ${SITE}`);
