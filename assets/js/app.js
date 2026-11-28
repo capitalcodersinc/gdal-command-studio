@@ -291,7 +291,7 @@ function renderHome() {
 
     <footer class="site-foot">
       <p>GDAL Command Studio is free and open source under the MIT licence. It isn't affiliated with the GDAL project or OSGeo. <a href="https://gdal.org" target="_blank" rel="noopener">GDAL</a> is the work of its many contributors.</p>
-      <p><a href="https://github.com/capitalcoders/gdal-command-studio" target="_blank" rel="noopener">Source and issues on GitHub</a> · <a href="https://github.com/capitalcoders/gdal-command-studio/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Improve an explanation</a></p>
+      <p><a href="https://github.com/capitalcodersinc/gdal-command-studio" target="_blank" rel="noopener">Source and issues on GitHub</a> · <a href="https://github.com/capitalcodersinc/gdal-command-studio/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Improve an explanation</a></p>
     </footer>`;
   renderDockEmpty();
 
