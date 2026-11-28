@@ -1,0 +1,424 @@
+{
+  "id": "gdal_contour",
+  "title": "Contour lines from a DEM",
+  "category": "terrain",
+  "summary": "Draws contour lines (or filled contour polygons) from an elevation raster into a vector file.",
+  "about": "gdal_contour traces lines of equal value through a raster - typically elevation contours from a DEM, but it works for any continuous surface such as temperature or rainfall. You choose the spacing with -i (every 10 m, say), exact levels with -fl, or an exponential scale with -e.\n\nThe result is a vector file (GeoPackage, Shapefile, GeoJSON…) whose features carry the level value in an attribute you name with -a. Add -p to get polygons between levels instead of lines, which is useful for coloured elevation bands. Modern equivalent: `gdal raster contour`.",
+  "docs": "https://gdal.org/programs/gdal_contour.html",
+  "modern": "gdal raster contour",
+  "since": null,
+  "python": false,
+  "positionals": [
+    {
+      "name": "src_filename",
+      "label": "Input raster",
+      "kind": "input",
+      "required": true,
+      "repeat": false,
+      "placeholder": "dem.tif",
+      "help": "The elevation (or other continuous) raster to contour."
+    },
+    {
+      "name": "dst_filename",
+      "label": "Output vector",
+      "kind": "output",
+      "required": true,
+      "repeat": false,
+      "placeholder": "contours.gpkg",
+      "help": "The vector file to write contours into. Format is guessed from the extension (.gpkg, .shp, .geojson) unless you set -of."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Contour levels",
+      "options": [
+        {
+          "flag": "-i",
+          "aliases": [],
+          "label": "Interval",
+          "help": "Draw a contour every N units, e.g. 10 for a line every 10 metres. You need one of -i, -fl or -e.",
+          "tip": "Pick an interval that gives a readable map: 5-20 m for hilly areas, 50-100 m for mountains.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "interval",
+              "type": "number",
+              "min": 0,
+              "placeholder": "10"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-e"
+          ],
+          "example": "-i 10"
+        },
+        {
+          "flag": "-off",
+          "aliases": [],
+          "label": "Interval offset",
+          "help": "Shift where the interval starts. With -i 10 -off 5 you get contours at 5, 15, 25…",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "offset",
+              "type": "number",
+              "placeholder": "0"
+            }
+          ],
+          "default": "0",
+          "conflicts": [],
+          "example": "-off 0"
+        },
+        {
+          "flag": "-fl",
+          "aliases": [],
+          "label": "Fixed level",
+          "help": "Draw contours only at these exact values. Add the option once per level, or list several values after one -fl.",
+          "tip": "Combine with -i to add specific extra levels (e.g. sea level 0) to a regular interval.",
+          "essential": true,
+          "repeat": true,
+          "args": [
+            {
+              "name": "level",
+              "type": "number",
+              "placeholder": "100"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-fl 0 -fl 100 -fl 500"
+        },
+        {
+          "flag": "-e",
+          "aliases": [],
+          "label": "Exponential base",
+          "help": "Draw contours on an exponential scale: at base^1, base^2, base^3… e.g. -e 10 gives 10, 100, 1000. Useful for data spanning several orders of magnitude.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "base",
+              "type": "number",
+              "min": 1,
+              "placeholder": "10"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-i"
+          ],
+          "example": "-e 10"
+        }
+      ]
+    },
+    {
+      "title": "Attributes & geometry",
+      "options": [
+        {
+          "flag": "-a",
+          "aliases": [],
+          "label": "Elevation attribute name",
+          "help": "Name of the field that stores each contour's value. Without it, lines carry no elevation attribute, so you almost always want this.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "name",
+              "type": "string",
+              "placeholder": "elev"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-a elev"
+        },
+        {
+          "flag": "-p",
+          "aliases": [],
+          "label": "Polygons instead of lines",
+          "help": "Create filled polygons covering the area between two levels, instead of lines. Pair with -amin/-amax to record each band's range.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-p"
+        },
+        {
+          "flag": "-amin",
+          "aliases": [],
+          "label": "Minimum attribute name",
+          "help": "For polygons (-p): name of the field holding the lower bound of each band.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "name",
+              "type": "string",
+              "placeholder": "elev_min"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-amin elev_min"
+        },
+        {
+          "flag": "-amax",
+          "aliases": [],
+          "label": "Maximum attribute name",
+          "help": "For polygons (-p): name of the field holding the upper bound of each band.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "name",
+              "type": "string",
+              "placeholder": "elev_max"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-amax elev_max"
+        },
+        {
+          "flag": "-3d",
+          "aliases": [],
+          "label": "3D geometries",
+          "help": "Write lines with a Z coordinate equal to their elevation, so they display at height in 3D viewers.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-3d"
+        },
+        {
+          "flag": "-nln",
+          "aliases": [],
+          "label": "Layer name",
+          "help": "Name of the layer created in the output file. Defaults to \"contour\".",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "name",
+              "type": "string",
+              "placeholder": "contour"
+            }
+          ],
+          "default": "contour",
+          "conflicts": [],
+          "example": "-nln contour"
+        }
+      ]
+    },
+    {
+      "title": "Input",
+      "options": [
+        {
+          "flag": "-b",
+          "aliases": [],
+          "label": "Input band",
+          "help": "Which band of the raster to contour.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "band",
+              "type": "bands",
+              "placeholder": "1"
+            }
+          ],
+          "default": "1",
+          "conflicts": [],
+          "example": "-b 1"
+        },
+        {
+          "flag": "-snodata",
+          "aliases": [],
+          "label": "Input nodata value",
+          "help": "Treat pixels with this value as empty, so no contours are drawn through them. Use when the file doesn't declare a nodata value itself.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "value",
+              "type": "number",
+              "placeholder": "-9999"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-snodata -9999"
+        },
+        {
+          "flag": "-inodata",
+          "aliases": [],
+          "label": "Ignore nodata",
+          "help": "Ignore the nodata value stored in the file and treat every pixel as valid.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-snodata"
+          ],
+          "example": "-inodata"
+        },
+        {
+          "flag": "-oo",
+          "aliases": [],
+          "label": "Open option",
+          "help": "A format-specific setting used when opening the input, e.g. how to read a CSV's coordinate columns. Add one per setting.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "open",
+              "placeholder": "NAME=VALUE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-oo NAME=VALUE"
+        }
+      ]
+    },
+    {
+      "title": "Output",
+      "options": [
+        {
+          "flag": "-of",
+          "aliases": [],
+          "label": "Output format",
+          "help": "Which vector format (OGR driver) to write. If left out, GDAL guesses from the output file extension.",
+          "tip": "GeoPackage (GPKG) is a safe modern default; use ESRI Shapefile only when another tool insists on it.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "vector",
+              "placeholder": "GPKG"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-of GPKG"
+        },
+        {
+          "flag": "-lco",
+          "aliases": [],
+          "label": "Layer creation option",
+          "help": "A format-specific setting for the output vector layer, e.g. the geometry column name or spatial index. Add one per setting.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "layer-creation",
+              "placeholder": "SPATIAL_INDEX=YES"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-lco SPATIAL_INDEX=YES"
+        },
+        {
+          "flag": "-dsco",
+          "aliases": [],
+          "label": "Dataset creation option",
+          "help": "A format-specific setting for the output vector file as a whole (rather than one layer). Add one per setting.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "creation",
+              "placeholder": "NAME=VALUE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-dsco NAME=VALUE"
+        },
+        {
+          "flag": "-co",
+          "aliases": [],
+          "label": "Creation option",
+          "help": "A format-specific setting for the output file. For vector formats, -dsco and -lco are usually what you want.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "creation",
+              "placeholder": "NAME=VALUE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-co NAME=VALUE"
+        },
+        {
+          "flag": "-gt",
+          "aliases": [],
+          "label": "Features per transaction",
+          "help": "How many features to write per database transaction. Bigger numbers are faster for GeoPackage/PostGIS; 'unlimited' writes everything in one transaction.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "n",
+              "type": "string",
+              "placeholder": "65536"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-gt unlimited"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "--quiet"
+          ],
+          "label": "Quiet",
+          "help": "Don't print the progress bar or routine messages. Handy in scripts and batch jobs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    }
+  ]
+}

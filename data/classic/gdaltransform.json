@@ -1,0 +1,359 @@
+{
+  "id": "gdaltransform",
+  "title": "Convert coordinates",
+  "category": "projection",
+  "summary": "Converts point coordinates between coordinate systems, or between pixel positions and map coordinates of a raster.",
+  "about": "gdaltransform reprojects individual points. It reads coordinates from standard input, one 'x y [z]' per line, and prints the converted coordinates. For example: echo \"-75.69 45.42\" | gdaltransform -s_srs EPSG:4326 -t_srs EPSG:32618. Given a raster file instead, it converts pixel/line positions to map coordinates (or back, with -i), using the file's georeferencing, GCPs or RPCs.\n\nIt does not change any files. To reproject a whole raster use gdalwarp; for vector files use ogr2ogr.",
+  "docs": "https://gdal.org/programs/gdaltransform.html",
+  "modern": null,
+  "since": null,
+  "python": false,
+  "positionals": [
+    {
+      "name": "srcfile",
+      "label": "Source raster",
+      "kind": "input",
+      "required": false,
+      "repeat": false,
+      "placeholder": "image.tif",
+      "help": "Optional raster whose georeferencing defines the source coordinates: input points are then pixel/line positions in this image."
+    },
+    {
+      "name": "dstfile",
+      "label": "Destination raster",
+      "kind": "input",
+      "required": false,
+      "repeat": false,
+      "placeholder": "other.tif",
+      "help": "Optional second raster: output points are then pixel/line positions in this image."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Coordinate systems",
+      "options": [
+        {
+          "flag": "-s_srs",
+          "aliases": [],
+          "label": "Source coordinate system",
+          "help": "The coordinate system of the input points.",
+          "tip": "With EPSG:4326 give longitude first, then latitude (e.g. -75.69 45.42).",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "label": "Coordinate system",
+              "placeholder": "EPSG:4326"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-s_srs EPSG:4326"
+        },
+        {
+          "flag": "-t_srs",
+          "aliases": [],
+          "label": "Target coordinate system",
+          "help": "The coordinate system to convert the points into.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "label": "Coordinate system",
+              "placeholder": "EPSG:4326"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-t_srs EPSG:32618"
+        },
+        {
+          "flag": "-ct",
+          "aliases": [],
+          "label": "Coordinate operation",
+          "help": "Forces a specific PROJ transformation pipeline instead of the one PROJ would choose. For experts needing a specific datum shift.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "pipeline",
+              "type": "string",
+              "label": "PROJ string",
+              "placeholder": "+proj=pipeline ..."
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-ct \"+proj=pipeline ...\""
+        },
+        {
+          "flag": "-s_coord_epoch",
+          "aliases": [],
+          "label": "Source coordinate epoch",
+          "help": "Date of the input coordinates as a decimal year, for dynamic datums such as ITRF.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "epoch",
+              "type": "number",
+              "label": "Decimal year",
+              "placeholder": "2021.3"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-s_coord_epoch 2021.3"
+        },
+        {
+          "flag": "-t_coord_epoch",
+          "aliases": [],
+          "label": "Target coordinate epoch",
+          "help": "Date of the output coordinates as a decimal year, for dynamic datums.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "epoch",
+              "type": "number",
+              "label": "Decimal year",
+              "placeholder": "2021.3"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-t_coord_epoch 2021.3"
+        },
+        {
+          "flag": "-i",
+          "aliases": [],
+          "label": "Inverse",
+          "help": "Converts in the opposite direction, e.g. from map coordinates to pixel/line positions of the source raster.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-i"
+        }
+      ]
+    },
+    {
+      "title": "Georeferencing method",
+      "options": [
+        {
+          "flag": "-gcp",
+          "aliases": [],
+          "label": "Ground control point",
+          "help": "Defines a ground control point tying a pixel/line position to a map position (easting, northing, optional elevation). Repeat for several; used instead of a raster's own georeferencing.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "pixel",
+              "type": "number",
+              "label": "Pixel (column)"
+            },
+            {
+              "name": "line",
+              "type": "number",
+              "label": "Line (row)"
+            },
+            {
+              "name": "easting",
+              "type": "number",
+              "label": "Easting / X"
+            },
+            {
+              "name": "northing",
+              "type": "number",
+              "label": "Northing / Y"
+            },
+            {
+              "name": "elevation",
+              "type": "number",
+              "label": "Elevation",
+              "optional": true
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-gcp 0 0 -75.7 45.4"
+        },
+        {
+          "flag": "-order",
+          "aliases": [],
+          "label": "Polynomial order",
+          "help": "Polynomial order used to fit GCPs (1 to 3). Default is chosen from the number of GCPs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "order",
+              "type": "enum",
+              "choices": [
+                "1",
+                "2",
+                "3"
+              ],
+              "choiceHelp": {
+                "1": "Affine fit; needs at least 3 GCPs.",
+                "2": "Second order; needs at least 6 GCPs.",
+                "3": "Third order; needs at least 10 GCPs."
+              }
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-tps"
+          ],
+          "example": "-order 1"
+        },
+        {
+          "flag": "-tps",
+          "aliases": [],
+          "label": "Thin plate spline",
+          "help": "Uses a thin plate spline through the GCPs, which passes exactly through every point.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-order",
+            "-rpc",
+            "-geoloc"
+          ],
+          "example": "-tps"
+        },
+        {
+          "flag": "-rpc",
+          "aliases": [],
+          "label": "Use RPCs",
+          "help": "Uses the raster's rational polynomial coefficients (from satellite imagery) to convert positions.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-tps",
+            "-geoloc"
+          ],
+          "example": "-rpc"
+        },
+        {
+          "flag": "-geoloc",
+          "aliases": [],
+          "label": "Use geolocation arrays",
+          "help": "Uses the raster's per-pixel geolocation arrays to convert positions.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-tps",
+            "-rpc"
+          ],
+          "example": "-geoloc"
+        },
+        {
+          "flag": "-to",
+          "aliases": [],
+          "label": "Transformer option",
+          "help": "Advanced transformer setting as NAME=VALUE, e.g. RPC_DEM=dem.tif to use terrain heights with RPCs. Repeat for several.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "string",
+              "label": "NAME=VALUE",
+              "placeholder": "RPC_DEM=dem.tif"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-to RPC_DEM=dem.tif"
+        }
+      ]
+    },
+    {
+      "title": "Input & output",
+      "options": [
+        {
+          "flag": "-output_xy",
+          "aliases": [],
+          "label": "Only X and Y",
+          "help": "Prints only the X and Y of each converted point, dropping Z.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-output_xy"
+        },
+        {
+          "flag": "-E",
+          "aliases": [],
+          "label": "Echo input",
+          "help": "Prints the input coordinates before the converted ones on each output line.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-E"
+        },
+        {
+          "flag": "-field_sep",
+          "aliases": [],
+          "label": "Field separator",
+          "help": "Character placed between values on each output line (default a space). Use , for CSV.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "sep",
+              "type": "string",
+              "label": "Separator",
+              "placeholder": ","
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-field_sep ,"
+        },
+        {
+          "flag": "-ignore_extra_input",
+          "aliases": [],
+          "label": "Ignore extra input",
+          "help": "Ignores extra text after the coordinates on each input line (by default it is copied to the output).",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-ignore_extra_input"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,592 @@
+{
+  "id": "gdal_rasterize",
+  "title": "Burn vectors into a raster",
+  "category": "raster",
+  "summary": "Converts vector features (points, lines, polygons) into raster pixels, burning in a fixed value or an attribute.",
+  "about": "gdal_rasterize 'burns' vector shapes into a raster grid. Each pixel covered by a feature gets a value - either a fixed number (-burn), the value of an attribute (-a), or the feature's Z height (-3d). Use it to make masks from polygons, class rasters from land-use maps, or to prepare inputs for gdal_proximity.py and raster maths.\n\nYou can write into an existing raster (it keeps its size and georeferencing) or create a new one, in which case you must give a resolution (-tr) or size (-ts); the extent defaults to the vector's bounds. Modern equivalent: `gdal vector rasterize`.",
+  "docs": "https://gdal.org/programs/gdal_rasterize.html",
+  "modern": "gdal vector rasterize",
+  "since": null,
+  "python": false,
+  "positionals": [
+    {
+      "name": "src_datasource",
+      "label": "Input vector",
+      "kind": "input",
+      "required": true,
+      "repeat": false,
+      "placeholder": "parcels.gpkg",
+      "help": "The vector data to burn: a Shapefile, GeoPackage, GeoJSON, PostGIS connection, etc."
+    },
+    {
+      "name": "dst_filename",
+      "label": "Output raster",
+      "kind": "output",
+      "required": true,
+      "repeat": false,
+      "placeholder": "parcels.tif",
+      "help": "The raster to burn into. If it exists, it is updated in place; otherwise a new one is created (then -tr or -ts is required)."
+    }
+  ],
+  "groups": [
+    {
+      "title": "What to burn",
+      "options": [
+        {
+          "flag": "-burn",
+          "aliases": [],
+          "label": "Burn value",
+          "help": "Fixed value written into every pixel a feature touches. Give one per output band (e.g. three for an RGB colour).",
+          "tip": "For a simple 0/1 mask: -burn 1 -init 0 -ot Byte.",
+          "essential": true,
+          "repeat": true,
+          "args": [
+            {
+              "name": "value",
+              "type": "number",
+              "placeholder": "1"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-a",
+            "-3d"
+          ],
+          "example": "-burn 1"
+        },
+        {
+          "flag": "-a",
+          "aliases": [],
+          "label": "Burn attribute",
+          "help": "Take each feature's burn value from this attribute field instead of a fixed number, e.g. a land-use code or population.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "field",
+              "type": "string",
+              "placeholder": "class_id"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-burn",
+            "-3d"
+          ],
+          "example": "-a class_id"
+        },
+        {
+          "flag": "-3d",
+          "aliases": [],
+          "label": "Burn Z values",
+          "help": "Use the features' Z (height) coordinates as burn values, interpolated along lines and polygons. Handy for turning 3D contours or breaklines into a surface.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-burn",
+            "-a"
+          ],
+          "example": "-3d"
+        },
+        {
+          "flag": "-add",
+          "aliases": [],
+          "label": "Add instead of replace",
+          "help": "Add the burn value to what is already in the pixel rather than overwriting it. Overlapping features then accumulate, e.g. to count overlaps.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-add"
+        },
+        {
+          "flag": "-i",
+          "aliases": [],
+          "label": "Invert",
+          "help": "Burn the value into pixels NOT covered by any feature. Useful to mask out everything outside your polygons.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-i"
+        },
+        {
+          "flag": "-at",
+          "aliases": [],
+          "label": "All touched",
+          "help": "Burn every pixel the shape touches, not just those whose centre is inside it. Thin lines and small polygons won't disappear.",
+          "tip": "Recommended for lines and small features; it slightly grows polygons by up to one pixel.",
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-at"
+        },
+        {
+          "flag": "-b",
+          "aliases": [],
+          "label": "Target band",
+          "help": "Which band(s) of an existing raster to burn into. Repeat for several bands.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "band",
+              "type": "bands",
+              "placeholder": "1"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-b 1"
+        },
+        {
+          "flag": "-init",
+          "aliases": [],
+          "label": "Initial value",
+          "help": "Fill new output bands with this value before burning. Give one per band, or one for all.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "value",
+              "type": "number",
+              "placeholder": "0"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-init 0"
+        }
+      ]
+    },
+    {
+      "title": "Feature selection",
+      "options": [
+        {
+          "flag": "-l",
+          "aliases": [],
+          "label": "Layer",
+          "help": "Which layer(s) of the input to burn. Repeat for several. Needed for multi-layer files like GeoPackage if you don't use -sql.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "layer",
+              "type": "string",
+              "placeholder": "parcels"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-sql"
+          ],
+          "example": "-l parcels"
+        },
+        {
+          "flag": "-where",
+          "aliases": [],
+          "label": "Attribute filter",
+          "help": "An SQL WHERE clause to pick which features are burned, e.g. landuse = 'forest'.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "expression",
+              "type": "sql",
+              "placeholder": "landuse = 'forest'"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-where landuse = 'forest'"
+        },
+        {
+          "flag": "-sql",
+          "aliases": [],
+          "label": "SQL query",
+          "help": "An SQL SELECT whose result is burned instead of a whole layer. Lets you filter, join or compute values on the fly.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "statement",
+              "type": "sql",
+              "placeholder": "SELECT * FROM parcels WHERE area > 1000"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-l"
+          ],
+          "example": "-sql SELECT * FROM parcels WHERE area > 1000"
+        },
+        {
+          "flag": "-dialect",
+          "aliases": [],
+          "label": "SQL dialect",
+          "help": "Which SQL flavour to use for -sql/-where.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "dialect",
+              "type": "enum",
+              "choices": [
+                "OGRSQL",
+                "SQLITE",
+                "INDIRECT_SQLITE"
+              ],
+              "choiceHelp": {
+                "OGRSQL": "GDAL's built-in simple SQL.",
+                "SQLITE": "Full SQLite SQL with SpatiaLite functions (ST_Buffer etc.).",
+                "INDIRECT_SQLITE": "Force SQLite dialect even on databases with native SQL."
+              }
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-dialect OGRSQL"
+        },
+        {
+          "flag": "-oo",
+          "aliases": [],
+          "label": "Open option",
+          "help": "A format-specific setting used when opening the input, e.g. how to read a CSV's coordinate columns. Add one per setting.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "open",
+              "placeholder": "NAME=VALUE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-oo NAME=VALUE"
+        }
+      ]
+    },
+    {
+      "title": "Output grid",
+      "options": [
+        {
+          "flag": "-tr",
+          "aliases": [],
+          "label": "Resolution",
+          "help": "Pixel size of a new output raster, in the vector's coordinate units (e.g. 10 10 for 10 m pixels).",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "xres",
+              "type": "number",
+              "label": "X resolution",
+              "placeholder": "10"
+            },
+            {
+              "name": "yres",
+              "type": "number",
+              "label": "Y resolution",
+              "placeholder": "10"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-ts"
+          ],
+          "example": "-tr 10 10"
+        },
+        {
+          "flag": "-ts",
+          "aliases": [],
+          "label": "Size in pixels",
+          "help": "Width and height of a new output raster in pixels. Pixel size then follows from the extent.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "width",
+              "type": "number",
+              "integer": true,
+              "label": "Width"
+            },
+            {
+              "name": "height",
+              "type": "number",
+              "integer": true,
+              "label": "Height"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-tr"
+          ],
+          "example": "-ts 1000 1000"
+        },
+        {
+          "flag": "-te",
+          "aliases": [],
+          "label": "Extent",
+          "help": "Area covered by a new output raster, in georeferenced coordinates. Defaults to the bounds of the input features.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "xmin",
+              "type": "number",
+              "label": "Min X"
+            },
+            {
+              "name": "ymin",
+              "type": "number",
+              "label": "Min Y"
+            },
+            {
+              "name": "xmax",
+              "type": "number",
+              "label": "Max X"
+            },
+            {
+              "name": "ymax",
+              "type": "number",
+              "label": "Max Y"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-te 500000 4000000 510000 4010000"
+        },
+        {
+          "flag": "-tap",
+          "aliases": [],
+          "label": "Align to resolution",
+          "help": "Snap the output extent to multiples of the resolution, so rasters made separately line up pixel for pixel.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-tap"
+        },
+        {
+          "flag": "-a_srs",
+          "aliases": [],
+          "label": "Assign CRS",
+          "help": "Coordinate system to record in the output. Normally taken from the vector; set it if the vector has none. This doesn't reproject anything.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "placeholder": "EPSG:32633"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-a_srs EPSG:32633"
+        },
+        {
+          "flag": "-a_nodata",
+          "aliases": [],
+          "label": "Nodata value",
+          "help": "Declare this value as nodata in the output, so unburned areas show as transparent/empty.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "value",
+              "type": "number",
+              "placeholder": "0"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-a_nodata 0"
+        },
+        {
+          "flag": "-to",
+          "aliases": [],
+          "label": "Transformer option",
+          "help": "Advanced setting for the coordinate transformer used when the raster and vector differ, e.g. a georeferencing method.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "placeholder": "NAME=VALUE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-to NAME=VALUE"
+        },
+        {
+          "flag": "-optim",
+          "aliases": [],
+          "label": "Optimisation",
+          "help": "Force how the burning is processed. AUTO is right almost always.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "mode",
+              "type": "enum",
+              "choices": [
+                "AUTO",
+                "VECTOR",
+                "RASTER"
+              ],
+              "choiceHelp": {
+                "AUTO": "Default. GDAL picks the faster strategy.",
+                "VECTOR": "Loop over features; best with few large features.",
+                "RASTER": "Loop over raster blocks; best with many small features."
+              }
+            }
+          ],
+          "default": "AUTO",
+          "conflicts": [],
+          "example": "-optim AUTO"
+        }
+      ]
+    },
+    {
+      "title": "Output format",
+      "options": [
+        {
+          "flag": "-ot",
+          "aliases": [],
+          "label": "Output data type",
+          "help": "The number type used to store pixel values in the output. Pick one that can hold your results without clipping or rounding.",
+          "tip": "Use Float32 when results have decimals; Byte when values are 0-255 classes or image colours.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "type",
+              "type": "enum",
+              "choices": [
+                "Byte",
+                "Int8",
+                "UInt16",
+                "Int16",
+                "UInt32",
+                "Int32",
+                "UInt64",
+                "Int64",
+                "Float32",
+                "Float64",
+                "CInt16",
+                "CInt32",
+                "CFloat32",
+                "CFloat64"
+              ],
+              "choiceHelp": {
+                "Byte": "Whole numbers 0-255. Smallest files; right for images, masks and classes.",
+                "Int8": "Whole numbers -128 to 127.",
+                "UInt16": "Whole numbers 0-65,535. Common for satellite imagery.",
+                "Int16": "Whole numbers -32,768 to 32,767. Common for elevation in metres.",
+                "UInt32": "Whole numbers 0 to about 4.3 billion.",
+                "Int32": "Whole numbers, roughly +/-2.1 billion.",
+                "UInt64": "Very large non-negative whole numbers.",
+                "Int64": "Very large whole numbers.",
+                "Float32": "Decimal numbers with ~7 significant digits. The usual choice for measurements.",
+                "Float64": "Decimal numbers with ~15 significant digits. Doubles file size versus Float32.",
+                "CInt16": "Complex numbers with 16-bit integer parts (radar data).",
+                "CInt32": "Complex numbers with 32-bit integer parts (radar data).",
+                "CFloat32": "Complex numbers with 32-bit float parts (radar data).",
+                "CFloat64": "Complex numbers with 64-bit float parts (radar data)."
+              }
+            }
+          ],
+          "default": "Float64",
+          "conflicts": [],
+          "example": "-ot Byte"
+        },
+        {
+          "flag": "-of",
+          "aliases": [],
+          "label": "Output format",
+          "help": "Which file format (GDAL driver) to write. If left out, GDAL guesses from the output file extension, falling back to GeoTIFF.",
+          "tip": "Use COG for a cloud-optimized GeoTIFF that web maps and cloud storage can read efficiently.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "raster",
+              "placeholder": "GTiff"
+            }
+          ],
+          "default": "GTiff",
+          "conflicts": [],
+          "example": "-of GTiff"
+        },
+        {
+          "flag": "-co",
+          "aliases": [],
+          "label": "Creation option",
+          "help": "A format-specific setting for the output raster, such as compression or tiling. Add one per setting.",
+          "tip": "For GeoTIFF, COMPRESS=DEFLATE (or ZSTD) plus TILED=YES gives much smaller, faster files. BIGTIFF=IF_SAFER avoids the 4 GB limit.",
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "creation",
+              "placeholder": "COMPRESS=DEFLATE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-co COMPRESS=DEFLATE"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "--quiet"
+          ],
+          "label": "Quiet",
+          "help": "Don't print the progress bar or routine messages. Handy in scripts and batch jobs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    }
+  ]
+}

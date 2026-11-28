@@ -1,0 +1,172 @@
+{
+  "id": "gdal_sieve.py",
+  "title": "Remove small patches",
+  "category": "analysis",
+  "summary": "Removes small clumps of pixels (speckle) from a classified raster by merging them into their largest neighbour.",
+  "about": "gdal_sieve.py cleans up 'salt and pepper' noise in classified rasters such as land-cover maps. Any connected patch of same-valued pixels smaller than the threshold (-st) is replaced by the value of its largest neighbouring patch. Run it before gdal_polygonize.py to avoid thousands of tiny polygons.\n\nIt works on integer class rasters, not continuous data like elevation. If you don't give an output file, the input is modified in place - so pass an output name to keep your original. Modern equivalent: `gdal raster sieve`.",
+  "docs": "https://gdal.org/programs/gdal_sieve.html",
+  "modern": "gdal raster sieve",
+  "since": null,
+  "python": true,
+  "positionals": [
+    {
+      "name": "srcfile",
+      "label": "Input raster",
+      "kind": "input",
+      "required": true,
+      "repeat": false,
+      "placeholder": "landcover.tif",
+      "help": "The classified raster to clean. Only band 1 is processed."
+    },
+    {
+      "name": "dstfile",
+      "label": "Output raster",
+      "kind": "output",
+      "required": false,
+      "repeat": false,
+      "placeholder": "landcover_sieved.tif",
+      "help": "The cleaned raster to create. Leave empty to modify the input file in place."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Sieving",
+      "options": [
+        {
+          "flag": "-st",
+          "aliases": [],
+          "label": "Size threshold",
+          "help": "Patches with fewer pixels than this are removed and merged into a neighbour.",
+          "tip": "Think in area: with 10 m pixels, -st 100 removes patches under 1 hectare.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "pixels",
+              "type": "number",
+              "integer": true,
+              "min": 1,
+              "placeholder": "10"
+            }
+          ],
+          "default": "2",
+          "conflicts": [],
+          "example": "-st 10"
+        },
+        {
+          "flag": "-4",
+          "aliases": [],
+          "label": "4-connectedness",
+          "help": "Pixels only belong to the same patch if they touch along an edge. This is the default.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-8"
+          ],
+          "example": "-4"
+        },
+        {
+          "flag": "-8",
+          "aliases": [],
+          "label": "8-connectedness",
+          "help": "Pixels that touch diagonally also belong to the same patch, so fewer, larger patches are found.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-4"
+          ],
+          "example": "-8"
+        }
+      ]
+    },
+    {
+      "title": "Masking",
+      "options": [
+        {
+          "flag": "-mask",
+          "aliases": [],
+          "label": "Mask file",
+          "help": "Use the first band of this raster as a mask: only pixels where the mask is non-zero are sieved.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "file",
+              "type": "file",
+              "placeholder": "mask.tif"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-nomask"
+          ],
+          "example": "-mask mask.tif"
+        },
+        {
+          "flag": "-nomask",
+          "aliases": [],
+          "label": "Ignore built-in mask",
+          "help": "Don't use the input's own nodata or mask band; treat every pixel as valid.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-mask"
+          ],
+          "example": "-nomask"
+        }
+      ]
+    },
+    {
+      "title": "Output",
+      "options": [
+        {
+          "flag": "-of",
+          "aliases": [
+            "-f"
+          ],
+          "label": "Output format",
+          "help": "Which file format (GDAL driver) to write. If left out, GDAL guesses from the output file extension, falling back to GeoTIFF.",
+          "tip": "Use COG for a cloud-optimized GeoTIFF that web maps and cloud storage can read efficiently.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "raster",
+              "placeholder": "GTiff"
+            }
+          ],
+          "default": "GTiff",
+          "conflicts": [],
+          "example": "-of GTiff"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "-quiet"
+          ],
+          "label": "Quiet",
+          "help": "Don't print the progress bar or routine messages. Handy in scripts and batch jobs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    }
+  ]
+}

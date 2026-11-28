@@ -1,0 +1,226 @@
+{
+  "id": "gdal_fillnodata.py",
+  "title": "Fill gaps (nodata)",
+  "category": "analysis",
+  "summary": "Fills holes in a raster by interpolating from the valid pixels around their edges.",
+  "about": "gdal_fillnodata.py patches empty areas in a raster - voids in a DEM, cloud gaps, missing scan lines - by spreading values inward from the surrounding valid pixels. It searches up to -md pixels away and blends using inverse-distance weighting (or nearest neighbour with -interp nearest), optionally smoothing the result.\n\nIt suits small to medium gaps in continuous data. Large holes will be filled with smooth, invented-looking surfaces, so check the output. Only one band is processed. Modern equivalent: `gdal raster fill-nodata`.",
+  "docs": "https://gdal.org/programs/gdal_fillnodata.html",
+  "modern": "gdal raster fill-nodata",
+  "since": null,
+  "python": true,
+  "positionals": [
+    {
+      "name": "src_filename",
+      "label": "Input raster",
+      "kind": "input",
+      "required": true,
+      "repeat": false,
+      "placeholder": "dem_with_holes.tif",
+      "help": "The raster with holes. Pixels equal to its nodata value (or masked out) are filled."
+    },
+    {
+      "name": "dst_filename",
+      "label": "Output raster",
+      "kind": "output",
+      "required": true,
+      "repeat": false,
+      "placeholder": "dem_filled.tif",
+      "help": "The filled raster to create."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Filling",
+      "options": [
+        {
+          "flag": "-md",
+          "aliases": [],
+          "label": "Maximum search distance",
+          "help": "How far (in pixels) to look for valid values when filling a gap. Gaps wider than about twice this stay partly empty.",
+          "tip": "Increase for large voids, but expect smooth, made-up surfaces in the middle of big holes.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "pixels",
+              "type": "number",
+              "min": 1,
+              "placeholder": "100"
+            }
+          ],
+          "default": "100",
+          "conflicts": [],
+          "example": "-md 100"
+        },
+        {
+          "flag": "-si",
+          "aliases": [],
+          "label": "Smoothing iterations",
+          "help": "How many passes of a 3x3 averaging filter to run over the filled areas afterwards, to soften artefacts. 0 = none.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "iterations",
+              "type": "number",
+              "integer": true,
+              "min": 0,
+              "placeholder": "0"
+            }
+          ],
+          "default": "0",
+          "conflicts": [],
+          "example": "-si 0"
+        },
+        {
+          "flag": "-interp",
+          "aliases": [
+            "--interpolation"
+          ],
+          "label": "Interpolation method",
+          "help": "How filled values are estimated from the surrounding pixels.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "method",
+              "type": "enum",
+              "choices": [
+                "inv_dist",
+                "nearest"
+              ],
+              "choiceHelp": {
+                "inv_dist": "Default. Weighted blend of nearby values; gives smooth fills.",
+                "nearest": "Copy the nearest valid value; keeps categories intact (good for class rasters)."
+              }
+            }
+          ],
+          "default": "inv_dist",
+          "conflicts": [],
+          "example": "-interp inv_dist"
+        },
+        {
+          "flag": "-b",
+          "aliases": [
+            "-band"
+          ],
+          "label": "Band",
+          "help": "Which band to fill.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "band",
+              "type": "bands",
+              "placeholder": "1"
+            }
+          ],
+          "default": "1",
+          "conflicts": [],
+          "example": "-b 1"
+        },
+        {
+          "flag": "-mask",
+          "aliases": [],
+          "label": "Validity mask",
+          "help": "Use the first band of this raster to decide which pixels are valid (non-zero) and which should be filled (zero), instead of the input's nodata.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "file",
+              "type": "file",
+              "placeholder": "mask.tif"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-mask mask.tif"
+        },
+        {
+          "flag": "-o",
+          "aliases": [],
+          "label": "Algorithm option",
+          "help": "Advanced setting passed to the fill algorithm, e.g. TEMP_FILE_DRIVER=MEM to keep working data in memory, or NODATA=value to override the nodata value.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "placeholder": "TEMP_FILE_DRIVER=MEM"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-o TEMP_FILE_DRIVER=MEM"
+        }
+      ]
+    },
+    {
+      "title": "Output",
+      "options": [
+        {
+          "flag": "-of",
+          "aliases": [],
+          "label": "Output format",
+          "help": "Which file format (GDAL driver) to write. If left out, GDAL guesses from the output file extension, falling back to GeoTIFF.",
+          "tip": "Use COG for a cloud-optimized GeoTIFF that web maps and cloud storage can read efficiently.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "raster",
+              "placeholder": "GTiff"
+            }
+          ],
+          "default": "GTiff",
+          "conflicts": [],
+          "example": "-of GTiff"
+        },
+        {
+          "flag": "-co",
+          "aliases": [],
+          "label": "Creation option",
+          "help": "A format-specific setting for the output raster, such as compression or tiling. Add one per setting.",
+          "tip": "For GeoTIFF, COMPRESS=DEFLATE (or ZSTD) plus TILED=YES gives much smaller, faster files. BIGTIFF=IF_SAFER avoids the 4 GB limit.",
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "creation",
+              "placeholder": "COMPRESS=DEFLATE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-co COMPRESS=DEFLATE"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "-quiet"
+          ],
+          "label": "Quiet",
+          "help": "Don't print the progress bar or routine messages. Handy in scripts and batch jobs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    }
+  ]
+}

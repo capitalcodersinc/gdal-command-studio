@@ -1,0 +1,685 @@
+{
+  "id": "gdal2tiles.py",
+  "title": "Web map tiles (XYZ/TMS)",
+  "category": "tiles",
+  "summary": "Cuts a raster into a folder of small PNG/JPEG/WebP tiles for web maps, plus ready-made Leaflet/OpenLayers viewers.",
+  "about": "gdal2tiles.py slices a georeferenced image into the pyramid of 256x256 tiles that web maps (Leaflet, OpenLayers, Google Maps, MapLibre) load as you pan and zoom. It reprojects to Web Mercator by default, builds every zoom level you ask for, and writes simple HTML viewer pages so you can preview the result straight away.\n\nBy default tiles are numbered TMS-style (y counted from the bottom); add --xyz for the OpenStreetMap/Google 'slippy map' numbering most libraries expect. In current GDAL it runs `gdal raster tile` under the hood (add --legacy for the old engine), which is also the modern equivalent. For a single cloud-friendly file instead of thousands of tiles, consider a COG or PMTiles output.",
+  "docs": "https://gdal.org/programs/gdal2tiles.html",
+  "modern": "gdal raster tile",
+  "since": null,
+  "python": true,
+  "positionals": [
+    {
+      "name": "input_file",
+      "label": "Input raster",
+      "kind": "input",
+      "required": true,
+      "repeat": false,
+      "placeholder": "map.tif",
+      "help": "The georeferenced raster to tile. Should be 8-bit RGB/RGBA or paletted for PNG/JPEG output; convert other data with gdal_translate -scale -ot Byte first."
+    },
+    {
+      "name": "output",
+      "label": "Output folder",
+      "kind": "output",
+      "required": false,
+      "repeat": false,
+      "placeholder": "tiles/",
+      "help": "Directory to write the tiles and viewer pages into. Defaults to a folder named after the input file."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Tiling",
+      "options": [
+        {
+          "flag": "-z",
+          "aliases": [
+            "--zoom"
+          ],
+          "label": "Zoom levels",
+          "help": "Which zoom levels to build: a range like 2-14, an open range like 10-, or a single level. Defaults to the levels that fit the image's resolution.",
+          "tip": "Each extra zoom level roughly quadruples the number of tiles - check the count before going deep.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "zoom",
+              "type": "string",
+              "placeholder": "2-14"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-z 2-14"
+        },
+        {
+          "flag": "--xyz",
+          "aliases": [],
+          "label": "XYZ tile numbering",
+          "help": "Number tiles the way OpenStreetMap, Google and most web libraries expect (y counted from the top). Without it, tiles use TMS numbering (y from the bottom).",
+          "tip": "Turn this on for Leaflet/MapLibre/OpenLayers 'XYZ' sources - otherwise your map shows tiles upside-down in the wrong places.",
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "--xyz"
+        },
+        {
+          "flag": "-p",
+          "aliases": [
+            "--profile"
+          ],
+          "label": "Profile",
+          "help": "The tile grid to cut into.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "profile",
+              "type": "enum",
+              "choices": [
+                "mercator",
+                "geodetic",
+                "raster",
+                "LINZAntarticaMapTilegrid",
+                "APSTILE"
+              ],
+              "choiceHelp": {
+                "mercator": "Default. Web Mercator (EPSG:3857), compatible with Google/OSM/Bing.",
+                "geodetic": "Plain lat/long (EPSG:4326) grid, used by some globe viewers and WMTS.",
+                "raster": "No reprojection; tiles follow the raster's own pixels. For non-georeferenced images (e.g. a big photo).",
+                "LINZAntarticaMapTilegrid": "LINZ Antarctic polar grid (EPSG:5482).",
+                "APSTILE": "Antarctic Polar Stereographic tile grid (EPSG:3031)."
+              }
+            }
+          ],
+          "default": "mercator",
+          "conflicts": [],
+          "example": "-p mercator"
+        },
+        {
+          "flag": "-r",
+          "aliases": [
+            "--resampling"
+          ],
+          "label": "Resampling",
+          "help": "How pixels are combined when building lower zoom levels and reprojecting.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "method",
+              "type": "enum",
+              "choices": [
+                "average",
+                "near",
+                "bilinear",
+                "cubic",
+                "cubicspline",
+                "lanczos",
+                "antialias",
+                "mode",
+                "max",
+                "min",
+                "med",
+                "q1",
+                "q3"
+              ],
+              "choiceHelp": {
+                "average": "Default. Mean of the source pixels; smooth and good for photos and continuous data.",
+                "near": "Nearest neighbour: keeps exact values. Use for classified/categorical data.",
+                "bilinear": "Smooth blend of the 4 nearest pixels.",
+                "cubic": "Smoother blend of 16 pixels; sharper than bilinear.",
+                "cubicspline": "Very smooth; can blur fine detail.",
+                "lanczos": "Sharpest high-quality filter; slower.",
+                "antialias": "Legacy anti-aliasing filter (PIL-style).",
+                "mode": "Most common value; good for categories.",
+                "max": "Largest source value.",
+                "min": "Smallest source value.",
+                "med": "Median source value.",
+                "q1": "First quartile of source values.",
+                "q3": "Third quartile of source values."
+              }
+            }
+          ],
+          "default": "average",
+          "conflicts": [],
+          "example": "-r average"
+        },
+        {
+          "flag": "-s",
+          "aliases": [
+            "--s_srs"
+          ],
+          "label": "Source CRS",
+          "help": "Coordinate system of the input, if the file doesn't declare one (or declares the wrong one).",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "placeholder": "EPSG:32633"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-s EPSG:32633"
+        },
+        {
+          "flag": "--tilesize",
+          "aliases": [],
+          "label": "Tile size",
+          "help": "Width and height of each tile in pixels. 256 is standard; 512 suits high-DPI displays.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "pixels",
+              "type": "number",
+              "integer": true,
+              "min": 1,
+              "placeholder": "256"
+            }
+          ],
+          "default": "256",
+          "conflicts": [],
+          "example": "--tilesize 256"
+        },
+        {
+          "flag": "--tiledriver",
+          "aliases": [],
+          "label": "Tile format",
+          "help": "Image format for the tiles.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "driver",
+              "type": "enum",
+              "choices": [
+                "PNG",
+                "WEBP",
+                "JPEG"
+              ],
+              "choiceHelp": {
+                "PNG": "Default. Lossless, supports transparency.",
+                "WEBP": "Much smaller than PNG, supports transparency; set quality with --webp-quality.",
+                "JPEG": "Small, no transparency; good for aerial photos without empty areas."
+              }
+            }
+          ],
+          "default": "PNG",
+          "conflicts": [],
+          "example": "--tiledriver PNG"
+        },
+        {
+          "flag": "-d",
+          "aliases": [
+            "--tmscompatible"
+          ],
+          "label": "TMS-compatible geodetic",
+          "help": "With the geodetic profile, start at 2 tiles at zoom 0 (0.703125 degrees/pixel) for compatibility with OpenLayers/TMS clients.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-d"
+        },
+        {
+          "flag": "-e",
+          "aliases": [
+            "--resume"
+          ],
+          "label": "Resume",
+          "help": "Only create tiles that don't exist yet, so you can continue an interrupted run.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-e"
+        },
+        {
+          "flag": "--processes",
+          "aliases": [],
+          "label": "Parallel processes",
+          "help": "Number of CPU processes to use. More is faster on multi-core machines.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "count",
+              "type": "number",
+              "integer": true,
+              "min": 1,
+              "placeholder": "4"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "--processes 4"
+        },
+        {
+          "flag": "--mpi",
+          "aliases": [],
+          "label": "MPI mode",
+          "help": "Run under mpiexec across a cluster, ignoring --processes. Only works together with --legacy.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "--mpi"
+        },
+        {
+          "flag": "--legacy",
+          "aliases": [],
+          "label": "Legacy mode",
+          "help": "Use the old gdal2tiles engine instead of `gdal raster tile`. Only for workarounds; it will be removed in GDAL 3.15.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "--legacy"
+        }
+      ]
+    },
+    {
+      "title": "Transparency",
+      "options": [
+        {
+          "flag": "-a",
+          "aliases": [
+            "--srcnodata"
+          ],
+          "label": "Source nodata",
+          "help": "Pixel value in the input to treat as transparent, e.g. 0 for black borders.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "value",
+              "type": "string",
+              "placeholder": "0"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-a 0"
+        },
+        {
+          "flag": "-x",
+          "aliases": [
+            "--exclude"
+          ],
+          "label": "Skip empty tiles",
+          "help": "Don't write tiles that would be completely transparent. Saves lots of files for irregular-shaped data.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-x"
+        },
+        {
+          "flag": "--excluded-values",
+          "aliases": [],
+          "label": "Excluded values",
+          "help": "Pixel values (e.g. 0,0,0 or (0,0,0),(255,255,255)) to ignore when averaging down to lower zooms, so black/white fill doesn't darken edges. Average resampling only.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "values",
+              "type": "string",
+              "placeholder": "0,0,0"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "--excluded-values 0,0,0"
+        },
+        {
+          "flag": "--excluded-values-pct-threshold",
+          "aliases": [],
+          "label": "Excluded-values threshold %",
+          "help": "Minimum percentage of source pixels that must be an excluded value before the output pixel takes that value. Default 50.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "percent",
+              "type": "number",
+              "min": 0,
+              "max": 100,
+              "placeholder": "50"
+            }
+          ],
+          "default": "50",
+          "conflicts": [],
+          "example": "--excluded-values-pct-threshold 50"
+        },
+        {
+          "flag": "--nodata-values-pct-threshold",
+          "aliases": [],
+          "label": "Nodata threshold %",
+          "help": "Minimum percentage of source pixels that must be transparent/nodata for the output pixel to be transparent. Default 100 (only fully empty areas). Average resampling only.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "percent",
+              "type": "number",
+              "min": 0,
+              "max": 100,
+              "placeholder": "100"
+            }
+          ],
+          "default": "100",
+          "conflicts": [],
+          "example": "--nodata-values-pct-threshold 100"
+        }
+      ]
+    },
+    {
+      "title": "Tile quality",
+      "options": [
+        {
+          "flag": "--webp-quality",
+          "aliases": [],
+          "label": "WebP quality",
+          "help": "Quality of WebP tiles, 1-100. Higher is better-looking and bigger.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "quality",
+              "type": "number",
+              "integer": true,
+              "min": 1,
+              "max": 100,
+              "placeholder": "75"
+            }
+          ],
+          "default": "75",
+          "conflicts": [],
+          "example": "--webp-quality 75"
+        },
+        {
+          "flag": "--webp-lossless",
+          "aliases": [],
+          "label": "Lossless WebP",
+          "help": "Use lossless WebP compression (bigger tiles, exact pixels).",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "--webp-lossless"
+        },
+        {
+          "flag": "--jpeg-quality",
+          "aliases": [],
+          "label": "JPEG quality",
+          "help": "Quality of JPEG tiles, 1-100.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "quality",
+              "type": "number",
+              "integer": true,
+              "min": 1,
+              "max": 100,
+              "placeholder": "75"
+            }
+          ],
+          "default": "75",
+          "conflicts": [],
+          "example": "--jpeg-quality 75"
+        }
+      ]
+    },
+    {
+      "title": "Web viewer",
+      "options": [
+        {
+          "flag": "-w",
+          "aliases": [
+            "--webviewer"
+          ],
+          "label": "Viewer pages",
+          "help": "Which HTML preview pages to generate alongside the tiles.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "viewer",
+              "type": "enum",
+              "choices": [
+                "all",
+                "google",
+                "openlayers",
+                "leaflet",
+                "mapml",
+                "none"
+              ],
+              "choiceHelp": {
+                "all": "Default. Every viewer.",
+                "google": "Google Maps page (needs -g key).",
+                "openlayers": "OpenLayers page.",
+                "leaflet": "Leaflet page.",
+                "mapml": "MapML document.",
+                "none": "No viewer files - just tiles."
+              }
+            }
+          ],
+          "default": "all",
+          "conflicts": [],
+          "example": "-w all"
+        },
+        {
+          "flag": "-t",
+          "aliases": [
+            "--title"
+          ],
+          "label": "Map title",
+          "help": "Title shown in the generated viewer pages.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "title",
+              "type": "string",
+              "placeholder": "My map"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-t My map"
+        },
+        {
+          "flag": "-c",
+          "aliases": [
+            "--copyright"
+          ],
+          "label": "Copyright",
+          "help": "Attribution text shown in the viewer pages.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "text",
+              "type": "string",
+              "placeholder": "© My Org"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-c © My Org"
+        },
+        {
+          "flag": "-u",
+          "aliases": [
+            "--url"
+          ],
+          "label": "Published URL",
+          "help": "The web address where the tiles will be hosted; used in the generated KML and viewers.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "url",
+              "type": "string",
+              "placeholder": "https://example.com/tiles/"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-u https://example.com/tiles/"
+        },
+        {
+          "flag": "-g",
+          "aliases": [
+            "--googlekey"
+          ],
+          "label": "Google Maps API key",
+          "help": "API key for the generated Google Maps viewer.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "key",
+              "type": "string"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-g <key>"
+        },
+        {
+          "flag": "-b",
+          "aliases": [
+            "--bingkey"
+          ],
+          "label": "Bing Maps API key",
+          "help": "API key for Bing base layers in the viewer.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "key",
+              "type": "string"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-b <key>"
+        }
+      ]
+    },
+    {
+      "title": "Google Earth (KML)",
+      "options": [
+        {
+          "flag": "-k",
+          "aliases": [
+            "--force-kml"
+          ],
+          "label": "Generate KML",
+          "help": "Also write KML SuperOverlay files so the tiles open in Google Earth. On by default for geodetic profile.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-n"
+          ],
+          "example": "-k"
+        },
+        {
+          "flag": "-n",
+          "aliases": [
+            "--no-kml"
+          ],
+          "label": "No KML",
+          "help": "Don't write KML files, even when they'd be made automatically.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-k"
+          ],
+          "example": "-n"
+        }
+      ]
+    },
+    {
+      "title": "Messages",
+      "options": [
+        {
+          "flag": "-q",
+          "aliases": [
+            "--quiet"
+          ],
+          "label": "Quiet",
+          "help": "Don't print the progress bar or routine messages. Handy in scripts and batch jobs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        },
+        {
+          "flag": "-v",
+          "aliases": [
+            "--verbose"
+          ],
+          "label": "Verbose",
+          "help": "Print detailed status messages while tiling.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-v"
+        }
+      ]
+    }
+  ]
+}

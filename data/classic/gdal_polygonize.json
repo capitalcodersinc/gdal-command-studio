@@ -1,0 +1,220 @@
+{
+  "id": "gdal_polygonize.py",
+  "title": "Raster to polygons",
+  "category": "vector",
+  "summary": "Turns areas of same-valued pixels into vector polygons, each tagged with its pixel value.",
+  "about": "gdal_polygonize.py traces every connected group of pixels sharing a value and writes it as a polygon, with the value stored in a field (DN by default). It's the standard way to turn a classified raster, mask or flood extent into shapes you can edit, measure or style in a GIS.\n\nNoisy rasters produce huge numbers of tiny polygons - clean them first with gdal_sieve.py. Pixels that are nodata or masked are skipped. If the output file exists, polygons are appended unless you add -overwrite. Modern equivalent: `gdal raster polygonize`.",
+  "docs": "https://gdal.org/programs/gdal_polygonize.html",
+  "modern": "gdal raster polygonize",
+  "since": null,
+  "python": true,
+  "positionals": [
+    {
+      "name": "src_filename",
+      "label": "Input raster",
+      "kind": "input",
+      "required": true,
+      "repeat": false,
+      "placeholder": "classes.tif",
+      "help": "The raster to vectorize, typically a classified or 0/1 mask raster."
+    },
+    {
+      "name": "dst_filename",
+      "label": "Output vector",
+      "kind": "output",
+      "required": true,
+      "repeat": false,
+      "placeholder": "classes.gpkg",
+      "help": "The vector file to write polygons into. Created if missing; appended to if it exists."
+    },
+    {
+      "name": "dst_layername",
+      "label": "Layer name",
+      "kind": "value",
+      "required": false,
+      "repeat": false,
+      "placeholder": "polygons",
+      "help": "Name of the layer to create in the output. Defaults to a name based on the output file."
+    },
+    {
+      "name": "dst_fieldname",
+      "label": "Value field name",
+      "kind": "value",
+      "required": false,
+      "repeat": false,
+      "placeholder": "DN",
+      "help": "Name of the attribute that stores each polygon's pixel value. Defaults to \"DN\"."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Polygonizing",
+      "options": [
+        {
+          "flag": "-b",
+          "aliases": [
+            "-band"
+          ],
+          "label": "Band",
+          "help": "Which band to build polygons from. You can also give 'mask' to vectorize the band's mask (e.g. the data footprint), or 'mask,N' for the mask of band N.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "band",
+              "type": "string",
+              "placeholder": "1"
+            }
+          ],
+          "default": "1",
+          "conflicts": [],
+          "example": "-b 1"
+        },
+        {
+          "flag": "-8",
+          "aliases": [],
+          "label": "8-connectedness",
+          "help": "Pixels touching only at a corner join the same polygon. By default (4-connectedness) they must share an edge, which gives more, smaller polygons.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-8"
+        },
+        {
+          "flag": "-mask",
+          "aliases": [],
+          "label": "Mask file",
+          "help": "Use the first band of this raster as a validity mask: only pixels where it is non-zero are turned into polygons.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "file",
+              "type": "file",
+              "placeholder": "mask.tif"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-nomask"
+          ],
+          "example": "-mask mask.tif"
+        },
+        {
+          "flag": "-nomask",
+          "aliases": [],
+          "label": "Ignore built-in mask",
+          "help": "Don't use the band's own nodata or alpha mask, so nodata areas also become polygons.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-mask"
+          ],
+          "example": "-nomask"
+        },
+        {
+          "flag": "-o",
+          "aliases": [],
+          "label": "Algorithm option",
+          "help": "Advanced setting for the polygonize algorithm, e.g. DATASET_FOR_GEOREF=other.tif to take georeferencing from another file.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "placeholder": "NAME=VALUE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-o NAME=VALUE"
+        }
+      ]
+    },
+    {
+      "title": "Output",
+      "options": [
+        {
+          "flag": "-of",
+          "aliases": [
+            "-f"
+          ],
+          "label": "Output format",
+          "help": "Which vector format (OGR driver) to write. If left out, GDAL guesses from the output file extension.",
+          "tip": "GeoPackage (GPKG) is a safe modern default; use ESRI Shapefile only when another tool insists on it.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "vector",
+              "placeholder": "GPKG"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-of GPKG"
+        },
+        {
+          "flag": "-lco",
+          "aliases": [],
+          "label": "Layer creation option",
+          "help": "A format-specific setting for the output vector layer, e.g. the geometry column name or spatial index. Add one per setting.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "layer-creation",
+              "placeholder": "SPATIAL_INDEX=YES"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-lco SPATIAL_INDEX=YES"
+        },
+        {
+          "flag": "-overwrite",
+          "aliases": [],
+          "label": "Overwrite output",
+          "help": "Replace the output file if it already exists, instead of appending polygons to it.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-overwrite"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "-quiet"
+          ],
+          "label": "Quiet",
+          "help": "Don't print the progress bar or routine messages. Handy in scripts and batch jobs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "id": "ogrtindex",
+  "title": "Build a vector tile index",
+  "category": "mosaic",
+  "summary": "Creates a polygon layer with one footprint per input vector file, recording where each file is — a tile index that MapServer and GDAL can use.",
+  "about": "When a large vector dataset is split into many files (tiles), ogrtindex creates an index: one rectangle per file showing its extent, with a field holding the file's path. MapServer can then treat all the tiles as a single layer and only open the files it needs.\n\nThe output comes first, then the input files. By default all inputs must have the same fields and coordinate system. For indexing rasters use gdaltindex instead.",
+  "docs": "https://gdal.org/programs/ogrtindex.html",
+  "modern": "gdal vector index",
+  "since": null,
+  "python": false,
+  "positionals": [
+    {
+      "name": "dst",
+      "label": "Output index (written first)",
+      "kind": "output",
+      "required": true,
+      "repeat": false,
+      "placeholder": "tiles_index.shp",
+      "help": "The tile index file to create or add to. Note it comes BEFORE the inputs. If it already exists, new entries are appended."
+    },
+    {
+      "name": "src",
+      "label": "Input datasets",
+      "kind": "input",
+      "required": true,
+      "repeat": true,
+      "placeholder": "tiles/*.shp",
+      "help": "The vector files to index, separated by spaces. Wildcards such as tiles/*.shp are expanded by your shell."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Index output",
+      "options": [
+        {
+          "flag": "-of",
+          "aliases": [
+            "-f"
+          ],
+          "label": "Output format",
+          "help": "Format of the index file. Guessed from the extension if left out; Shapefile is traditional for MapServer.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "vector"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-of GPKG"
+        },
+        {
+          "flag": "-tileindex",
+          "aliases": [],
+          "label": "Location field name",
+          "help": "Name of the field that stores each file's path. Default LOCATION.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "field",
+              "type": "string",
+              "placeholder": "LOCATION"
+            }
+          ],
+          "default": "LOCATION",
+          "conflicts": [],
+          "example": "-tileindex location"
+        },
+        {
+          "flag": "-write_absolute_path",
+          "aliases": [],
+          "label": "Write absolute paths",
+          "help": "Store full absolute paths to the input files rather than paths as given on the command line.",
+          "tip": "Use if the index will be read from a different working directory.",
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-write_absolute_path"
+        }
+      ]
+    },
+    {
+      "title": "Layers",
+      "options": [
+        {
+          "flag": "-lnum",
+          "aliases": [],
+          "label": "Layer number",
+          "help": "Index only the layer with this number (0-based) from each input file. Repeat to add several. By default all layers are indexed.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "n",
+              "type": "number",
+              "integer": true,
+              "min": 0,
+              "placeholder": "0"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-lnum 0"
+        },
+        {
+          "flag": "-lname",
+          "aliases": [],
+          "label": "Layer name",
+          "help": "Index only the layer with this name from each input file. Repeat to add several.",
+          "tip": null,
+          "essential": true,
+          "repeat": true,
+          "args": [
+            {
+              "name": "name",
+              "type": "string",
+              "placeholder": "roads"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-lname roads"
+        },
+        {
+          "flag": "-accept_different_schemas",
+          "aliases": [],
+          "label": "Accept different schemas",
+          "help": "Allow inputs whose fields differ. By default ogrtindex refuses, because MapServer expects all tiles to share one schema.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-accept_different_schemas"
+        }
+      ]
+    },
+    {
+      "title": "Coordinate systems",
+      "options": [
+        {
+          "flag": "-t_srs",
+          "aliases": [],
+          "label": "Index CRS",
+          "help": "Reproject each file's extent into this coordinate system before writing it to the index, so tiles in different projections can share one index.",
+          "tip": "Combine with -src_srs_name so readers know each tile's original projection.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "placeholder": "EPSG:4326"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-t_srs EPSG:4326"
+        },
+        {
+          "flag": "-skip_different_projection",
+          "aliases": [],
+          "label": "Skip other projections",
+          "help": "Leave out files whose coordinate system differs from the first file's, instead of adding them.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-skip_different_projection"
+        },
+        {
+          "flag": "-src_srs_name",
+          "aliases": [],
+          "label": "Source CRS field",
+          "help": "Add a field with this name that stores each tile's own coordinate system.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "field",
+              "type": "string",
+              "placeholder": "src_srs"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-src_srs_name src_srs"
+        },
+        {
+          "flag": "-src_srs_format",
+          "aliases": [],
+          "label": "Source CRS format",
+          "help": "How the -src_srs_name field writes the coordinate system.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "enum",
+              "choices": [
+                "AUTO",
+                "WKT",
+                "EPSG",
+                "PROJ"
+              ],
+              "choiceHelp": {
+                "AUTO": "EPSG code when there is one, otherwise WKT (or PROJ string if WKT is too long). Default.",
+                "WKT": "Always well-known text.",
+                "EPSG": "Always an EPSG:xxxx code.",
+                "PROJ": "Always a PROJ string."
+              }
+            }
+          ],
+          "default": "AUTO",
+          "conflicts": [],
+          "example": "-src_srs_format EPSG"
+        }
+      ]
+    }
+  ]
+}

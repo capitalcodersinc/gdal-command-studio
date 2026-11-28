@@ -1,0 +1,1144 @@
+{
+  "id": "gdalwarp",
+  "title": "Reproject, resample & clip",
+  "category": "raster",
+  "summary": "Reprojects rasters to another coordinate system, changes their resolution or extent, clips them to a shape, and mosaics several inputs into one.",
+  "about": "gdalwarp is GDAL's workhorse for moving pixels around on the map. Give it one or more rasters and it builds a new grid in the coordinate system, resolution and extent you ask for, filling each output pixel by resampling the inputs. It is the tool to reproject (e.g. UTM to Web Mercator), to snap data onto a common grid, to clip to a polygon (a cutline), or to mosaic overlapping files where later inputs are painted over earlier ones.\n\nIf you only need to change format or cut a rectangle without reprojecting, gdal_translate is simpler and faster. If the output file already exists and you do not pass -overwrite, gdalwarp paints the inputs into it instead of replacing it.",
+  "docs": "https://gdal.org/programs/gdalwarp.html",
+  "modern": "gdal raster reproject",
+  "since": null,
+  "python": false,
+  "positionals": [
+    {
+      "name": "src",
+      "label": "Input raster(s)",
+      "kind": "input",
+      "required": true,
+      "repeat": true,
+      "placeholder": "input.tif",
+      "help": "One or more rasters to warp. With several inputs they are mosaicked into one output; where they overlap, later files win."
+    },
+    {
+      "name": "dst",
+      "label": "Output file",
+      "kind": "output",
+      "required": true,
+      "repeat": false,
+      "placeholder": "output.tif",
+      "help": "The file to create. If it already exists, inputs are warped into it unless -overwrite is given."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Target projection",
+      "options": [
+        {
+          "flag": "-t_srs",
+          "aliases": [],
+          "label": "Target coordinate system",
+          "help": "The coordinate system for the output. Pixels are reprojected into it. If omitted, the output keeps the source coordinate system.",
+          "tip": "EPSG:4326 is longitude/latitude, EPSG:3857 is Web Mercator (web maps), and EPSG:326xx/327xx are UTM zones (metres).",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "label": "Coordinate system",
+              "placeholder": "EPSG:4326"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-t_srs EPSG:3857"
+        },
+        {
+          "flag": "-s_srs",
+          "aliases": [],
+          "label": "Source coordinate system",
+          "help": "Overrides the coordinate system of the input. Only needed when the input has none or a wrong one.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "label": "Coordinate system",
+              "placeholder": "EPSG:4326"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-s_srs EPSG:4326"
+        },
+        {
+          "flag": "-ct",
+          "aliases": [],
+          "label": "Coordinate operation",
+          "help": "Forces a specific transformation pipeline between source and target, as a PROJ string, WKT or URN, instead of letting PROJ pick one. For experts needing a particular datum shift.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "pipeline",
+              "type": "string",
+              "label": "PROJ pipeline",
+              "placeholder": "+proj=pipeline +step ..."
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-ct \"+proj=pipeline ...\""
+        },
+        {
+          "flag": "-s_coord_epoch",
+          "aliases": [],
+          "label": "Source coordinate epoch",
+          "help": "The date (decimal year) of the source coordinates, for dynamic datums such as ITRF. Used with -s_srs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "epoch",
+              "type": "number",
+              "label": "Decimal year",
+              "placeholder": "2021.3"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-s_coord_epoch 2021.3"
+        },
+        {
+          "flag": "-t_coord_epoch",
+          "aliases": [],
+          "label": "Target coordinate epoch",
+          "help": "The date (decimal year) of the target coordinates, for dynamic datums. Used with -t_srs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "epoch",
+              "type": "number",
+              "label": "Decimal year",
+              "placeholder": "2021.3"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-t_coord_epoch 2021.3"
+        },
+        {
+          "flag": "-vshift",
+          "aliases": [],
+          "label": "Apply vertical shift",
+          "help": "Forces conversion of heights between vertical datums (e.g. ellipsoidal to geoid heights) when source and target coordinate systems include vertical parts.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-novshift"
+          ],
+          "example": "-vshift"
+        },
+        {
+          "flag": "-novshift",
+          "aliases": [
+            "-novshiftgrid"
+          ],
+          "label": "No vertical shift",
+          "help": "Prevents any change to pixel values due to vertical datum differences; only the horizontal position is transformed.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-vshift"
+          ],
+          "example": "-novshift"
+        }
+      ]
+    },
+    {
+      "title": "Output size & extent",
+      "options": [
+        {
+          "flag": "-tr",
+          "aliases": [],
+          "label": "Output resolution",
+          "help": "The size of each output pixel in target units (metres, degrees…), as width and height. Use 'square' alone to keep the automatic size but force square pixels.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "xres",
+              "type": "string",
+              "label": "Pixel width (or 'square')",
+              "placeholder": "10"
+            },
+            {
+              "name": "yres",
+              "type": "number",
+              "label": "Pixel height",
+              "placeholder": "10",
+              "optional": true
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-ts"
+          ],
+          "example": "-tr 10 10"
+        },
+        {
+          "flag": "-ts",
+          "aliases": [],
+          "label": "Output size in pixels",
+          "help": "Sets the output width and height in pixels. Set one to 0 to keep the aspect ratio.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "width",
+              "type": "number",
+              "label": "Width",
+              "placeholder": "4096",
+              "integer": true,
+              "min": 0
+            },
+            {
+              "name": "height",
+              "type": "number",
+              "label": "Height",
+              "placeholder": "0",
+              "integer": true,
+              "min": 0
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-tr"
+          ],
+          "example": "-ts 4096 0"
+        },
+        {
+          "flag": "-te",
+          "aliases": [],
+          "label": "Output extent",
+          "help": "Limits the output to this bounding box (in the target coordinate system unless -te_srs is set). Everything outside is cut off; areas with no data are filled with nodata.",
+          "tip": "Order is xmin ymin xmax ymax (west, south, east, north). This differs from gdal_translate -projwin.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "xmin",
+              "type": "number",
+              "label": "Min X (west)"
+            },
+            {
+              "name": "ymin",
+              "type": "number",
+              "label": "Min Y (south)"
+            },
+            {
+              "name": "xmax",
+              "type": "number",
+              "label": "Max X (east)"
+            },
+            {
+              "name": "ymax",
+              "type": "number",
+              "label": "Max Y (north)"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-te 500000 4590000 510000 4600000"
+        },
+        {
+          "flag": "-te_srs",
+          "aliases": [],
+          "label": "Coordinate system of -te",
+          "help": "Lets you give the -te box in another coordinate system (e.g. EPSG:4326 lon/lat) than the output.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "label": "Coordinate system",
+              "placeholder": "EPSG:4326"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-te_srs EPSG:4326"
+        },
+        {
+          "flag": "-tap",
+          "aliases": [],
+          "label": "Align to resolution grid",
+          "help": "Snaps the output extent to whole multiples of the resolution, so separate outputs line up pixel-for-pixel. Requires -tr.",
+          "tip": "Use -tap when producing several rasters that must stack or be compared pixel by pixel.",
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-tap -tr 30 30"
+        }
+      ]
+    },
+    {
+      "title": "Resampling",
+      "options": [
+        {
+          "flag": "-r",
+          "aliases": [],
+          "label": "Resampling method",
+          "help": "How each output pixel value is calculated from the input pixels around it.",
+          "tip": "Use near (or mode when shrinking) for categorical data such as land cover; bilinear or cubic for continuous data like elevation; average when making continuous data much coarser.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "method",
+              "type": "enum",
+              "choices": [
+                "near",
+                "bilinear",
+                "cubic",
+                "cubicspline",
+                "lanczos",
+                "average",
+                "rms",
+                "mode",
+                "min",
+                "max",
+                "med",
+                "q1",
+                "q3",
+                "sum"
+              ],
+              "choiceHelp": {
+                "near": "Takes the value of the single closest input pixel. Never invents new values, so use it for categories (land cover, class codes, masks). Fastest.",
+                "bilinear": "Weighted average of the 4 surrounding pixels. Smooth result for continuous data such as elevation or temperature.",
+                "cubic": "Cubic curve through the 16 surrounding pixels. Smooth but a bit sharper than bilinear; a good default for imagery and elevation.",
+                "cubicspline": "Smoother cubic B-spline over 16 pixels. Very smooth, slightly blurry.",
+                "lanczos": "Lanczos windowed sinc over 36 pixels. Sharpest result for photos, but slowest and can create faint halos near hard edges.",
+                "average": "Mean of every input pixel that falls in the output pixel (ignoring nodata). The best choice when making continuous data coarser.",
+                "rms": "Root mean square of all contributing pixels.",
+                "mode": "The most common value among contributing pixels. The best choice when making categorical data coarser.",
+                "min": "Smallest value among contributing pixels.",
+                "max": "Largest value among contributing pixels.",
+                "med": "Median value among contributing pixels.",
+                "q1": "First quartile (25th percentile) of contributing pixels.",
+                "q3": "Third quartile (75th percentile) of contributing pixels.",
+                "sum": "Sum of all contributing pixels, weighted by how much of each overlaps. Useful for counts such as population."
+              }
+            }
+          ],
+          "default": "near",
+          "conflicts": [],
+          "example": "-r bilinear"
+        },
+        {
+          "flag": "-et",
+          "aliases": [],
+          "label": "Error threshold",
+          "help": "Maximum allowed error, in pixels, for the fast approximate transformation. Use 0 for exact transformation of every pixel (slower).",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "pixels",
+              "type": "number",
+              "label": "Pixels",
+              "placeholder": "0.125",
+              "min": 0
+            }
+          ],
+          "default": "0.125",
+          "conflicts": [],
+          "example": "-et 0"
+        },
+        {
+          "flag": "-ovr",
+          "aliases": [],
+          "label": "Source overview level",
+          "help": "Which pre-built overview of the input to read. AUTO (default) picks the one closest to the output resolution, AUTO-n a coarser one, NONE forces full resolution, a number picks a level.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "level",
+              "type": "string",
+              "label": "Level",
+              "placeholder": "AUTO"
+            }
+          ],
+          "default": "AUTO",
+          "conflicts": [],
+          "example": "-ovr NONE"
+        }
+      ]
+    },
+    {
+      "title": "Nodata & masks",
+      "options": [
+        {
+          "flag": "-srcnodata",
+          "aliases": [],
+          "label": "Source nodata value",
+          "help": "Pixel value(s) in the input to treat as empty, so they are not copied and do not affect resampling. One value for all bands, or a space-separated list (one per band). 'None' ignores the input's own nodata.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "values",
+              "type": "string",
+              "label": "Value(s)",
+              "placeholder": "0"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-srcnodata 0"
+        },
+        {
+          "flag": "-dstnodata",
+          "aliases": [],
+          "label": "Output nodata value",
+          "help": "Value written to output pixels that have no data, and recorded as the output's nodata value. One value for all bands or a space-separated list. 'None' writes no nodata value.",
+          "tip": "Set this when reprojecting, otherwise the empty corners around the rotated image may appear as black (0) data.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "values",
+              "type": "string",
+              "label": "Value(s)",
+              "placeholder": "0"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-dstnodata -9999"
+        },
+        {
+          "flag": "-dstalpha",
+          "aliases": [],
+          "label": "Add alpha band",
+          "help": "Adds a transparency band to the output, marking pixels outside the source data as transparent.",
+          "tip": "Good for RGB imagery that will be displayed on maps, where 0 is a valid color.",
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-dstalpha"
+        },
+        {
+          "flag": "-srcalpha",
+          "aliases": [],
+          "label": "Use last band as alpha",
+          "help": "Treats the input's last band as a transparency band, even if it is not labelled as one.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-nosrcalpha"
+          ],
+          "example": "-srcalpha"
+        },
+        {
+          "flag": "-nosrcalpha",
+          "aliases": [],
+          "label": "Ignore source alpha",
+          "help": "Treats the input's alpha band as a normal band instead of using it for transparency.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-srcalpha"
+          ],
+          "example": "-nosrcalpha"
+        },
+        {
+          "flag": "-setci",
+          "aliases": [],
+          "label": "Copy band colors",
+          "help": "Sets the output bands' color interpretation (red, green, blue, alpha…) to match the input bands.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-setci"
+        }
+      ]
+    },
+    {
+      "title": "Cutline (clip by shape)",
+      "options": [
+        {
+          "flag": "-cutline",
+          "aliases": [],
+          "label": "Cutline",
+          "help": "Clips the output to a polygon from a vector file (Shapefile, GeoPackage, GeoJSON…) or a WKT geometry. Pixels outside the polygon become nodata.",
+          "tip": "Add -crop_to_cutline to also shrink the output extent to the polygon, and -dstnodata (or -dstalpha) so the outside is clearly empty.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "source",
+              "type": "file",
+              "label": "Vector file or WKT",
+              "placeholder": "boundary.gpkg"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-cutline boundary.gpkg"
+        },
+        {
+          "flag": "-crop_to_cutline",
+          "aliases": [],
+          "label": "Crop to cutline",
+          "help": "Shrinks the output extent to the bounding box of the cutline, instead of keeping the full input extent.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-crop_to_cutline"
+        },
+        {
+          "flag": "-cl",
+          "aliases": [],
+          "label": "Cutline layer",
+          "help": "Which layer of the cutline file to use, when it has several.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "layer",
+              "type": "string",
+              "label": "Layer name",
+              "placeholder": "boundaries"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-csql"
+          ],
+          "example": "-cl boundaries"
+        },
+        {
+          "flag": "-cwhere",
+          "aliases": [],
+          "label": "Cutline filter",
+          "help": "An attribute filter (SQL WHERE clause) to choose which polygons in the cutline file to use.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "expression",
+              "type": "sql",
+              "label": "WHERE expression",
+              "placeholder": "name = 'Ontario'"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-cwhere \"name = 'Ontario'\""
+        },
+        {
+          "flag": "-csql",
+          "aliases": [],
+          "label": "Cutline SQL",
+          "help": "An SQL query that selects the cutline polygons from the vector file.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "query",
+              "type": "sql",
+              "label": "SQL query",
+              "placeholder": "SELECT * FROM boundaries WHERE id = 5"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-cl"
+          ],
+          "example": "-csql \"SELECT * FROM boundaries WHERE id = 5\""
+        },
+        {
+          "flag": "-cutline_srs",
+          "aliases": [],
+          "label": "Cutline coordinate system",
+          "help": "Sets or overrides the coordinate system of the cutline, if the vector file has none or a wrong one.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "label": "Coordinate system",
+              "placeholder": "EPSG:4326"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-cutline_srs EPSG:4326"
+        },
+        {
+          "flag": "-cblend",
+          "aliases": [],
+          "label": "Blend distance",
+          "help": "Feathers the edge of the cutline over this many pixels, for a soft transition instead of a hard edge.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "pixels",
+              "type": "number",
+              "label": "Pixels",
+              "placeholder": "10",
+              "min": 0
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-cblend 10"
+        }
+      ]
+    },
+    {
+      "title": "Output format",
+      "options": [
+        {
+          "flag": "-of",
+          "aliases": [],
+          "label": "Output format",
+          "help": "Which driver writes the output file, e.g. GTiff, COG, VRT. If omitted, GDAL guesses from the output extension, falling back to GeoTIFF.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "raster"
+            }
+          ],
+          "default": "GTiff",
+          "conflicts": [],
+          "example": "-of COG"
+        },
+        {
+          "flag": "-co",
+          "aliases": [],
+          "label": "Creation option",
+          "help": "Format-specific setting for the output, as NAME=VALUE, such as compression or tiling. Repeat for several.",
+          "tip": "For GeoTIFF use COMPRESS=DEFLATE or ZSTD; add PREDICTOR=2 for integer data or PREDICTOR=3 for floating-point elevation, and TILED=YES.",
+          "essential": true,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "placeholder": "COMPRESS=DEFLATE",
+              "source": "creation"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-co COMPRESS=DEFLATE -co TILED=YES"
+        },
+        {
+          "flag": "-ot",
+          "aliases": [],
+          "label": "Output data type",
+          "help": "Pixel type of the output (Byte, Int16, Float32…). Defaults to the input type.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "type",
+              "type": "enum",
+              "choices": [
+                "Byte",
+                "Int8",
+                "UInt16",
+                "Int16",
+                "UInt32",
+                "Int32",
+                "UInt64",
+                "Int64",
+                "Float32",
+                "Float64",
+                "CInt16",
+                "CInt32",
+                "CFloat32",
+                "CFloat64"
+              ],
+              "choiceHelp": {
+                "Byte": "Whole numbers 0 to 255. Smallest files; standard for RGB photos and simple class maps.",
+                "Int8": "Whole numbers -128 to 127.",
+                "UInt16": "Whole numbers 0 to 65,535. Common for satellite imagery (e.g. Landsat, Sentinel-2).",
+                "Int16": "Whole numbers -32,768 to 32,767. Common for elevation in whole metres.",
+                "UInt32": "Whole numbers 0 to about 4.29 billion.",
+                "Int32": "Whole numbers from about -2.1 to +2.1 billion. Good for IDs and counts.",
+                "UInt64": "Very large non-negative whole numbers. Not all formats support it.",
+                "Int64": "Very large whole numbers. Not all formats support it.",
+                "Float32": "Decimal numbers with about 7 significant digits. The usual choice for elevation, indices like NDVI, and other measurements.",
+                "Float64": "Decimal numbers with about 15 significant digits. Doubles the file size of Float32; rarely needed.",
+                "CInt16": "Complex numbers made of two Int16 parts (radar data).",
+                "CInt32": "Complex numbers made of two Int32 parts (radar data).",
+                "CFloat32": "Complex numbers made of two Float32 parts (radar/SAR data).",
+                "CFloat64": "Complex numbers made of two Float64 parts."
+              }
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-ot Float32"
+        },
+        {
+          "flag": "-overwrite",
+          "aliases": [],
+          "label": "Overwrite output",
+          "help": "Replaces the output file if it already exists. Without it, inputs are painted into the existing file.",
+          "tip": "Almost always wanted when re-running a command; otherwise old results can silently remain in the output.",
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-overwrite"
+        },
+        {
+          "flag": "-nomd",
+          "aliases": [],
+          "label": "Don't copy metadata",
+          "help": "Does not copy metadata from the inputs to the output.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-nomd"
+        },
+        {
+          "flag": "-cvmd",
+          "aliases": [],
+          "label": "Conflicting metadata value",
+          "help": "Value written for metadata items whose values differ between input files. Default is '*'.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "value",
+              "type": "string",
+              "label": "Value",
+              "placeholder": "*"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-cvmd \"\""
+        },
+        {
+          "flag": "-doo",
+          "aliases": [],
+          "label": "Output open option",
+          "help": "Open option for the output dataset, used when warping into an existing file. NAME=VALUE; repeat for several.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "placeholder": "NAME=VALUE",
+              "source": "open"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-doo NAME=VALUE"
+        }
+      ]
+    },
+    {
+      "title": "Bands",
+      "options": [
+        {
+          "flag": "-srcband",
+          "aliases": [
+            "-b"
+          ],
+          "label": "Source band",
+          "help": "Warps only this input band. Repeat to choose several, in order. Pair with -dstband to send them to specific output bands.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "band",
+              "type": "bands",
+              "label": "Band number",
+              "placeholder": "1"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-srcband 1 -srcband 2"
+        },
+        {
+          "flag": "-dstband",
+          "aliases": [],
+          "label": "Destination band",
+          "help": "Output band number to write each -srcband into. Must be given as many times as -srcband.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "band",
+              "type": "bands",
+              "label": "Band number",
+              "placeholder": "1"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-dstband 1"
+        }
+      ]
+    },
+    {
+      "title": "Georeferencing method",
+      "options": [
+        {
+          "flag": "-tps",
+          "aliases": [],
+          "label": "Thin plate spline",
+          "help": "Uses the input's ground control points with a thin plate spline: the image is bent so every GCP lands exactly in place. Good for scanned maps with many GCPs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-rpc",
+            "-geoloc",
+            "-order"
+          ],
+          "example": "-tps"
+        },
+        {
+          "flag": "-rpc",
+          "aliases": [],
+          "label": "Use RPCs",
+          "help": "Uses the rational polynomial coefficients (RPC) supplied with many satellite images to place the pixels. Combine with -to RPC_DEM=dem.tif for terrain correction.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-tps",
+            "-geoloc"
+          ],
+          "example": "-rpc"
+        },
+        {
+          "flag": "-geoloc",
+          "aliases": [],
+          "label": "Use geolocation arrays",
+          "help": "Uses per-pixel latitude/longitude arrays shipped with the data (common in swath satellite products) to place the pixels.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-tps",
+            "-rpc"
+          ],
+          "example": "-geoloc"
+        },
+        {
+          "flag": "-order",
+          "aliases": [],
+          "label": "Polynomial order",
+          "help": "Polynomial order used to fit ground control points: 1 (affine, needs 3+ GCPs), 2 or 3 (more bending, needs more GCPs). Default is chosen from the number of GCPs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "order",
+              "type": "enum",
+              "choices": [
+                "1",
+                "2",
+                "3"
+              ],
+              "choiceHelp": {
+                "1": "Affine: shift, scale, rotate and skew.",
+                "2": "Second order: allows gentle curvature.",
+                "3": "Third order: more flexible, needs many GCPs."
+              }
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-tps"
+          ],
+          "example": "-order 1"
+        },
+        {
+          "flag": "-refine_gcps",
+          "aliases": [],
+          "label": "Refine GCPs",
+          "help": "Removes outlier GCPs until all remaining ones fit within the tolerance (in pixels, or georeferenced units for some transforms). Optionally keeps at least the given number of GCPs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "tolerance",
+              "type": "number",
+              "label": "Tolerance",
+              "placeholder": "1"
+            },
+            {
+              "name": "min_gcps",
+              "type": "number",
+              "label": "Minimum GCPs",
+              "placeholder": "10",
+              "optional": true,
+              "integer": true
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-refine_gcps 1 10"
+        },
+        {
+          "flag": "-to",
+          "aliases": [],
+          "label": "Transformer option",
+          "help": "Advanced option for the coordinate transformer as NAME=VALUE, e.g. RPC_DEM=dem.tif for RPC terrain correction, or SRC_METHOD=NO_GEOTRANSFORM. Repeat for several.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "string",
+              "label": "NAME=VALUE",
+              "placeholder": "RPC_DEM=dem.tif"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-to RPC_DEM=dem.tif"
+        }
+      ]
+    },
+    {
+      "title": "Performance",
+      "options": [
+        {
+          "flag": "-multi",
+          "aliases": [],
+          "label": "Multithreaded",
+          "help": "Uses separate threads for reading/writing and for computing, which speeds things up on multi-core machines.",
+          "tip": "Combine with -wo NUM_THREADS=ALL_CPUS to also parallelize the warping computation itself.",
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-multi"
+        },
+        {
+          "flag": "-wm",
+          "aliases": [],
+          "label": "Warp memory",
+          "help": "Memory the warper may use for caching, in megabytes (or a percentage of RAM such as 10%). Larger values can be faster on big rasters.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "memory",
+              "type": "string",
+              "label": "MB or %",
+              "placeholder": "1024"
+            }
+          ],
+          "default": "64",
+          "conflicts": [],
+          "example": "-wm 1024"
+        },
+        {
+          "flag": "-wo",
+          "aliases": [],
+          "label": "Warp option",
+          "help": "Advanced warping setting as NAME=VALUE. Repeat for several.",
+          "tip": "Useful ones: NUM_THREADS=ALL_CPUS (speed), INIT_DEST=NO_DATA (start from nodata), CUTLINE_ALL_TOUCHED=TRUE, SKIP_NOSOURCE=YES.",
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "placeholder": "NUM_THREADS=ALL_CPUS",
+              "source": "warp"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-wo NUM_THREADS=ALL_CPUS"
+        },
+        {
+          "flag": "-wt",
+          "aliases": [],
+          "label": "Working data type",
+          "help": "Pixel type used internally while computing. Normally chosen automatically from the input and output types.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "type",
+              "type": "enum",
+              "choices": [
+                "Byte",
+                "Int8",
+                "UInt16",
+                "Int16",
+                "UInt32",
+                "Int32",
+                "UInt64",
+                "Int64",
+                "Float32",
+                "Float64",
+                "CInt16",
+                "CInt32",
+                "CFloat32",
+                "CFloat64"
+              ],
+              "choiceHelp": {
+                "Byte": "Whole numbers 0 to 255. Smallest files; standard for RGB photos and simple class maps.",
+                "Int8": "Whole numbers -128 to 127.",
+                "UInt16": "Whole numbers 0 to 65,535. Common for satellite imagery (e.g. Landsat, Sentinel-2).",
+                "Int16": "Whole numbers -32,768 to 32,767. Common for elevation in whole metres.",
+                "UInt32": "Whole numbers 0 to about 4.29 billion.",
+                "Int32": "Whole numbers from about -2.1 to +2.1 billion. Good for IDs and counts.",
+                "UInt64": "Very large non-negative whole numbers. Not all formats support it.",
+                "Int64": "Very large whole numbers. Not all formats support it.",
+                "Float32": "Decimal numbers with about 7 significant digits. The usual choice for elevation, indices like NDVI, and other measurements.",
+                "Float64": "Decimal numbers with about 15 significant digits. Doubles the file size of Float32; rarely needed.",
+                "CInt16": "Complex numbers made of two Int16 parts (radar data).",
+                "CInt32": "Complex numbers made of two Int32 parts (radar data).",
+                "CFloat32": "Complex numbers made of two Float32 parts (radar/SAR data).",
+                "CFloat64": "Complex numbers made of two Float64 parts."
+              }
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-wt Float32"
+        },
+        {
+          "flag": "-oo",
+          "aliases": [],
+          "label": "Open option",
+          "help": "Passes a format-specific open option to the input driver, as NAME=VALUE. Repeat for several options.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "placeholder": "NAME=VALUE",
+              "source": "open"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-oo NUM_THREADS=ALL_CPUS"
+        },
+        {
+          "flag": "-if",
+          "aliases": [],
+          "label": "Input format",
+          "help": "Limits which format drivers GDAL tries when opening the input. Only needed when a file is ambiguous or detected as the wrong format. Repeat to allow several.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "raster"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-if GTiff"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "--quiet"
+          ],
+          "label": "Quiet",
+          "help": "Hides the progress bar and informational messages.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    }
+  ]
+}

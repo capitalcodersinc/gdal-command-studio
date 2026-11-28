@@ -1,0 +1,3646 @@
+{
+  "args": {
+    "3d": {
+      "label": "3D",
+      "help": "Use Z (height) values; see the command-specific note."
+    },
+    "absolute-path": {
+      "label": "Absolute paths",
+      "help": "Store or show full paths (starting from the root of the disk) instead of paths relative to the output file. Use it if the output may be moved somewhere else."
+    },
+    "accept-different-crs": {
+      "label": "Accept different CRS",
+      "help": "Allow inputs in different coordinate systems in the same index."
+    },
+    "accept-different-schemas": {
+      "label": "Accept different fields",
+      "help": "Allow inputs whose fields differ."
+    },
+    "active-geometry": {
+      "label": "Geometry field to process",
+      "help": "For layers with more than one geometry column, apply the operation only to this one. Leave empty to process every geometry field."
+    },
+    "active-layer": {
+      "label": "Layer to process",
+      "help": "Apply this step to one named layer only. Other layers are copied through unchanged. Leave empty to process every layer."
+    },
+    "add": {
+      "label": "Add to existing values",
+      "help": "Add the burn value to the current pixel value instead of replacing it. Useful for counting overlaps."
+    },
+    "add-alpha": {
+      "label": "Add alpha band",
+      "help": "Add an extra band that marks each pixel as visible (255) or transparent (0). Areas with no data become transparent in viewers, which is handy for RGB imagery without a nodata value."
+    },
+    "add-mask": {
+      "label": "Add mask band",
+      "help": "Add a mask band marking the cleaned border as invalid, instead of an alpha band."
+    },
+    "algorithm": {
+      "label": "Algorithm",
+      "help": "Which algorithm to use; see the command-specific note."
+    },
+    "all-input-field": {
+      "label": "All input fields",
+      "help": "Copy every field from the input layer."
+    },
+    "all-method-field": {
+      "label": "All method fields",
+      "help": "Copy every field from the method layer."
+    },
+    "all-touched": {
+      "label": "All touched",
+      "help": "Burn every pixel that the geometry touches, not just pixels whose centre is inside it. Thin or small features are then never missed, but polygons look slightly fatter."
+    },
+    "allow-bbox-outside-source": {
+      "label": "Allow box outside data",
+      "help": "Let the clip rectangle extend past the input. The extra area is filled with nodata instead of being cut off."
+    },
+    "allow-holes": {
+      "label": "Allow holes",
+      "help": "Let the hull contain holes where the input has large empty interior spaces."
+    },
+    "altitude": {
+      "label": "Light height",
+      "help": "The angle of the light above the horizon, in degrees. Lower values give longer, more dramatic shadows; 90 is straight overhead."
+    },
+    "angle": {
+      "label": "Ellipse angle",
+      "help": "Rotation of the search ellipse in degrees, counter-clockwise. Useful when the data has a directional trend."
+    },
+    "append": {
+      "label": "Append",
+      "help": "Add to an existing output instead of failing. For vector data the new features are added to the end of the existing layer; for rasters the result is added as an extra subdataset in formats that support several (such as GeoPackage)."
+    },
+    "approx-stats": {
+      "label": "Approximate statistics",
+      "help": "Compute statistics from a sample of pixels or an overview. Much faster than exact statistics on large files, and usually close enough."
+    },
+    "array": {
+      "label": "Array",
+      "help": "The name of the array (variable) to work with in a multidimensional file such as netCDF or Zarr, e.g. temperature."
+    },
+    "array-option": {
+      "label": "Array listing options",
+      "help": "Driver-specific KEY=VALUE options that control which arrays are listed or used. Rarely needed."
+    },
+    "ascii": {
+      "label": "ASCII only",
+      "help": "Replace accented and other non-ASCII characters in layer names."
+    },
+    "attribute-name": {
+      "label": "Attribute field",
+      "help": "The attribute field that holds the values; see the command-specific note."
+    },
+    "aux-xml": {
+      "label": "Write .aux.xml files",
+      "help": "Write a sidecar .aux.xml file next to tiles when needed to store extra information such as nodata."
+    },
+    "auxiliary": {
+      "label": "Edit .aux.xml only",
+      "help": "Write the changes to a sidecar .aux.xml file instead of the dataset itself, leaving the original untouched."
+    },
+    "azimuth": {
+      "label": "Light direction",
+      "help": "The compass direction the light comes from, in degrees clockwise from north. The default 315 (north-west) is the cartographic convention that makes hills look raised rather than sunken."
+    },
+    "band": {
+      "label": "Band",
+      "help": "Which band(s) of the input to use, counting from 1. A single-band file such as an elevation model only has band 1; an RGB image has bands 1, 2 and 3."
+    },
+    "band-count": {
+      "label": "Number of bands",
+      "help": "How many bands the output raster has."
+    },
+    "base-url": {
+      "label": "Base URL",
+      "help": "A URL prefix put in front of each file name in STAC 'href' links, e.g. https://example.com/data/."
+    },
+    "bbox": {
+      "label": "Bounding box",
+      "help": "A rectangle given as xmin,ymin,xmax,ymax (west,south,east,north). Unless the command lets you set its CRS separately, coordinates are in the CRS of the data.",
+      "tip": "For longitude/latitude in EPSG:4326 the order is still west,south,east,north, e.g. -79.6,43.5,-79.1,43.9."
+    },
+    "bbox-crs": {
+      "label": "Bounding box CRS",
+      "help": "The coordinate system the bounding box numbers are written in, if different from the data's. For example, set EPSG:4326 to give the box in longitude/latitude."
+    },
+    "bit-depth": {
+      "label": "Bit depth",
+      "help": "Number of bits used per colour component; see the command-specific note."
+    },
+    "burn": {
+      "label": "Burn value",
+      "help": "The fixed value to write into pixels; see the command-specific note."
+    },
+    "calc": {
+      "label": "Expression",
+      "help": "The formula to compute for every pixel. Refer to each input by the name you gave it (input written as A=first.tif, B=second.tif); a single unnamed input is called X. Pick a band with A[1], A[2]… Repeat the option to produce several output bands.",
+      "tip": "NDVI from one 4-band file named X: (X[4]-X[3])/(X[4]+X[3]). Make sure the output data type can hold decimals (Float32)."
+    },
+    "checksum": {
+      "label": "Checksum",
+      "help": "Compute a checksum of each band's pixels, useful for checking whether two files hold identical data."
+    },
+    "chunk-size": {
+      "label": "Chunk size",
+      "help": "How much raster data to read at once, as a size (e.g. 100MB) or a percentage of available memory. Default 5%."
+    },
+    "classification": {
+      "label": "Classification",
+      "help": "Security classification of the index: U (unclassified), R (restricted), C (confidential), S (secret) or T (top secret)."
+    },
+    "color-count": {
+      "label": "Number of colours",
+      "help": "How many colours the palette may have (up to 256)."
+    },
+    "color-interpretation": {
+      "label": "Colour interpretation",
+      "help": "Tell software what each band represents (red, green, blue, alpha, gray…), one value per band in order. This affects how viewers display the image, not the pixel values."
+    },
+    "color-map": {
+      "label": "Colour map file",
+      "help": "A text file that maps pixel values to colours, one line per entry: value followed by red green blue [alpha], e.g. '100 0 128 0'. Lines can also use 'nv' for nodata and percentages such as '50%'."
+    },
+    "color-selection": {
+      "label": "Colour selection",
+      "help": "How values between colour map entries are coloured.",
+      "choiceHelp": {
+        "interpolate": "Blend smoothly between the two nearest entries.",
+        "exact": "Only colour values that exactly match an entry; others become transparent/black.",
+        "nearest": "Use the colour of the nearest entry, giving distinct steps."
+      }
+    },
+    "combine-bands": {
+      "label": "Combine bands",
+      "help": "With several bands, whether a pixel counts as data if any band has data (union) or only if all do (intersection)."
+    },
+    "connect-diagonal-pixels": {
+      "label": "Connect diagonal pixels",
+      "help": "Treat pixels that touch only at a corner as part of the same region (8-connectedness). By default only pixels sharing an edge are joined (4-connectedness)."
+    },
+    "content-type": {
+      "label": "Content type",
+      "help": "Store a MIME type (e.g. image/tiff) for the added file, used when the zip is served over HTTP."
+    },
+    "convention": {
+      "label": "Convention",
+      "help": "Which numbering or angle convention the output follows; see the command-specific note."
+    },
+    "convex-hull": {
+      "label": "Convex hull",
+      "help": "Replace the footprint with its convex hull: a simpler outline without inward bends."
+    },
+    "coordinate-system": {
+      "label": "Output coordinates",
+      "help": "Write the footprint in map coordinates (georeferenced) or in pixel/line coordinates (pixel)."
+    },
+    "copy-metadata": {
+      "label": "Copy metadata",
+      "help": "Copy metadata from the input dataset to the new raster."
+    },
+    "copy-overviews": {
+      "label": "Copy overview levels",
+      "help": "Create the same overview levels as the input dataset (filled with the new values)."
+    },
+    "copy-src-metadata": {
+      "label": "Copy source metadata",
+      "help": "Copy the source raster's metadata into each tile."
+    },
+    "copyright": {
+      "label": "Copyright",
+      "help": "Copyright or attribution text shown in the generated viewer pages."
+    },
+    "country-code": {
+      "label": "Country code",
+      "help": "ISO country code for the security marking."
+    },
+    "creation-option": {
+      "label": "Creation options",
+      "help": "Format-specific KEY=VALUE settings for the new file, such as COMPRESS=DEFLATE or TILED=YES for GeoTIFF. The available keys depend on the output format.",
+      "tip": "COMPRESS=DEFLATE (or ZSTD) with PREDICTOR=2 for integers or 3 for floats is a safe way to shrink GeoTIFFs without losing data."
+    },
+    "crs": {
+      "label": "CRS",
+      "help": "Assign a coordinate reference system to the output without transforming any coordinates. Use it to label data whose CRS is missing or wrong; use a reproject command to actually convert coordinates.",
+      "tip": "Give an EPSG code such as EPSG:32617, or a WKT/PROJ string."
+    },
+    "crs-format": {
+      "label": "CRS output format",
+      "help": "How the coordinate reference system is written in the report.",
+      "choiceHelp": {
+        "AUTO": "Let GDAL decide (WKT2 in text, PROJJSON in JSON output).",
+        "WKT2": "Well-Known Text version 2, the standard text description of a CRS.",
+        "PROJJSON": "The same information as JSON, easier for programs to read."
+      }
+    },
+    "curvature-coefficient": {
+      "label": "Curvature coefficient",
+      "help": "Correction for the Earth's curvature and atmospheric refraction. Default 0.85714 suits visible light; 0 disables the correction."
+    },
+    "curve": {
+      "label": "Lines to curves",
+      "help": "Convert linear geometries to curve types."
+    },
+    "dataset": {
+      "label": "Dataset",
+      "help": "The existing file to work on. It is changed in place, so keep a copy if you might need the original."
+    },
+    "dataset-name-only": {
+      "label": "File name only",
+      "help": "Store just the file name in the location field, without the layer number suffix."
+    },
+    "densify-distance": {
+      "label": "Densify distance",
+      "help": "Add vertices so no two consecutive points are further apart than this, which keeps edges accurate after reprojection."
+    },
+    "depth": {
+      "label": "Depth",
+      "help": "How many folder levels to descend when listing recursively."
+    },
+    "destination": {
+      "label": "Destination",
+      "help": "The new name or location to write to."
+    },
+    "detailed": {
+      "label": "Detailed",
+      "help": "Include more information in the report."
+    },
+    "dialect": {
+      "label": "SQL dialect",
+      "help": "Which SQL engine interprets the statement. OGRSQL is GDAL's built-in basic SQL; SQLITE adds functions such as ST_Buffer and joins (with SpatiaLite). Leave empty to use the database's own SQL (e.g. PostGIS) or OGRSQL for files."
+    },
+    "dim": {
+      "label": "Dimension",
+      "help": "Force coordinates to 2D (XY) or add/drop Z and M values."
+    },
+    "distance": {
+      "label": "Buffer distance",
+      "help": "How far to grow each geometry, in the layer's units. A negative distance shrinks polygons.",
+      "tip": "If the data is in degrees (EPSG:4326), reproject to a metre-based CRS first, or the distance will be read as degrees."
+    },
+    "distance-units": {
+      "label": "Distance units",
+      "help": "Measure distance in pixels or in the raster's ground units.",
+      "choiceHelp": {
+        "pixel": "Distance counted in pixels.",
+        "geo": "Distance in ground units of the CRS (e.g. metres)."
+      }
+    },
+    "elevation-name": {
+      "label": "Elevation field",
+      "help": "Name of the attribute field that stores each contour line's elevation, e.g. elev. Without it the elevation is not saved."
+    },
+    "enable-sozip": {
+      "label": "Seek-optimize",
+      "help": "Whether to make files inside the zip 'seek-optimized' (SOZip), so programs can jump to any part of a compressed file without unzipping it all.",
+      "choiceHelp": {
+        "auto": "Only for files larger than the minimum size.",
+        "yes": "For every file.",
+        "no": "Never; write a regular zip."
+      }
+    },
+    "end-angle": {
+      "label": "End angle",
+      "help": "With Start angle, limit the view to an arc, in degrees clockwise from north."
+    },
+    "endcap-style": {
+      "label": "Line end style",
+      "help": "Shape of the buffer at the ends of lines.",
+      "choiceHelp": {
+        "round": "Rounded ends.",
+        "flat": "Cut off square at the line end.",
+        "square": "Square ends extended past the line end by the buffer distance."
+      }
+    },
+    "error-threshold": {
+      "label": "Error threshold",
+      "help": "How far (in pixels) the fast approximate transformation may differ from the exact one. The default is 0.125. Set 0 for exact (slower) transformation of every pixel."
+    },
+    "exclude": {
+      "label": "Exclude instead",
+      "help": "Treat the list as the items to drop, and keep everything else."
+    },
+    "excluded-values": {
+      "label": "Excluded values",
+      "help": "Colour values (e.g. 0,0,0 for black) to ignore when averaging pixels for lower zoom levels."
+    },
+    "excluded-values-pct-threshold": {
+      "label": "Excluded-value threshold",
+      "help": "Percentage of source pixels that must have an excluded value before the output pixel takes that value. Default 50."
+    },
+    "exp-base": {
+      "label": "Exponential base",
+      "help": "Place contour levels at powers of this number (e.g. base 10 gives 1, 10, 100, 1000…), for data spanning many orders of magnitude."
+    },
+    "exponent": {
+      "label": "Exponent",
+      "help": "Apply a curve instead of a straight-line rescale. Values below 1 brighten dark values; above 1 darken them."
+    },
+    "extent": {
+      "label": "Extent",
+      "help": "The area the output raster covers, as xmin,ymin,xmax,ymax in the output CRS. If left empty, GDAL uses the extent of the input data."
+    },
+    "external": {
+      "label": "External overviews",
+      "help": "Work with overviews stored in a separate .ovr file next to the raster, instead of inside the file. Use it when the file is read-only or its format cannot hold overviews."
+    },
+    "feature-limit": {
+      "label": "Features per file",
+      "help": "Start a new file after this many features."
+    },
+    "feature-only": {
+      "label": "Features only",
+      "help": "Change only the features' geometries, not the declared layer type."
+    },
+    "features": {
+      "label": "List features",
+      "help": "Print every feature with its attributes and geometry. Can produce huge output on large layers."
+    },
+    "fetch-metadata": {
+      "label": "Copy metadata to fields",
+      "help": "Read a metadata item from each raster and store it as a field in the index, given as <item>,<field name>,<field type>."
+    },
+    "fid": {
+      "label": "Feature ID",
+      "help": "Feature identifier; see the command-specific note."
+    },
+    "field": {
+      "label": "Field",
+      "help": "A field name or definition; see the command-specific note."
+    },
+    "field-name": {
+      "label": "Field name",
+      "help": "Only change this field."
+    },
+    "field-strategy": {
+      "label": "Field strategy",
+      "help": "Which fields the output has.",
+      "choiceHelp": {
+        "union": "Every field found in any input.",
+        "intersection": "Only fields present in all inputs."
+      }
+    },
+    "field-type": {
+      "label": "New field type",
+      "help": "The type to change to, e.g. String, Integer, Real, Date."
+    },
+    "fields": {
+      "label": "Fields",
+      "help": "The attribute fields to keep (or drop, with Exclude), comma-separated, in the order you want them."
+    },
+    "filename": {
+      "label": "File or folder",
+      "help": "The file or directory to act on. Paths can be local or use GDAL virtual file systems such as /vsis3/, /vsigs/ or /vsizip/."
+    },
+    "filename-compatible": {
+      "label": "File-name safe",
+      "help": "Make layer names safe to use as file names."
+    },
+    "filename-filter": {
+      "label": "File name filter",
+      "help": "When an input is a folder, only use files whose names match this pattern, e.g. *.tif. '*' matches any text and '?' any single character."
+    },
+    "fixed-value": {
+      "label": "Fixed value",
+      "help": "Instead of the actual distance, write this value for every pixel within the maximum distance. Turns the output into a simple buffer zone."
+    },
+    "flatten": {
+      "label": "One band per expression",
+      "help": "Produce a single band per expression even if inputs have several bands. Without it, an expression like A*2 on a 3-band input gives 3 output bands."
+    },
+    "force-recursive": {
+      "label": "Force recursive",
+      "help": "Like Recursive, but also looks inside folders that are themselves recognized as datasets (such as a .gdb folder)."
+    },
+    "format": {
+      "label": "Format",
+      "help": "The driver to use for the dataset. Normally detected automatically; set it only if detection fails."
+    },
+    "full-check": {
+      "label": "Full check",
+      "help": "Read the whole file to check it in depth, instead of only checking its structure. Slower but finds more problems."
+    },
+    "gcp": {
+      "label": "Ground control points",
+      "help": "Tie pixel positions to real-world coordinates, as pixel,line,easting,northing[,elevation]. Repeat for each point. Used to georeference scanned maps."
+    },
+    "geometry": {
+      "label": "Clip geometry",
+      "help": "A shape given as WKT (e.g. POLYGON((...))) or GeoJSON text. Only data inside it is kept."
+    },
+    "geometry-crs": {
+      "label": "Clip geometry CRS",
+      "help": "The coordinate system of the clip geometry, if it differs from the data's."
+    },
+    "geometry-field": {
+      "label": "Geometry field",
+      "help": "The name of the geometry column to use or create."
+    },
+    "geometry-type": {
+      "label": "Geometry type",
+      "help": "The kind of geometry (POINT, LINESTRING, POLYGON, MULTIPOLYGON…). See the command-specific note for how it is used."
+    },
+    "gradient-alg": {
+      "label": "Gradient algorithm",
+      "help": "How the steepness of the terrain is estimated from neighbouring pixels.",
+      "choiceHelp": {
+        "Horn": "Uses all 8 neighbours. Better on rough terrain; the default and most common choice.",
+        "ZevenbergenThorne": "Uses the 4 direct neighbours. Gives smoother results on gentle, smooth landscapes."
+      }
+    },
+    "group-by": {
+      "label": "Group by",
+      "help": "Combine only features sharing the same values in these fields. Without it, all features in a layer are combined into one."
+    },
+    "group-transactions": {
+      "label": "Features per transaction",
+      "help": "How many features are written per database transaction. Higher can be faster; rarely needs changing."
+    },
+    "height": {
+      "label": "Observer height",
+      "help": "Height of the observer's eyes above the ground, in elevation units. Default 2."
+    },
+    "hide-nodata": {
+      "label": "Hide nodata",
+      "help": "Still use the nodata value while building the output, but do not record it in the output bands. Software reading the result will treat those pixels as ordinary values."
+    },
+    "high-pitch": {
+      "label": "Highest pitch",
+      "help": "Mark cells out of range when seeing them would require looking up more steeply than this angle."
+    },
+    "hist": {
+      "label": "Histogram",
+      "help": "Compute a histogram: how many pixels fall into each range of values."
+    },
+    "id-metadata-item": {
+      "label": "ID metadata item",
+      "help": "Name of the metadata item read from each raster to use as its STAC id."
+    },
+    "id-method": {
+      "label": "ID method",
+      "help": "How each item's STAC 'id' is created.",
+      "choiceHelp": {
+        "filename": "Use the file name.",
+        "md5": "Use the MD5 checksum of the file.",
+        "metadata-item": "Read it from a metadata item in each raster (see ID metadata item)."
+      }
+    },
+    "ignore-missing-fields": {
+      "label": "Ignore missing fields",
+      "help": "Do not stop if a listed field does not exist in a layer."
+    },
+    "include-field": {
+      "label": "Fields to include",
+      "help": "Which attribute fields from the input to copy into the output. ALL copies every field; NONE copies none."
+    },
+    "include-geom": {
+      "label": "Include zone geometry",
+      "help": "Copy each zone's polygon to the output, so the result can be mapped."
+    },
+    "include-row-col": {
+      "label": "Include row/column",
+      "help": "Add fields with each pixel's row and column number."
+    },
+    "include-valid": {
+      "label": "Include valid features",
+      "help": "Also write features that passed the check, with an empty geometry, so every input feature appears in the report."
+    },
+    "include-xy": {
+      "label": "Include X/Y",
+      "help": "Add fields with the map coordinates of each pixel centre."
+    },
+    "init": {
+      "label": "Initial value",
+      "help": "The value every pixel starts with before features are burnt in (one per band). Defaults to 0."
+    },
+    "input": {
+      "label": "Input",
+      "help": "The file (or files) to read. Any format GDAL understands works: a local path, a URL prefixed with /vsicurl/, a file inside a zip via /vsizip/, or a database connection string."
+    },
+    "input-crs": {
+      "label": "Input CRS",
+      "help": "The coordinate reference system the input is actually in. Only set this if the file has no CRS or a wrong one; it tells GDAL how to interpret the coordinates, it does not move them."
+    },
+    "input-field": {
+      "label": "Input fields",
+      "help": "Which input-layer fields to copy to the output."
+    },
+    "input-field-type": {
+      "label": "Current field type",
+      "help": "Change every field that currently has this type, e.g. Integer or Date."
+    },
+    "input-format": {
+      "label": "Input format",
+      "help": "Restrict which drivers GDAL may use to open the input. Normally GDAL detects the format by itself; set this only when detection picks the wrong driver."
+    },
+    "input-layer": {
+      "label": "Input layer",
+      "help": "Which layer(s) of the input to read. Files such as GeoPackage, FileGDB or PostGIS databases can hold many layers; leave empty to process them all.",
+      "tip": "Run 'gdal vector info' on the file to see its layer names."
+    },
+    "input-max": {
+      "label": "Input maximum",
+      "help": "The input value that maps to Output maximum. Defaults to the band's maximum."
+    },
+    "input-min": {
+      "label": "Input minimum",
+      "help": "The input value that maps to Output minimum. Defaults to the band's minimum."
+    },
+    "input-nodata": {
+      "label": "Input nodata value",
+      "help": "Treat this pixel value in the input as 'no data', overriding (or supplying) the nodata value stored in the file. Those pixels are ignored instead of being used as real values."
+    },
+    "input-prefix": {
+      "label": "Input field prefix",
+      "help": "Text added to the start of field names that come from the input layer, to avoid clashes."
+    },
+    "interval": {
+      "label": "Contour interval",
+      "help": "Draw a contour line every this many elevation units, e.g. 10 for a line every 10 m."
+    },
+    "invert": {
+      "label": "Invert",
+      "help": "Burn the value into pixels outside the geometries instead of inside. Handy for making a mask of everything except your polygons."
+    },
+    "invisible-value": {
+      "label": "Not-visible value",
+      "help": "Pixel value written for cells hidden from the observer. Default 0."
+    },
+    "join-style": {
+      "label": "Corner style",
+      "help": "Shape of the buffer at corners.",
+      "choiceHelp": {
+        "round": "Rounded corners.",
+        "mitre": "Sharp, pointed corners (limited by Mitre limit).",
+        "bevel": "Corners cut off diagonally."
+      }
+    },
+    "keep-lower-dim": {
+      "label": "Keep lower-dimension parts",
+      "help": "Keep stray points or lines that the repair produces from a polygon, instead of dropping them."
+    },
+    "keep-nested": {
+      "label": "Keep nested parts",
+      "help": "Keep multi-part input geometries as nested collections instead of flattening their parts into the result."
+    },
+    "kernel": {
+      "label": "Kernel",
+      "help": "The neighbourhood weights to apply, either by name (such as equal, edge1, edge2, sharpen, gaussian, u, v) or as a square matrix like [[0,1,0],[1,1,1],[0,1,0]]."
+    },
+    "key": {
+      "label": "Key field(s)",
+      "help": "Field(s) that identify the same feature in both datasets, such as an ID. Matching features are updated; others are added. Default: the feature ID."
+    },
+    "kml": {
+      "label": "Write KML",
+      "help": "Also write KML files so the tiles can be opened as a super-overlay in Google Earth."
+    },
+    "layer-creation-option": {
+      "label": "Layer creation options",
+      "help": "Format-specific KEY=VALUE settings for each new vector layer, for example SPATIAL_INDEX=YES or GEOMETRY_NAME=geom. The available keys depend on the output format."
+    },
+    "layer-metadata": {
+      "label": "Layer metadata",
+      "help": "Add or update KEY=VALUE metadata on the layer."
+    },
+    "layer-only": {
+      "label": "Layer type only",
+      "help": "Change only the declared geometry type of the layer, not the features."
+    },
+    "levels": {
+      "label": "Levels",
+      "help": "A list of levels; see the command-specific note for what they mean."
+    },
+    "like": {
+      "label": "Template dataset",
+      "help": "Another dataset whose extent (and, depending on the command, CRS and grid) is copied. See the command-specific note."
+    },
+    "like-layer": {
+      "label": "Template layer",
+      "help": "Which layer of the template dataset to use, if it has more than one."
+    },
+    "like-sql": {
+      "label": "Template SQL",
+      "help": "Run this SELECT statement on the template dataset and use the resulting geometries."
+    },
+    "like-where": {
+      "label": "Template filter",
+      "help": "A WHERE condition that selects which features of the template dataset are used, e.g. name = 'Ontario'."
+    },
+    "limit": {
+      "label": "Limit",
+      "help": "Cap how much is printed; see the command-specific note."
+    },
+    "linear": {
+      "label": "Curves to lines",
+      "help": "Approximate curved geometries with straight segments."
+    },
+    "list-mdd": {
+      "label": "List metadata domains",
+      "help": "List the metadata domains (groups of metadata) present in the file."
+    },
+    "location-field": {
+      "label": "Path field name",
+      "help": "Name of the field that stores the input file's path. Default 'location'."
+    },
+    "location-name": {
+      "label": "Location field name",
+      "help": "The name of the field in the index that stores each file's path. Default 'location'."
+    },
+    "long-listing": {
+      "label": "Long listing",
+      "help": "Show size, date and permissions like 'ls -l'."
+    },
+    "low-pitch": {
+      "label": "Lowest pitch",
+      "help": "Cells below this downward angle are treated as visible only up to this angle."
+    },
+    "lower-case": {
+      "label": "Lower case",
+      "help": "Convert layer names to lower case."
+    },
+    "m": {
+      "label": "M field",
+      "help": "Optional field holding a measure value (e.g. distance along a route)."
+    },
+    "mapml-template": {
+      "label": "MapML template",
+      "help": "A template file for the MapML viewer output."
+    },
+    "mapping": {
+      "label": "Mapping",
+      "help": "Rules that map old values (or ranges) to new ones, separated by semicolons, e.g. '[0,10)=1; [10,20)=2; NO_DATA=0; DEFAULT=NO_DATA'. '[' includes and '(' excludes a range end. Use @file.txt to read rules from a file."
+    },
+    "mask": {
+      "label": "Mask",
+      "help": "A mask that marks which pixels count as valid. Its exact meaning depends on the command; see the command-specific note."
+    },
+    "max-distance": {
+      "label": "Maximum distance",
+      "help": "A distance limit; see the command-specific note."
+    },
+    "max-file-size": {
+      "label": "Maximum file size",
+      "help": "Start a new file when this size is reached, e.g. 500MB."
+    },
+    "max-length": {
+      "label": "Maximum length",
+      "help": "A maximum length; see the command-specific note."
+    },
+    "max-name": {
+      "label": "Maximum elevation field",
+      "help": "For contour polygons: name of the field that stores the upper elevation of each band."
+    },
+    "max-pixel-size": {
+      "label": "Maximum pixel size",
+      "help": "Skip rasters whose pixels are larger than this (in CRS units), i.e. rasters that are too coarse."
+    },
+    "max-points": {
+      "label": "Maximum points",
+      "help": "Use at most this many points (the closest ones) for each cell. Smaller numbers are faster and more local."
+    },
+    "max-points-per-quadrant": {
+      "label": "Maximum points per quadrant",
+      "help": "Use at most this many points from each quadrant around a cell, which balances the influence of clustered points."
+    },
+    "max-x": {
+      "label": "Maximum tile X",
+      "help": "Only generate tiles up to this column number at the maximum zoom."
+    },
+    "max-y": {
+      "label": "Maximum tile Y",
+      "help": "Only generate tiles up to this row number at the maximum zoom."
+    },
+    "max-zoom": {
+      "label": "Maximum zoom",
+      "help": "The most zoomed-in level to generate. If empty, GDAL picks the level closest to the raster's native resolution. Each level adds roughly 4 times as many tiles."
+    },
+    "maximum-gap-width": {
+      "label": "Maximum gap width",
+      "help": "Gaps between neighbouring polygons narrower than this distance (in layer units) are treated as errors to flag or fix. Wider gaps are considered intentional."
+    },
+    "maybe-visible-value": {
+      "label": "Maybe-visible value",
+      "help": "Value for cells that might be visible, given the uncertainty raster."
+    },
+    "merge-strategy": {
+      "label": "Overlap assignment",
+      "help": "Which neighbouring polygon receives an overlapping area.",
+      "choiceHelp": {
+        "longest-border": "The neighbour with the longest shared border.",
+        "max-area": "The largest neighbour.",
+        "min-area": "The smallest neighbour.",
+        "min-index": "The neighbour that comes first in the layer."
+      }
+    },
+    "metadata": {
+      "label": "Metadata",
+      "help": "Add or update metadata items as KEY=VALUE pairs, e.g. AUTHOR=Jane. Metadata is stored in the file and shown by 'info' commands; it does not change the data."
+    },
+    "metadata-domain": {
+      "label": "Metadata domain",
+      "help": "Print metadata from this domain, e.g. IMAGE_STRUCTURE. 'all' prints every domain."
+    },
+    "method": {
+      "label": "Method",
+      "help": "Which method or algorithm to use; see the command-specific note."
+    },
+    "method-field": {
+      "label": "Method fields",
+      "help": "Which method-layer fields to copy to the output."
+    },
+    "method-layer": {
+      "label": "Method layer",
+      "help": "Which layer of the method dataset to use."
+    },
+    "method-prefix": {
+      "label": "Method field prefix",
+      "help": "Text added to the start of field names that come from the method layer."
+    },
+    "min-distance": {
+      "label": "Minimum distance",
+      "help": "Ignore cells closer to the observer than this."
+    },
+    "min-max": {
+      "label": "Compute min/max",
+      "help": "Read the data to report the actual minimum and maximum value of each band."
+    },
+    "min-name": {
+      "label": "Minimum elevation field",
+      "help": "For contour polygons: name of the field that stores the lower elevation of each band."
+    },
+    "min-pixel-size": {
+      "label": "Minimum pixel size",
+      "help": "Skip rasters whose pixels are smaller than this (in CRS units), i.e. rasters that are more detailed than wanted."
+    },
+    "min-points": {
+      "label": "Minimum points",
+      "help": "A cell is set to nodata unless at least this many points fall within its search area."
+    },
+    "min-points-per-quadrant": {
+      "label": "Minimum points per quadrant",
+      "help": "Require at least this many points in each of the four quadrants around a cell. Prevents values being estimated from points all on one side."
+    },
+    "min-ring-area": {
+      "label": "Minimum ring area",
+      "help": "Drop polygons and holes smaller than this area, removing specks of data or tiny gaps."
+    },
+    "min-size": {
+      "label": "Smallest overview size",
+      "help": "Keep adding overview levels until the width and height drop to this many pixels. Default 256."
+    },
+    "min-x": {
+      "label": "Minimum tile X",
+      "help": "Only generate tiles from this column number at the maximum zoom."
+    },
+    "min-y": {
+      "label": "Minimum tile Y",
+      "help": "Only generate tiles from this row number at the maximum zoom."
+    },
+    "min-zoom": {
+      "label": "Minimum zoom",
+      "help": "The most zoomed-out level to generate. If empty, GDAL picks the level where the whole raster fits in one tile."
+    },
+    "mitre-limit": {
+      "label": "Mitre limit",
+      "help": "For mitre corners: how far a sharp corner may stick out, as a multiple of the distance, before it is bevelled."
+    },
+    "mode": {
+      "label": "Mode",
+      "help": "Which mode to run in; see the command-specific note."
+    },
+    "multi": {
+      "label": "Force multi",
+      "help": "Turn single geometries into multi-geometries (Polygon to MultiPolygon). Useful when a format requires all features to have the same type."
+    },
+    "no-alpha": {
+      "label": "No alpha band",
+      "help": "Do not add a transparency band to the tiles."
+    },
+    "no-check-crs": {
+      "label": "Skip CRS check",
+      "help": "Do not stop if inputs have different coordinate systems. Only use when you know they line up."
+    },
+    "no-check-extent": {
+      "label": "Skip extent check",
+      "help": "Do not stop if inputs cover different areas or have different pixel grids."
+    },
+    "no-clip": {
+      "label": "Do not clip",
+      "help": "Let values outside the input range map outside the output range, instead of capping them at the output minimum and maximum."
+    },
+    "no-create-empty-layers": {
+      "label": "Skip empty layers",
+      "help": "Do not create an output layer if no features end up being written to it."
+    },
+    "no-ct": {
+      "label": "Hide colour table",
+      "help": "Do not print the colour table."
+    },
+    "no-dither": {
+      "label": "No dithering",
+      "help": "Turn off dithering, which mixes palette colours in patterns to imitate missing colours. Gives flatter areas but visible banding."
+    },
+    "no-edges": {
+      "label": "Skip edge pixels",
+      "help": "Leave pixels along the outer edge of the raster and next to nodata as nodata, instead of estimating their value. Without it, GDAL fills those pixels by extrapolation so the output has no empty border."
+    },
+    "no-fl": {
+      "label": "Hide file list",
+      "help": "Do not print the list of files that make up the dataset."
+    },
+    "no-gcp": {
+      "label": "Hide GCPs",
+      "help": "Do not print the ground control point list."
+    },
+    "no-input-field": {
+      "label": "No input fields",
+      "help": "Do not copy any fields from the input layer."
+    },
+    "no-intersection-ok": {
+      "label": "Allow no overlap",
+      "help": "Only warn, instead of failing, if the raster does not overlap the tiling scheme's area."
+    },
+    "no-location-field": {
+      "label": "No path field",
+      "help": "Do not add a field with the input file's path."
+    },
+    "no-mask": {
+      "label": "Hide mask info",
+      "help": "Do not report mask band information."
+    },
+    "no-md": {
+      "label": "Hide metadata",
+      "help": "Do not print metadata."
+    },
+    "no-method-field": {
+      "label": "No method fields",
+      "help": "Do not copy any fields from the method layer."
+    },
+    "no-nodata": {
+      "label": "Hide nodata",
+      "help": "Do not report the nodata value."
+    },
+    "no-paths": {
+      "label": "No folder paths",
+      "help": "Store only file names in the zip, without their folder paths."
+    },
+    "no-update-overviews": {
+      "label": "Do not update overviews",
+      "help": "Leave the output's overviews as they are; they will no longer match the updated pixels until refreshed."
+    },
+    "nodata": {
+      "label": "Nodata value",
+      "help": "The pixel value that means 'no data here'. Pixels with this value are treated as empty: they are ignored in calculations and shown as transparent by most software.",
+      "tip": "Choose a value that cannot occur in real data, such as -9999 for elevation or 0 for imagery that never contains pure black."
+    },
+    "nodata-values-pct-threshold": {
+      "label": "Nodata threshold",
+      "help": "Percentage of source pixels that must be nodata or transparent before the output pixel becomes transparent. Default 100."
+    },
+    "num-threads": {
+      "label": "Threads",
+      "help": "How many CPU cores to use. ALL_CPUS uses every core; a number limits it so the computer stays responsive."
+    },
+    "observer-spacing": {
+      "label": "Observer spacing",
+      "help": "In cumulative mode: distance in pixels between the grid of observers."
+    },
+    "offset": {
+      "label": "Offset",
+      "help": "An offset value; see the command-specific note."
+    },
+    "omit-partitioned-field": {
+      "label": "Omit partition fields",
+      "help": "Leave the partitioning fields out of the files, since their values are already in the folder or file names."
+    },
+    "only-bbox": {
+      "label": "Use bounding box only",
+      "help": "Clip to the rectangle around the clip geometry or template, instead of its exact shape."
+    },
+    "opacity": {
+      "label": "Opacity",
+      "help": "How strongly the overlay shows, from 0 (invisible) to 100 (full strength)."
+    },
+    "open-option": {
+      "label": "Open options",
+      "help": "Driver-specific KEY=VALUE settings applied when opening the input, for example X_POSSIBLE_NAMES=lon for a CSV file. The available keys depend on the input format."
+    },
+    "operation": {
+      "label": "Operation",
+      "help": "Which overlay to perform between the input layer and the method layer.",
+      "choiceHelp": {
+        "union": "Everything from both layers, split where they overlap.",
+        "intersection": "Only areas covered by both layers.",
+        "sym-difference": "Areas covered by exactly one of the layers.",
+        "identity": "All of the input layer, split by the method layer where they overlap.",
+        "update": "The input layer with overlapping areas replaced by the method layer's features.",
+        "clip": "Parts of the input layer inside the method layer, keeping only input attributes.",
+        "erase": "Parts of the input layer outside the method layer."
+      }
+    },
+    "operator": {
+      "label": "Blend mode",
+      "help": "How the overlay is combined with the base image, like layer blend modes in an image editor.",
+      "choiceHelp": {
+        "src-over": "Overlay painted over the base, respecting its transparency.",
+        "hsv-value": "Use the overlay (e.g. a hillshade) as the brightness of the colour image.",
+        "multiply": "Darkens: multiplies colours.",
+        "screen": "Lightens: inverse of multiply.",
+        "overlay": "Increases contrast: multiply in dark areas, screen in light areas.",
+        "hard-light": "Like overlay, driven by the overlay layer.",
+        "darken": "Keeps the darker of the two.",
+        "lighten": "Keeps the lighter of the two.",
+        "color-dodge": "Brightens the base by the overlay.",
+        "color-burn": "Darkens the base by the overlay."
+      }
+    },
+    "optimization": {
+      "label": "Algorithm",
+      "help": "Force the internal algorithm. Results are identical; only speed differs. Leave on AUTO."
+    },
+    "out-of-range-value": {
+      "label": "Out-of-range value",
+      "help": "Pixel value written for cells beyond the maximum distance. Default 0."
+    },
+    "output": {
+      "label": "Output",
+      "help": "Where to write the result. The format is guessed from the file extension (.tif, .gpkg, .shp, .geojson…) unless you set Output format.",
+      "tip": "By default GDAL refuses to replace an existing file; tick Overwrite to allow it."
+    },
+    "output-crs": {
+      "label": "Output CRS",
+      "help": "The coordinate reference system to reproject the data into. Accepts EPSG codes (EPSG:4326), PROJ strings, WKT, or the name of a file whose CRS should be copied.",
+      "tip": "EPSG:4326 is longitude/latitude (WGS 84). EPSG:3857 is the Web Mercator system used by web maps. For accurate distances and areas, use a local UTM or national grid."
+    },
+    "output-data-type": {
+      "label": "Output data type",
+      "help": "The numeric type used to store pixel values in the output. It controls the range and precision of values and the file size. Leave empty to keep the input's type.",
+      "tip": "Pick Float32 when results can have decimals or negative values (slopes, ratios, NDVI). Values outside the chosen type's range are clipped.",
+      "choiceHelp": {
+        "UInt8": "Whole numbers 0 to 255 (1 byte). Typical for RGB imagery and small class codes. Called 'Byte' in older GDAL.",
+        "Byte": "Older name for UInt8: whole numbers 0 to 255.",
+        "Int8": "Whole numbers -128 to 127.",
+        "UInt16": "Whole numbers 0 to 65,535. Common for satellite imagery.",
+        "Int16": "Whole numbers -32,768 to 32,767. Common for elevation models stored in whole metres.",
+        "UInt32": "Whole numbers 0 to about 4.29 billion.",
+        "Int32": "Whole numbers from about -2.1 to 2.1 billion.",
+        "UInt64": "Very large non-negative whole numbers. Not every format supports it.",
+        "Int64": "Very large whole numbers. Not every format supports it.",
+        "Float16": "Half-precision decimals (about 3 significant digits). Small files, limited precision and format support.",
+        "Float32": "Single-precision decimals (about 7 significant digits). The usual choice for elevation, indices like NDVI, and other measurements.",
+        "Float64": "Double-precision decimals (about 15 significant digits). Use when Float32 is not precise enough; doubles file size.",
+        "CInt16": "Complex numbers with 16-bit integer parts. Used for radar data.",
+        "CInt32": "Complex numbers with 32-bit integer parts. Used for radar data.",
+        "CFloat32": "Complex numbers with 32-bit float parts. Used for radar data.",
+        "CFloat64": "Complex numbers with 64-bit float parts. Used for radar data."
+      }
+    },
+    "output-format": {
+      "label": "Output format",
+      "help": "The file format (GDAL driver short name) to write, such as GTiff, COG, GPKG, GeoJSON or 'ESRI Shapefile'. If left empty, GDAL picks a format from the output file extension.",
+      "tip": "For commands that print a report, this switches between human-readable text and JSON. 'GDALG' saves the command itself as a small file that is re-run on the fly when opened."
+    },
+    "output-layer": {
+      "label": "Output layer name",
+      "help": "The name of the layer to create in the output. If left empty, GDAL uses the input layer name (or the output file name for single-layer formats)."
+    },
+    "output-max": {
+      "label": "Output maximum",
+      "help": "The value the input maximum becomes, e.g. 255."
+    },
+    "output-min": {
+      "label": "Output minimum",
+      "help": "The value the input minimum becomes, e.g. 0."
+    },
+    "output-nodata": {
+      "label": "Output nodata value",
+      "help": "The value written to output pixels that have no data, and recorded in the file as its nodata value. Use 'None' to write no nodata value at all."
+    },
+    "output-open-option": {
+      "label": "Output open options",
+      "help": "Driver-specific KEY=VALUE settings used when opening an existing output dataset (for example when appending or updating)."
+    },
+    "output-string": {
+      "label": "Output string",
+      "help": "Internal: holds the text result when the command is called from a program. Leave empty on the command line."
+    },
+    "overlay": {
+      "label": "Overlay",
+      "help": "The second raster to blend onto the input, e.g. a hillshade."
+    },
+    "overview": {
+      "label": "Overview level",
+      "help": "Read from a lower-resolution overview of the input instead of full resolution. 0 is the first (largest) overview. Faster for large files when full detail is not needed."
+    },
+    "overview-resampling": {
+      "label": "Lower-zoom resampling",
+      "help": "Resampling used to build tiles at zoom levels below the maximum. Defaults to the main Resampling setting."
+    },
+    "overview-src": {
+      "label": "Overview source",
+      "help": "Use existing raster file(s) as overviews instead of computing them."
+    },
+    "overwrite": {
+      "label": "Overwrite",
+      "help": "Replace the output file if it already exists. Without it, the command stops instead of destroying an existing file."
+    },
+    "overwrite-layer": {
+      "label": "Overwrite layer",
+      "help": "If a layer with the same name already exists in the output, delete it and write the new one in its place. Other layers in the file are kept."
+    },
+    "parallel-method": {
+      "label": "Parallel method",
+      "help": "How work is split across CPU cores: threads, or separate processes (spawn, fork). Leave empty for the default."
+    },
+    "pipeline": {
+      "label": "Pipeline",
+      "help": "The chain of steps to run, written as 'read in.tif ! reproject --output-crs=EPSG:3857 ! write out.tif'. Each step is separated by '!'. You can also give the name of a file that holds the pipeline."
+    },
+    "pixel-function": {
+      "label": "Overlap rule",
+      "help": "How to compute output pixels where several inputs overlap, e.g. mean, max, min, median or sum. Without it, the last input listed wins."
+    },
+    "pixel-function-arg": {
+      "label": "Overlap rule arguments",
+      "help": "Extra KEY=VALUE arguments for the overlap rule, if it needs any."
+    },
+    "pixels": {
+      "label": "Pixels counted",
+      "help": "How pixels partly inside a zone are handled.",
+      "choiceHelp": {
+        "default": "Pixels whose centre is in the zone.",
+        "fractional": "Every pixel touching the zone, weighted by the fraction covered. Most accurate for small zones.",
+        "all-touched": "Every pixel touching the zone, fully counted."
+      }
+    },
+    "polygonize": {
+      "label": "Output polygons",
+      "help": "Produce filled polygons covering the area between two levels, instead of lines at each level."
+    },
+    "position": {
+      "label": "Position",
+      "help": "A location given as x,y; see the command-specific note."
+    },
+    "position-dataset": {
+      "label": "Points dataset",
+      "help": "A vector file of points to sample the raster at, instead of typing positions. The output keeps the points with the sampled values added."
+    },
+    "power": {
+      "label": "Weighting power",
+      "help": "How quickly a point's influence fades with distance. Higher values make nearby points dominate; 2 is the usual default."
+    },
+    "preserve-boundary": {
+      "label": "Preserve outer boundary",
+      "help": "Only simplify edges shared between polygons; leave the outer edge of the coverage untouched."
+    },
+    "producer-id": {
+      "label": "Producer ID",
+      "help": "Short identifier of the producing organization, written into the index."
+    },
+    "producer-name": {
+      "label": "Producer name",
+      "help": "Full name of the producing organization."
+    },
+    "profile": {
+      "label": "Profile",
+      "help": "Write the index following a specific convention.",
+      "choiceHelp": {
+        "none": "A plain GDAL tile index.",
+        "STAC-GeoParquet": "An index that follows the STAC-GeoParquet layout, so STAC tools can read it. Best with a .parquet output."
+      }
+    },
+    "promote-pixel-value-to-z": {
+      "label": "Value as Z",
+      "help": "Store the sampled pixel value as the Z (height) of each output point."
+    },
+    "propagate-nodata": {
+      "label": "Propagate nodata",
+      "help": "If any input pixel is nodata, make the output pixel nodata too, instead of computing with the nodata value."
+    },
+    "quadrant-segments": {
+      "label": "Curve smoothness",
+      "help": "Number of straight segments used for each quarter circle in rounded parts. Higher values give smoother curves and more vertices."
+    },
+    "quiet": {
+      "label": "Quiet",
+      "help": "Hide the progress bar and warning messages."
+    },
+    "radius": {
+      "label": "Search radius",
+      "help": "Only points within this distance (in CRS units) of a grid cell are used to compute its value. Cells with too few points nearby get the nodata value."
+    },
+    "radius1": {
+      "label": "Search radius X",
+      "help": "The first axis of the search ellipse, in CRS units. Points outside the ellipse are ignored for that cell."
+    },
+    "radius2": {
+      "label": "Search radius Y",
+      "help": "The second axis of the search ellipse, in CRS units."
+    },
+    "ratio": {
+      "label": "Concavity ratio",
+      "help": "Between 0 and 1. 1 gives the convex hull (no indentations); smaller values wrap the shape more tightly with deeper indentations."
+    },
+    "recursive": {
+      "label": "Recursive",
+      "help": "Also include everything inside sub-folders."
+    },
+    "reference": {
+      "label": "Reference",
+      "help": "The raster to compare against."
+    },
+    "replacement-character": {
+      "label": "Replacement character",
+      "help": "Character used in place of characters that cannot be converted."
+    },
+    "report-failures": {
+      "label": "Report failures",
+      "help": "Also list files that no driver recognizes."
+    },
+    "resampling": {
+      "label": "Resampling",
+      "help": "How output pixel values are worked out when pixels do not line up one-to-one with the input (after reprojecting, resizing or building overviews).",
+      "tip": "Use nearest for categories and class codes; bilinear or cubic for continuous values such as elevation; average when making a raster coarser.",
+      "choiceHelp": {
+        "nearest": "Takes the value of the closest input pixel. Keeps original values exactly, so use it for categories (land cover, classes, masks). Looks blocky when enlarging.",
+        "bilinear": "Averages the 4 surrounding pixels, weighted by distance. Smooth result; good default for continuous data such as elevation or temperature.",
+        "cubic": "Uses the 16 surrounding pixels for a smoother, sharper result than bilinear. Good for imagery and elevation; can slightly overshoot the original range.",
+        "cubicspline": "A smoother cubic variant that blurs a little more than cubic and overshoots less.",
+        "lanczos": "High-quality windowed-sinc filter using a 6x6 neighbourhood. Sharpest result for imagery; slowest, and can create halos near hard edges.",
+        "average": "Averages every input pixel that falls in an output pixel (ignoring nodata). The usual choice when making a raster coarser, and for overviews of continuous data.",
+        "rms": "Root mean square of the contributing pixels. Useful for downsampling quantities such as wave height or error values.",
+        "mode": "Takes the most common value among contributing pixels. Best for downsampling categorical data.",
+        "min": "Takes the minimum of the contributing (non-nodata) pixels.",
+        "max": "Takes the maximum of the contributing (non-nodata) pixels.",
+        "med": "Takes the median of the contributing (non-nodata) pixels.",
+        "q1": "Takes the first quartile (25th percentile) of the contributing pixels.",
+        "q3": "Takes the third quartile (75th percentile) of the contributing pixels.",
+        "sum": "Adds up the contributing pixels, weighted by how much of each falls in the output pixel. Use it for counts such as population, so totals are preserved.",
+        "gauss": "Applies a Gaussian blur before downsampling. Gives soft-looking overviews of imagery.",
+        "average_magphase": "Averages complex-valued data in magnitude/phase space. Only relevant for complex (radar) rasters."
+      }
+    },
+    "reserved-characters": {
+      "label": "Reserved characters",
+      "help": "Characters to remove or replace in layer names."
+    },
+    "resolution": {
+      "label": "Resolution",
+      "help": "The size of one output pixel in ground units of the output CRS, given as x,y (for example 10,10 for 10-metre pixels in a metre-based CRS). Smaller numbers mean more pixels and a larger file.",
+      "tip": "In geographic CRS such as EPSG:4326, units are degrees: 0.0001 is roughly 11 m at the equator."
+    },
+    "resume": {
+      "label": "Resume",
+      "help": "Only create tiles that do not exist yet, so an interrupted run can continue."
+    },
+    "return-code": {
+      "label": "Return code",
+      "help": "Internal: holds the exit code when called from a program. Leave empty on the command line."
+    },
+    "scale": {
+      "label": "Scale",
+      "help": "A scale factor; see the command-specific note."
+    },
+    "scheme": {
+      "label": "Partitioning scheme",
+      "help": "How output files are organized.",
+      "choiceHelp": {
+        "hive": "Folders named field=value (understood by Parquet, DuckDB, Spark…).",
+        "flat": "All files in one folder, with the value in the file name."
+      }
+    },
+    "sd-filename": {
+      "label": "Uncertainty raster",
+      "help": "A raster of standard deviations for the DEM, used to mark cells as maybe-visible."
+    },
+    "side": {
+      "label": "Side",
+      "help": "Buffer both sides of a line, or only the left or right side (relative to the line's direction)."
+    },
+    "simplify-tolerance": {
+      "label": "Simplify tolerance",
+      "help": "Remove vertices that lie within this distance of a straight line, giving a simpler outline."
+    },
+    "single": {
+      "label": "Force single",
+      "help": "Turn multi-geometries containing one part into single geometries."
+    },
+    "size": {
+      "label": "Size in pixels",
+      "help": "The width and height of the output in pixels, as width,height. Set one to 0 to keep the aspect ratio. Use this or Resolution, not both."
+    },
+    "size-threshold": {
+      "label": "Minimum region size",
+      "help": "Groups of connected pixels smaller than this many pixels are merged into their largest neighbouring region."
+    },
+    "skip": {
+      "label": "Skip failures",
+      "help": "Drop features whose geometry cannot be converted, instead of failing."
+    },
+    "skip-all-optional": {
+      "label": "Skip optional checks",
+      "help": "Only compare pixel values and size; skip all other comparisons."
+    },
+    "skip-binary": {
+      "label": "Skip byte comparison",
+      "help": "Do not check whether the two files are byte-for-byte identical."
+    },
+    "skip-blank": {
+      "label": "Skip blank tiles",
+      "help": "Do not write tiles that are completely empty or transparent."
+    },
+    "skip-crs": {
+      "label": "Skip CRS",
+      "help": "Do not compare coordinate reference systems."
+    },
+    "skip-errors": {
+      "label": "Skip errors",
+      "help": "Keep going when an individual feature or input cannot be processed, instead of stopping at the first failure. Problem items are left out of the output."
+    },
+    "skip-geolocation": {
+      "label": "Skip geolocation",
+      "help": "Do not compare geolocation array metadata."
+    },
+    "skip-geotransform": {
+      "label": "Skip georeferencing",
+      "help": "Do not compare the position and pixel size (geotransform)."
+    },
+    "skip-metadata": {
+      "label": "Skip metadata",
+      "help": "Do not compare metadata."
+    },
+    "skip-nodata": {
+      "label": "Skip nodata pixels",
+      "help": "Do not create features for pixels that are nodata."
+    },
+    "skip-on-type-mismatch": {
+      "label": "Skip mismatches",
+      "help": "Drop features whose parts cannot be converted to the requested geometry type, instead of failing."
+    },
+    "skip-overview": {
+      "label": "Skip overviews",
+      "help": "Do not compare overviews."
+    },
+    "skip-rpc": {
+      "label": "Skip RPC",
+      "help": "Do not compare RPC (satellite sensor model) metadata."
+    },
+    "skip-subdataset": {
+      "label": "Skip subdatasets",
+      "help": "Do not compare subdatasets."
+    },
+    "smoothing": {
+      "label": "Smoothing",
+      "help": "Adds a smoothing term so the grid does not pass exactly through every point. 0 means none."
+    },
+    "smoothing-iterations": {
+      "label": "Smoothing passes",
+      "help": "Number of 3x3 smoothing passes run over filled areas after interpolation, to soften artefacts. Default 0."
+    },
+    "snapping-distance": {
+      "label": "Snapping distance",
+      "help": "Vertices closer than this are snapped together so neighbouring polygons share exactly the same edge."
+    },
+    "source": {
+      "label": "Source",
+      "help": "The existing file, folder or dataset to read from."
+    },
+    "source-crs-field-name": {
+      "label": "Source CRS field",
+      "help": "Add a field to the index that records each source file's CRS. Lets the index hold files in different coordinate systems."
+    },
+    "source-crs-format": {
+      "label": "Source CRS format",
+      "help": "How the source CRS is written in that field.",
+      "choiceHelp": {
+        "auto": "EPSG code when one exists, otherwise WKT.",
+        "WKT": "Full Well-Known Text description.",
+        "EPSG": "EPSG code such as EPSG:4326.",
+        "PROJ": "PROJ string such as +proj=utm +zone=17."
+      }
+    },
+    "source-layer-field-content": {
+      "label": "Source field content",
+      "help": "What to write in the source field, using placeholders like {DS_BASENAME} (file name) or {LAYER_NAME}."
+    },
+    "source-layer-field-name": {
+      "label": "Source field name",
+      "help": "Add a field with this name recording which input file or layer each feature came from."
+    },
+    "source-layer-index": {
+      "label": "Source layer number",
+      "help": "From each input file, index only the layer at this position (starting at 0)."
+    },
+    "source-layer-name": {
+      "label": "Source layer name",
+      "help": "From each input file, index only the layer with this name."
+    },
+    "sozip-chunk-size": {
+      "label": "SOZip chunk size",
+      "help": "Size of the independently readable blocks in a seek-optimized file. Smaller chunks allow finer random access but compress slightly worse. Default 32768 bytes."
+    },
+    "sozip-min-file-size": {
+      "label": "SOZip minimum file size",
+      "help": "Files smaller than this are stored normally when Seek-optimize is 'auto'. Default 1 MB."
+    },
+    "spatial-extent-adjustment": {
+      "label": "Extent mismatch handling",
+      "help": "What to do when the panchromatic and colour bands cover different areas: use the union or intersection of extents, or require them to match."
+    },
+    "spectral": {
+      "label": "Spectral bands",
+      "help": "The lower-resolution colour bands (e.g. red, green, blue) to sharpen."
+    },
+    "split-multipolygons": {
+      "label": "Split into single polygons",
+      "help": "Write each separate area of data as its own feature instead of one multi-polygon."
+    },
+    "sql": {
+      "label": "SQL",
+      "help": "An SQL statement run against the input. Its result is used instead of the raw layer. Table names are layer names.",
+      "tip": "Example: SELECT * FROM roads WHERE type = 'highway'."
+    },
+    "start-angle": {
+      "label": "Start angle",
+      "help": "With End angle, limit the view to an arc, in degrees clockwise from north."
+    },
+    "stat": {
+      "label": "Statistics",
+      "help": "Which statistics to compute for each zone, e.g. mean, sum, min, max, count, median, stdev."
+    },
+    "stats": {
+      "label": "Statistics",
+      "help": "Compute exact statistics (minimum, maximum, mean, standard deviation) by reading every pixel. Can be slow on large files."
+    },
+    "strategy": {
+      "label": "Strategy",
+      "help": "Which strategy to use; see the command-specific note."
+    },
+    "strict": {
+      "label": "Strict",
+      "help": "Stop with an error on anything that would otherwise only be a warning."
+    },
+    "subdataset": {
+      "label": "Subdataset",
+      "help": "Report on the subdataset with this number (starting at 1) instead of the container, for files like netCDF or HDF that hold several rasters."
+    },
+    "summary": {
+      "label": "Summary only",
+      "help": "Print a short overview instead of the full report."
+    },
+    "target-aligned-pixels": {
+      "label": "Align to resolution",
+      "help": "Snap the output extent outward to whole multiples of the resolution, so pixel edges fall on round coordinates. Helps rasters produced separately line up exactly."
+    },
+    "target-height": {
+      "label": "Target height",
+      "help": "Height above ground of the thing being looked at. With 10, a pixel counts as visible if a 10 m object standing there could be seen."
+    },
+    "target-values": {
+      "label": "Target values",
+      "help": "The pixel values to measure distance to, e.g. 1 for 'water'. If empty, every non-zero pixel is a target."
+    },
+    "tight": {
+      "label": "Tight",
+      "help": "Make the hull follow the outer boundaries of input polygons closely."
+    },
+    "tile-size": {
+      "label": "Tile size",
+      "help": "Width and height of each tile in pixels. Default 256."
+    },
+    "tiling-scheme": {
+      "label": "Tiling scheme",
+      "help": "The grid of tiles and zoom levels to cut into.",
+      "choiceHelp": {
+        "WebMercatorQuad": "Standard web map tiles (Google/OSM/Leaflet) in EPSG:3857.",
+        "raster": "Tiles in the raster's own CRS and resolution, without reprojection.",
+        "WorldCRS84Quad": "Global longitude/latitude tiles (two tiles at zoom 0).",
+        "WorldMercatorWGS84Quad": "Mercator on the WGS 84 ellipsoid (EPSG:3395).",
+        "GoogleCRS84Quad": "Longitude/latitude tiles with a single square tile at zoom 0.",
+        "PseudoTMS_GlobalMercator": "Legacy gdal2tiles 'mercator' profile.",
+        "GlobalGeodeticOriginLat270": "Legacy gdal2tiles 'geodetic' profile.",
+        "APSTILE": "Alaska Polar Stereographic tile grid.",
+        "CBMTILE": "Canada Base Map tile grid (Canada Atlas Lambert, EPSG:3978).",
+        "LINZAntarticaMapTilegrid": "Antarctic polar stereographic tile grid used by Land Information New Zealand.",
+        "NZTM2000": "New Zealand Transverse Mercator tile grid (EPSG:2193)."
+      }
+    },
+    "title": {
+      "label": "Map title",
+      "help": "Title shown in the generated viewer pages."
+    },
+    "tolerance": {
+      "label": "Tolerance",
+      "help": "How far (in layer units) a simplified line may stray from the original. Larger values remove more vertices and give coarser shapes.",
+      "tip": "In EPSG:4326 the units are degrees: 0.001 is about 100 m."
+    },
+    "transform-option": {
+      "label": "Transform options",
+      "help": "Advanced KEY=VALUE settings for the coordinate transformation, e.g. a specific PROJ pipeline or how to use GCPs/RPCs. Most users never need these."
+    },
+    "transformer-option": {
+      "label": "Transformer options",
+      "help": "Advanced KEY=VALUE options for the coordinate transformer. Rarely needed."
+    },
+    "tree": {
+      "label": "Tree",
+      "help": "Show JSON output as a nested folder tree."
+    },
+    "unit": {
+      "label": "Slope unit",
+      "help": "How slope is expressed.",
+      "choiceHelp": {
+        "degree": "0 for flat to 90 for vertical.",
+        "percent": "Rise over run x 100: 100% is a 45 degree slope."
+      }
+    },
+    "unset-color-table": {
+      "label": "Remove colour table",
+      "help": "Remove the colour table (palette) from the band."
+    },
+    "unset-fid": {
+      "label": "Remove feature IDs",
+      "help": "Drop the feature ID column, so the output assigns new sequential IDs."
+    },
+    "unset-layer-metadata": {
+      "label": "Remove layer metadata",
+      "help": "Remove the named metadata item(s) from the layer."
+    },
+    "unset-metadata": {
+      "label": "Remove metadata",
+      "help": "Remove the named metadata item(s) from the dataset."
+    },
+    "unset-metadata-domain": {
+      "label": "Remove metadata domain",
+      "help": "Remove every metadata item in the named domain(s)."
+    },
+    "update": {
+      "label": "Update existing output",
+      "help": "Open the existing output dataset and add new layers to it, instead of creating a new file. Existing layers are left alone unless you also choose Overwrite layer or Append."
+    },
+    "update-extent": {
+      "label": "Update layer extent",
+      "help": "Recalculate the layer's stored bounding box to fit only the features that pass the filter."
+    },
+    "upsert": {
+      "label": "Upsert",
+      "help": "Insert new features and update existing ones that have the same feature ID. Only some formats support it (GeoPackage, PostgreSQL, Elasticsearch…). Implies Append."
+    },
+    "url": {
+      "label": "Published URL",
+      "help": "The web address where the tiles will be hosted, used in the generated viewer pages."
+    },
+    "use-source-timestamp": {
+      "label": "Use source timestamps",
+      "help": "For VRT or GTI mosaics, refresh only the areas whose source files are newer than the overviews."
+    },
+    "use-tempfile": {
+      "label": "Use temporary file",
+      "help": "Write features to a temporary file while sorting, so large layers do not have to fit in memory."
+    },
+    "variant": {
+      "label": "Shading style",
+      "help": "Which hillshade method to use.",
+      "choiceHelp": {
+        "regular": "Classic single light source.",
+        "combined": "Combines slope and oblique shading so flat areas stay light grey; looks softer.",
+        "multidirectional": "Blends light from several directions, showing detail on all slopes.",
+        "Igor": "Shades only slopes facing away from the light, a style from Igor Lazarev, with less visual noise."
+      }
+    },
+    "verbose": {
+      "label": "Verbose",
+      "help": "Print more detail about each check."
+    },
+    "visible-value": {
+      "label": "Visible value",
+      "help": "Pixel value written for cells the observer can see. Default 255."
+    },
+    "warp-option": {
+      "label": "Warp options",
+      "help": "Advanced KEY=VALUE settings for the warping engine, e.g. SAMPLE_GRID=YES or CUTLINE_ALL_TOUCHED=TRUE. Most users never need these."
+    },
+    "webviewer": {
+      "label": "Web viewer",
+      "help": "Which ready-made HTML viewer page(s) to write next to the tiles. Choose none to write only tiles."
+    },
+    "weights": {
+      "label": "Weights",
+      "help": "Weighting values; see the command-specific note."
+    },
+    "weights-band": {
+      "label": "Weights band",
+      "help": "Which band of the weights raster to use. Default 1."
+    },
+    "where": {
+      "label": "Where (attribute filter)",
+      "help": "Keep only features matching this condition, written like the WHERE part of an SQL query, e.g. population > 10000 AND country = 'CA'."
+    },
+    "window": {
+      "label": "Pixel window",
+      "help": "The area to keep, in pixels: column,row,width,height counting from the top-left corner (0,0)."
+    },
+    "x": {
+      "label": "X field",
+      "help": "The attribute field holding the X coordinate (longitude or easting)."
+    },
+    "xml-filename": {
+      "label": "GTI XML file",
+      "help": "Also write an XML file describing the index that GDAL can open directly as a single virtual mosaic."
+    },
+    "xscale": {
+      "label": "Horizontal scale (X)",
+      "help": "How many horizontal units equal one elevation unit along X. Needed when ground distances and elevations use different units, e.g. degrees and metres.",
+      "tip": "For a DEM in EPSG:4326 (degrees) with heights in metres, use about 111120. If heights are in feet over metres, use 0.3048."
+    },
+    "y": {
+      "label": "Y field",
+      "help": "The attribute field holding the Y coordinate (latitude or northing)."
+    },
+    "yscale": {
+      "label": "Horizontal scale (Y)",
+      "help": "Same as Horizontal scale (X), for the Y direction. Usually set to the same value."
+    },
+    "z": {
+      "label": "Z field",
+      "help": "Optional field holding a height value, producing 3D points."
+    },
+    "zero-for-flat": {
+      "label": "Zero for flat areas",
+      "help": "Write 0 for completely flat pixels instead of the default -9999 (flat areas have no meaningful direction)."
+    },
+    "zfactor": {
+      "label": "Vertical exaggeration",
+      "help": "Multiply elevations by this before shading. Values above 1 make relief look stronger, useful in flat areas."
+    },
+    "zfield": {
+      "label": "Value field",
+      "help": "The attribute field whose numbers are interpolated into the grid. If empty, the Z coordinate of each point is used.",
+      "tip": "Leave empty for 3D points (e.g. LiDAR); set it for 2D points with a value column."
+    },
+    "zmultiply": {
+      "label": "Value multiplier",
+      "help": "A factor every input value is multiplied by (applied after Value offset). Use it for unit changes, e.g. 0.3048 for feet to metres."
+    },
+    "zoffset": {
+      "label": "Value offset",
+      "help": "A number added to every input value before it is used (applied before Value multiplier)."
+    },
+    "zones": {
+      "label": "Zones",
+      "help": "A polygon layer (or a raster of zone codes) defining the areas to summarize, e.g. county boundaries."
+    },
+    "zones-band": {
+      "label": "Zones band",
+      "help": "When zones are a raster: which band holds the zone codes."
+    },
+    "zones-layer": {
+      "label": "Zones layer",
+      "help": "When zones are a vector file with several layers: which layer to use."
+    }
+  },
+  "commands": {
+    "gdal dataset check": {
+      "title": "Check a dataset for read errors",
+      "about": "Reads every part of a raster, vector or multidimensional dataset and reports any errors it hits. Use it to find corrupt or truncated files before you rely on them. Nothing is written; the exit code tells you whether the file is readable.",
+      "classic": null,
+      "essential": [
+        "quiet"
+      ]
+    },
+    "gdal dataset copy": {
+      "title": "Copy a dataset with all its files",
+      "about": "Copies a dataset under a new name, including all its sidecar files (for a shapefile: .shp, .shx, .dbf, .prj…). A plain file copy can miss these. The data is not converted; use 'gdal raster convert' or 'gdal vector convert' to change the format.",
+      "classic": "gdalmanage",
+      "essential": [
+        "source",
+        "destination",
+        "overwrite"
+      ]
+    },
+    "gdal dataset delete": {
+      "title": "Delete a dataset and its files",
+      "about": "Deletes a dataset together with all of its sidecar files (for example the .shx, .dbf and .prj of a shapefile, or a GeoTIFF's .aux.xml and .ovr). This cannot be undone.",
+      "classic": "gdalmanage",
+      "essential": [
+        "filename",
+        "format"
+      ]
+    },
+    "gdal dataset identify": {
+      "title": "Identify file formats",
+      "about": "Reports which GDAL driver (format) would open each file, without reading the data. Point it at a folder with Recursive to survey everything in it. Use 'gdal raster info' or 'gdal vector info' to see the contents of a file.",
+      "classic": "gdalmanage",
+      "essential": [
+        "filename",
+        "recursive",
+        "detailed",
+        "report-failures",
+        "output-format"
+      ]
+    },
+    "gdal dataset rename": {
+      "title": "Rename a dataset with all its files",
+      "about": "Renames or moves a dataset and all its sidecar files together, so nothing is left behind. The data itself is not changed.",
+      "classic": "gdalmanage",
+      "essential": [
+        "source",
+        "destination",
+        "overwrite"
+      ]
+    },
+    "gdal driver cog validate": {
+      "title": "Check a Cloud Optimized GeoTIFF",
+      "about": "Checks whether a GeoTIFF follows the Cloud Optimized GeoTIFF (COG) layout: internal tiling, overviews and the right order of data inside the file. A valid COG can be read efficiently over HTTP. To create one, use 'gdal raster convert' with output format COG.",
+      "classic": "validate_cloud_optimized_geotiff.py",
+      "essential": [
+        "full-check"
+      ]
+    },
+    "gdal driver gpkg repack": {
+      "title": "Compact a GeoPackage",
+      "about": "Rebuilds a GeoPackage file to reclaim the space left behind by deleted features or tables (SQLite VACUUM). The file is changed in place and becomes smaller; the data is unchanged.",
+      "classic": null,
+      "essential": []
+    },
+    "gdal driver gpkg validate": {
+      "title": "Check a GeoPackage against the standard",
+      "about": "Checks that a GeoPackage file follows the OGC GeoPackage specification and reports anything that does not conform. Useful before handing a file to other software that is strict about the standard.",
+      "classic": "validate_gpkg.py",
+      "essential": [
+        "full-check",
+        "verbose"
+      ]
+    },
+    "gdal driver gti create": {
+      "title": "Create a GTI tile index",
+      "about": "Builds a vector index that lists many raster files with their footprints, in the layout used by GDAL's GTI (GDAL Tile Index) driver. GDAL can then open the index as one large virtual mosaic, which scales to far more files than a VRT. Optional settings record the mosaic's resolution, data type and bands so it opens quickly.",
+      "classic": "gdaltindex",
+      "essential": [
+        "recursive",
+        "filename-filter",
+        "output-crs",
+        "resolution",
+        "xml-filename"
+      ],
+      "args": {
+        "resolution": {
+          "help": "The pixel size of the virtual mosaic, as x,y in CRS units. If not set, GDAL works it out when the index is opened."
+        },
+        "bbox": {
+          "help": "The extent of the virtual mosaic, as xmin,ymin,xmax,ymax."
+        },
+        "nodata": {
+          "help": "Nodata value(s) of the mosaic bands."
+        },
+        "mask": {
+          "help": "Declare that the mosaic has a mask band marking valid pixels."
+        }
+      }
+    },
+    "gdal driver openfilegdb repack": {
+      "title": "Compact a File Geodatabase",
+      "about": "Rebuilds the tables of an Esri File Geodatabase (.gdb) to reclaim space left by deleted or edited features. The geodatabase is changed in place.",
+      "classic": null,
+      "essential": []
+    },
+    "gdal driver parquet create-metadata-file": {
+      "title": "Create a Parquet _metadata file",
+      "about": "Writes the _metadata summary file for a dataset split across several Parquet files (a partitioned dataset). Tools such as DuckDB, Spark or GDAL can then read the schema and row-group statistics from one small file instead of opening every part.",
+      "classic": null,
+      "essential": [
+        "overwrite"
+      ]
+    },
+    "gdal driver pdf list-layers": {
+      "title": "List layers in a geospatial PDF",
+      "about": "Lists the named layers (optional content groups) in a geospatial PDF, such as 'Roads' or 'Contours'. You can then turn layers on or off with the PDF driver's open options when converting the PDF to a raster.",
+      "classic": "gdalinfo",
+      "essential": [
+        "output-format"
+      ]
+    },
+    "gdal driver rpftoc create": {
+      "title": "Create an A.TOC index for CADRG",
+      "about": "Writes an A.TOC table-of-contents file for a set of CADRG (military raster map) frame files, so they can be opened as one product. Only relevant if you work with RPF/CADRG data.",
+      "classic": null,
+      "essential": [
+        "scale",
+        "producer-id",
+        "classification"
+      ],
+      "args": {
+        "scale": {
+          "help": "The map scale as its reciprocal, e.g. 250000 for 1:250,000."
+        }
+      }
+    },
+    "gdal mdim convert": {
+      "title": "Convert a multidimensional dataset",
+      "about": "Converts multidimensional data such as netCDF, Zarr or HDF5 (arrays with dimensions like time, depth, latitude and longitude) to another multidimensional format, keeping the dimensions. It can also pick out single arrays or groups and cut out a range along a dimension. To turn one 2D slice into an ordinary raster, use 'gdal raster convert' on a subdataset instead.",
+      "classic": "gdalmdimtranslate",
+      "essential": [
+        "output-format",
+        "array",
+        "group",
+        "subset",
+        "scale-axes",
+        "creation-option"
+      ],
+      "args": {
+        "array": {
+          "help": "Convert only this array (variable), e.g. temperature, instead of the whole dataset. Repeat for several."
+        },
+        "subset": {
+          "help": "Keep part of a dimension, written as dim(start,end) or dim(value), e.g. time(\"2024-01-01\",\"2024-12-31\") or latitude(40,50)."
+        },
+        "group": {
+          "help": "Convert only this group of the dataset."
+        },
+        "scale-axes": {
+          "help": "Keep only every Nth value along a dimension, written as dim(N), e.g. time(2)."
+        }
+      }
+    },
+    "gdal mdim info": {
+      "title": "Inspect a multidimensional dataset",
+      "about": "Reports the structure of a netCDF, Zarr, HDF5 or other multidimensional dataset: its groups, arrays (variables), dimensions, attributes and coordinate systems. Use it to find array names and dimension sizes before converting or mosaicking.",
+      "classic": "gdalmdiminfo",
+      "essential": [
+        "summary",
+        "detailed",
+        "array",
+        "stats"
+      ],
+      "args": {
+        "array": {
+          "help": "Report only this array instead of the whole dataset."
+        },
+        "limit": {
+          "help": "When printing array values with Detailed, show at most this many values per dimension."
+        },
+        "detailed": {
+          "help": "Include attribute data types and the actual array values (can be very long)."
+        },
+        "summary": {
+          "help": "List only groups and arrays, without attributes or dimensions."
+        }
+      }
+    },
+    "gdal mdim mosaic": {
+      "title": "Mosaic multidimensional datasets",
+      "about": "Joins several multidimensional datasets that share the same arrays into one, for example daily netCDF files into a single dataset with a longer time axis. The result can be a virtual VRT that refers to the inputs, or a real copy in another format.",
+      "classic": null,
+      "essential": [
+        "array",
+        "output-format",
+        "creation-option"
+      ],
+      "args": {
+        "array": {
+          "help": "Only mosaic the named array(s). By default all arrays are mosaicked."
+        }
+      }
+    },
+    "gdal pipeline": {
+      "title": "Run a processing pipeline",
+      "about": "Chains several raster or vector steps into one command, written as steps joined by '!': read, then any processing steps, then write. Data flows from step to step without temporary files. Steps take the same options as the matching standalone commands.",
+      "classic": null,
+      "essential": [
+        "pipeline",
+        "output-format"
+      ],
+      "args": {
+        "pipeline": {
+          "tip": "Example: read dem.tif ! reproject --output-crs=EPSG:3857 ! hillshade ! write shade.tif. Save it with output format GDALG to store the recipe instead of the result."
+        }
+      }
+    },
+    "gdal raster as-features": {
+      "title": "Turn pixels into points or polygons",
+      "about": "Creates one vector feature per pixel, with the pixel value(s) as attributes. Choose points at pixel centres, square polygons for each pixel, or no geometry (a plain table). Good for exporting samples to a spreadsheet or database. To merge neighbouring pixels of the same value into larger shapes, use 'gdal raster polygonize' instead.",
+      "classic": null,
+      "essential": [
+        "geometry-type",
+        "band",
+        "skip-nodata",
+        "include-xy",
+        "include-row-col",
+        "output-format"
+      ],
+      "args": {
+        "geometry-type": {
+          "help": "What each pixel becomes.",
+          "choiceHelp": {
+            "none": "A table row with no geometry.",
+            "point": "A point at the pixel centre.",
+            "polygon": "A square matching the pixel outline."
+          }
+        },
+        "band": {
+          "help": "Which band values to include as attributes. Default: all bands."
+        }
+      }
+    },
+    "gdal raster aspect": {
+      "title": "Make an aspect map",
+      "about": "Computes, for each pixel of an elevation model, the compass direction the slope faces: 0 north, 90 east, 180 south, 270 west. Flat areas get -9999 (or 0 with Zero for flat). Useful for solar exposure and habitat studies.",
+      "classic": "gdaldem",
+      "essential": [
+        "band",
+        "convention",
+        "gradient-alg",
+        "zero-for-flat",
+        "no-edges",
+        "output-format"
+      ],
+      "args": {
+        "convention": {
+          "help": "How angles are measured.",
+          "choiceHelp": {
+            "azimuth": "Compass bearing: 0 is north, increasing clockwise.",
+            "trigonometric-angle": "Math convention: 0 is east, increasing counter-clockwise."
+          }
+        }
+      }
+    },
+    "gdal raster blend": {
+      "title": "Blend two rasters together",
+      "about": "Combines a colour raster with a second 'overlay' raster using a blend mode, like layer modes in an image editor. A common use is to merge a colour elevation map with a hillshade, giving a shaded relief image. Both rasters should cover the same grid.",
+      "classic": "hsv_merge.py",
+      "essential": [
+        "overlay",
+        "operator",
+        "opacity",
+        "output-format"
+      ]
+    },
+    "gdal raster calc": {
+      "title": "Calculate new pixel values (raster algebra)",
+      "about": "Computes a new raster from a formula applied to every pixel of one or more input rasters, such as NDVI from red and near-infrared bands, the difference between two elevation models, or a threshold mask (A > 100). Inputs must line up on the same area and pixel grid unless you disable the checks. For simple value-to-class mappings, 'gdal raster reclassify' is easier.",
+      "classic": "gdal_calc.py",
+      "essential": [
+        "calc",
+        "output-data-type",
+        "nodata",
+        "propagate-nodata",
+        "output-format"
+      ],
+      "args": {
+        "input": {
+          "help": "The raster(s) to use, each written as NAME=file so the expression can refer to it, e.g. A=red.tif and B=nir.tif. A single input can be left unnamed and is then called X."
+        },
+        "nodata": {
+          "help": "Nodata value for the output bands: a number, 'nan', 'inf', '-inf', or 'none' for no nodata."
+        },
+        "output-data-type": {
+          "tip": "Integer inputs produce integer output by default, so (B-A)/(B+A) gets truncated to 0. Choose Float32 for ratios and indices."
+        },
+        "dialect": {
+          "help": "Which expression engine to use.",
+          "choiceHelp": {
+            "muparser": "Full maths expressions (+, -, *, /, sqrt, sin, conditions like A > 5 ? 1 : 0).",
+            "builtin": "Single named functions applied across bands, such as sum, mean, min or max. Works in builds without muparser."
+          }
+        }
+      }
+    },
+    "gdal raster clean-collar": {
+      "title": "Clean scanned or compressed image borders",
+      "about": "Turns the noisy near-black or near-white border ('collar') around an image into pure black, white or transparency. Lossy compression such as JPEG makes edges slightly off-black, which then shows up as a dark frame when images are mosaicked. Run this first, then use the nodata value or alpha band to hide the border.",
+      "classic": "nearblack",
+      "essential": [
+        "color",
+        "color-threshold",
+        "pixel-distance",
+        "add-alpha",
+        "algorithm",
+        "output-format"
+      ],
+      "args": {
+        "color": {
+          "help": "The border colour(s) to clean: 'black', 'white', or r,g,b values."
+        },
+        "color-threshold": {
+          "help": "How far a pixel's value may differ from the border colour and still count as border. Default 15."
+        },
+        "pixel-distance": {
+          "help": "How many non-border pixels may be crossed before the search inward stops. Default 2."
+        },
+        "algorithm": {
+          "help": "How the border is searched.",
+          "choiceHelp": {
+            "floodfill": "Fills inward from the edges; handles irregular borders. Default.",
+            "twopasses": "The classic row-by-row and column-by-column scan used by older nearblack."
+          }
+        }
+      }
+    },
+    "gdal raster clip": {
+      "title": "Clip a raster",
+      "about": "Cuts out part of a raster, either by a rectangle (in map coordinates or pixels), by the outline of a vector polygon, or by the extent of another dataset. Pixels are copied as-is, with no resampling, so values do not change. To clip and reproject in one go, use 'gdal raster reproject' with a bounding box.",
+      "classic": "gdal_translate",
+      "essential": [
+        "bbox",
+        "bbox-crs",
+        "like",
+        "geometry",
+        "only-bbox",
+        "add-alpha",
+        "output-format"
+      ],
+      "args": {
+        "bbox": {
+          "help": "The rectangle to keep, as xmin,ymin,xmax,ymax (west,south,east,north) in the raster's CRS unless you set Bounding box CRS."
+        },
+        "like": {
+          "help": "A vector or raster dataset whose shape (vector) or extent (raster) is used to clip, e.g. a polygon of your study area. Pixels outside a polygon become nodata."
+        },
+        "add-alpha": {
+          "help": "Add an alpha band so pixels outside the clip polygon are transparent, for rasters without a nodata value."
+        }
+      }
+    },
+    "gdal raster color-map": {
+      "title": "Colourize a single-band raster",
+      "about": "Turns a single-band raster such as an elevation model or temperature grid into an RGB (or RGBA) colour image, using a colour map file that assigns colours to values. Typical for making colour-relief maps; combine with a hillshade using 'gdal raster blend'.",
+      "classic": "gdaldem",
+      "essential": [
+        "color-map",
+        "band",
+        "color-selection",
+        "add-alpha",
+        "output-format"
+      ],
+      "args": {
+        "color-map": {
+          "tip": "Example file: '0 0 97 71', '500 16 122 47', '1500 232 215 125', '3000 161 67 0', 'nv 0 0 0 0'. Values in between are blended."
+        }
+      }
+    },
+    "gdal raster compare": {
+      "title": "Compare two rasters",
+      "about": "Compares a raster with a reference raster and reports every difference: pixel values, size, CRS, georeferencing, metadata, overviews and so on. Use it to check that a processing change did not alter results. The exit code is the number of differences found.",
+      "classic": "gdalcompare.py",
+      "essential": [
+        "reference",
+        "skip-metadata",
+        "skip-binary",
+        "skip-all-optional"
+      ]
+    },
+    "gdal raster contour": {
+      "title": "Make contour lines from elevation",
+      "about": "Creates vector contour lines (or filled bands between levels, with Output polygons) from an elevation model or any continuous raster. Choose a fixed interval, explicit levels, or exponential levels, and store each line's elevation in a field so it can be labelled.",
+      "classic": "gdal_contour",
+      "essential": [
+        "interval",
+        "elevation-name",
+        "levels",
+        "polygonize",
+        "input-nodata",
+        "output-format"
+      ],
+      "args": {
+        "levels": {
+          "help": "Draw contours only at these exact values, e.g. 100,200,500. Use instead of Contour interval."
+        },
+        "offset": {
+          "help": "Shift the interval-based levels by this amount, e.g. interval 10 with offset 5 gives 5, 15, 25…"
+        },
+        "3d": {
+          "help": "Store the elevation as the Z coordinate of each line's vertices, producing 3D lines."
+        },
+        "input-nodata": {
+          "help": "Treat this input value as nodata so no contours are traced around it."
+        }
+      }
+    },
+    "gdal raster convert": {
+      "title": "Convert a raster to another format",
+      "about": "Copies a raster to a new file in another format, e.g. GeoTIFF to Cloud Optimized GeoTIFF, JPEG2000 to GeoTIFF, or netCDF to GeoTIFF. Pixel values, size and CRS stay the same. Use creation options to set compression or tiling. To change the CRS, size or data type, use reproject, resize or set-type.",
+      "classic": "gdal_translate",
+      "essential": [
+        "output-format",
+        "creation-option",
+        "overwrite"
+      ],
+      "args": {
+        "output-format": {
+          "tip": "COG writes a Cloud Optimized GeoTIFF with overviews, which web tools can stream efficiently."
+        }
+      }
+    },
+    "gdal raster create": {
+      "title": "Create a new raster",
+      "about": "Creates a new raster filled with a constant value, either from scratch (with a size, extent and CRS) or using another raster as a template for its grid. Useful as a blank canvas to burn vectors into or as a base for calculations.",
+      "classic": "gdal_create",
+      "essential": [
+        "size",
+        "bbox",
+        "crs",
+        "band-count",
+        "output-data-type",
+        "burn",
+        "nodata"
+      ],
+      "args": {
+        "burn": {
+          "help": "The value every pixel starts with (one per band). Default 0."
+        },
+        "bbox": {
+          "help": "The area covered, as xmin,ymin,xmax,ymax in the CRS."
+        },
+        "crs": {
+          "help": "The coordinate reference system of the new raster."
+        },
+        "size": {
+          "help": "Width and height of the new raster in pixels."
+        },
+        "input": {
+          "help": "Optional template raster: its size, extent, CRS and band layout are copied."
+        },
+        "nodata": {
+          "help": "Nodata value for the bands: a number, 'nan', 'inf', '-inf' or 'none'."
+        }
+      }
+    },
+    "gdal raster edit": {
+      "title": "Edit raster properties in place",
+      "about": "Changes a raster's descriptive properties in place, without rewriting the pixels: assign a CRS, set the extent, set or remove the nodata value, add metadata, set colour interpretation, add ground control points, or compute statistics. Nothing is resampled. To actually transform coordinates, use 'gdal raster reproject'.",
+      "classic": "gdal_edit.py",
+      "essential": [
+        "crs",
+        "bbox",
+        "nodata",
+        "metadata",
+        "stats"
+      ],
+      "args": {
+        "crs": {
+          "help": "Assign this CRS to the raster without moving any pixels. Use it to fix a missing or wrong CRS."
+        },
+        "bbox": {
+          "help": "Set the raster's extent to xmin,ymin,xmax,ymax, which stretches the pixel grid to fit. Use to georeference a raster whose corner coordinates you know."
+        },
+        "nodata": {
+          "help": "Set the nodata value: a number, 'nan', 'inf', '-inf', or 'none' to remove it."
+        },
+        "band": {
+          "help": "Apply band-level changes (nodata, scale, offset, colour table) only to this band."
+        },
+        "scale": {
+          "help": "Set the scale factor stored with each band, used by software to turn stored values into real values (real = stored x scale + offset)."
+        },
+        "offset": {
+          "help": "Set the offset stored with each band (real = stored x scale + offset)."
+        },
+        "color-map": {
+          "help": "Attach a colour table from a colour map file to the band."
+        }
+      }
+    },
+    "gdal raster fill-nodata": {
+      "title": "Fill nodata holes",
+      "about": "Fills gaps of nodata pixels by interpolating from the valid pixels around their edges, such as holes in an elevation model or gaps in imagery. It works best on small to medium holes; large gaps get smooth but invented values.",
+      "classic": "gdal_fillnodata.py",
+      "essential": [
+        "band",
+        "max-distance",
+        "smoothing-iterations",
+        "strategy",
+        "mask",
+        "output-format"
+      ],
+      "args": {
+        "max-distance": {
+          "help": "How far (in pixels) to look for valid values to interpolate from. Holes wider than about twice this stay unfilled. Default 100."
+        },
+        "strategy": {
+          "help": "How values are interpolated.",
+          "choiceHelp": {
+            "invdist": "Inverse distance weighting: closer valid pixels count more. Smooth result.",
+            "nearest": "Copy the closest valid value. Keeps original values; good for classes."
+          }
+        },
+        "mask": {
+          "help": "A raster whose first band marks pixels that may not be used as a source: 0 means invalid, anything else valid."
+        }
+      }
+    },
+    "gdal raster footprint": {
+      "title": "Outline the data area of a raster",
+      "about": "Creates a polygon tracing where a raster actually has data, ignoring nodata and transparent areas. Useful for showing coverage of satellite scenes or scanned maps, which rarely fill their bounding rectangle.",
+      "classic": "gdal_footprint",
+      "essential": [
+        "output-crs",
+        "simplify-tolerance",
+        "convex-hull",
+        "split-multipolygons",
+        "max-points",
+        "output-format"
+      ],
+      "args": {
+        "max-points": {
+          "help": "Simplify each footprint so it has at most this many vertices. Default 100; use 'unlimited' to keep every vertex."
+        },
+        "band": {
+          "help": "Which bands' valid areas define the footprint. Default: all bands."
+        },
+        "overview": {
+          "help": "Compute the footprint from this overview level instead of full resolution. Much faster on large rasters, a bit less precise."
+        },
+        "input-nodata": {
+          "help": "Treat this value as nodata when deciding which pixels are inside the footprint."
+        }
+      }
+    },
+    "gdal raster hillshade": {
+      "title": "Make a shaded relief (hillshade)",
+      "about": "Creates a greyscale image that shows terrain as if lit by the sun from one side, making hills and valleys easy to see. The input is an elevation model; the output is an 8-bit image (1 to 255, 0 for nodata). Often blended with a colour elevation map.",
+      "classic": "gdaldem",
+      "essential": [
+        "zfactor",
+        "azimuth",
+        "altitude",
+        "variant",
+        "xscale",
+        "no-edges"
+      ],
+      "args": {
+        "xscale": {
+          "tip": "If your DEM is in EPSG:4326 (degrees) with heights in metres, set 111120, or reproject to a metric CRS first; otherwise the shading is almost flat."
+        }
+      }
+    },
+    "gdal raster index": {
+      "title": "Create an index of raster files",
+      "about": "Builds a vector layer with one polygon per raster file, showing each file's extent and storing its path. Use it to see which file covers which area, or as input for MapServer tile indexes. For an index GDAL can open as a virtual mosaic, use 'gdal driver gti create'.",
+      "classic": "gdaltindex",
+      "essential": [
+        "recursive",
+        "filename-filter",
+        "output-crs",
+        "location-name",
+        "output-format"
+      ],
+      "args": {
+        "output-crs": {
+          "help": "Reproject all footprints into this CRS, so files in different coordinate systems can share one index."
+        }
+      }
+    },
+    "gdal raster info": {
+      "title": "Inspect a raster",
+      "about": "Prints the basics of a raster: format, size in pixels, number of bands, data type, CRS, extent, pixel size, nodata value and metadata. It can also compute statistics and histograms. Run it first on any unfamiliar file.",
+      "classic": "gdalinfo",
+      "essential": [
+        "output-format",
+        "stats",
+        "approx-stats",
+        "min-max",
+        "hist",
+        "subdataset"
+      ],
+      "args": {
+        "output-format": {
+          "help": "Print a readable text report or JSON.",
+          "choiceHelp": {
+            "json": "Structured JSON for programs and scripts.",
+            "text": "Human-readable text like classic gdalinfo."
+          }
+        },
+        "stats": {
+          "help": "Compute exact statistics (min, max, mean, standard deviation) by reading every pixel, or reuse ones stored in the file. They may be saved to a .aux.xml sidecar."
+        },
+        "approx-stats": {
+          "help": "Compute approximate statistics from a sample or overview. Much faster on large files."
+        }
+      }
+    },
+    "gdal raster mosaic": {
+      "title": "Mosaic rasters into one",
+      "about": "Combines several rasters covering neighbouring or overlapping areas into one, for example map tiles or satellite scenes. With a .vrt output it writes a small virtual file that points to the inputs (instant, no copy); with another format such as GeoTIFF it writes the merged pixels. Inputs must share the same CRS and number of bands; reproject first if not. To put rasters side by side as separate bands, use 'gdal raster stack'.",
+      "classic": "gdalbuildvrt",
+      "essential": [
+        "resolution",
+        "input-nodata",
+        "output-nodata",
+        "bbox",
+        "pixel-function",
+        "output-format"
+      ],
+      "args": {
+        "resolution": {
+          "help": "Pixel size of the mosaic: 'same' (inputs must match; default), 'highest', 'lowest', 'average', 'common', or explicit x,y values.",
+          "choiceHelp": {
+            "same": "All inputs must have the same pixel size.",
+            "highest": "Use the smallest pixel size among inputs (most detail).",
+            "lowest": "Use the largest pixel size among inputs.",
+            "average": "Average of the inputs' pixel sizes.",
+            "common": "The largest pixel size that divides all inputs' sizes evenly."
+          }
+        },
+        "input-nodata": {
+          "help": "Treat this value in the inputs as nodata, so it does not cover valid pixels from other inputs where they overlap."
+        },
+        "bbox": {
+          "help": "Limit the mosaic to this rectangle (xmin,ymin,xmax,ymax). Default: the union of all inputs."
+        },
+        "output-format": {
+          "tip": "Write to a .vrt first: it is instant and you can check the result before converting it to GeoTIFF or COG."
+        }
+      }
+    },
+    "gdal raster neighbors": {
+      "title": "Focal statistics and filters",
+      "about": "Computes each output pixel from the pixels around it, using a moving window (kernel). Use it for smoothing (mean, gaussian), edge detection, sharpening, or local statistics such as the maximum value within 5 pixels.",
+      "classic": null,
+      "essential": [
+        "kernel",
+        "method",
+        "size",
+        "band",
+        "output-data-type",
+        "nodata"
+      ],
+      "args": {
+        "method": {
+          "help": "How the weighted neighbour values are combined.",
+          "choiceHelp": {
+            "mean": "Average",
+            "sum": "Sum (the classic convolution).",
+            "min": "Smallest value",
+            "max": "Largest value",
+            "stddev": "Standard deviation",
+            "median": "Middle value",
+            "mode": "Most common value"
+          }
+        },
+        "size": {
+          "help": "Width of the square window in pixels (odd number such as 3, 5 or 7), for named kernels."
+        },
+        "nodata": {
+          "help": "Nodata value for the output: a number, 'nan', 'inf', '-inf' or 'none'."
+        }
+      }
+    },
+    "gdal raster nodata-to-alpha": {
+      "title": "Turn nodata into transparency",
+      "about": "Replaces the nodata value with an alpha band, so pixels that had no data become transparent and all other pixels are opaque. Useful before tiling or viewing in software that understands transparency but not nodata values.",
+      "classic": "gdalwarp",
+      "essential": [
+        "nodata",
+        "output-format",
+        "creation-option"
+      ],
+      "args": {
+        "nodata": {
+          "help": "Treat these value(s) as nodata instead of the value stored in the file: one value, or one per band ('nan', 'inf', '-inf' allowed)."
+        }
+      }
+    },
+    "gdal raster overview add": {
+      "title": "Add overviews (pyramids)",
+      "about": "Adds lower-resolution copies of a raster, called overviews or pyramids, inside the file (or in a separate .ovr file). Viewers then show zoomed-out views quickly instead of reading every pixel. The original pixels are not changed.",
+      "classic": "gdaladdo",
+      "essential": [
+        "resampling",
+        "levels",
+        "min-size",
+        "external",
+        "creation-option"
+      ],
+      "args": {
+        "levels": {
+          "help": "Reduction factors for each overview, e.g. 2,4,8,16: each level is that many times smaller in width and height. If empty, GDAL keeps halving until the image is smaller than the minimum size."
+        },
+        "resampling": {
+          "tip": "Use average for imagery and elevation, nearest or mode for classified data."
+        },
+        "creation-option": {
+          "help": "Settings for the overview data, e.g. COMPRESS=DEFLATE."
+        }
+      }
+    },
+    "gdal raster overview delete": {
+      "title": "Remove overviews",
+      "about": "Removes all overviews from a raster (or deletes the separate .ovr file with External). Use before rebuilding overviews with different settings.",
+      "classic": "gdaladdo",
+      "essential": [
+        "external"
+      ]
+    },
+    "gdal raster overview refresh": {
+      "title": "Refresh overviews",
+      "about": "Recomputes existing overviews after the full-resolution pixels have changed, optionally only for a given area, or only for the parts of a VRT/GTI mosaic whose source files are newer. Keeps zoomed-out views in sync with the data.",
+      "classic": "gdaladdo",
+      "essential": [
+        "resampling",
+        "bbox",
+        "like",
+        "use-source-timestamp",
+        "levels"
+      ],
+      "args": {
+        "bbox": {
+          "help": "Only refresh overviews within this rectangle (xmin,ymin,xmax,ymax)."
+        },
+        "like": {
+          "help": "Only refresh the area covered by these dataset(s), e.g. the tiles you just updated."
+        },
+        "levels": {
+          "help": "Only refresh overviews with these reduction factors, e.g. 2,4."
+        }
+      }
+    },
+    "gdal raster pansharpen": {
+      "title": "Pansharpen imagery",
+      "about": "Combines a sharp, high-resolution greyscale (panchromatic) band with lower-resolution colour bands from the same satellite, producing a colour image at the higher resolution. Inputs must overlap and use the same CRS.",
+      "classic": "gdal_pansharpen.py",
+      "essential": [
+        "spectral",
+        "resampling",
+        "weights",
+        "nodata",
+        "output-format"
+      ],
+      "args": {
+        "input": {
+          "help": "The high-resolution panchromatic band."
+        },
+        "weights": {
+          "help": "How much each colour band contributes to the simulated panchromatic band, one value per spectral band. Default: equal weights."
+        },
+        "nodata": {
+          "help": "Override the nodata value of the input bands."
+        },
+        "bit-depth": {
+          "help": "Override the number of bits actually used by the input values, e.g. 12 for 12-bit data stored in 16-bit files."
+        }
+      }
+    },
+    "gdal raster pipeline": {
+      "title": "Run a raster pipeline",
+      "about": "Chains several raster steps into one command, written as read ! step ! step ! write. Data passes between steps in memory without temporary files. Each step accepts the options of the matching 'gdal raster' command.",
+      "classic": null,
+      "essential": [
+        "pipeline",
+        "output-format"
+      ],
+      "args": {
+        "pipeline": {
+          "tip": "Example: read in.tif ! reproject --output-crs=EPSG:32617 ! clip --bbox=… ! write out.tif"
+        }
+      }
+    },
+    "gdal raster pixel-info": {
+      "title": "Read pixel values at locations",
+      "about": "Reports the value of each band at one or more locations, given as pixel coordinates or map coordinates, or read from a vector layer of points. Use it to sample a raster at field sites or check a value at a known spot.",
+      "classic": "gdallocationinfo",
+      "essential": [
+        "position",
+        "position-crs",
+        "band",
+        "position-dataset",
+        "resampling",
+        "output-format"
+      ],
+      "args": {
+        "position": {
+          "help": "The location to query as x,y. By default these are pixel column,row; set Position CRS to use map coordinates."
+        },
+        "position-crs": {
+          "help": "The CRS of the position, e.g. EPSG:4326 for longitude,latitude. 'pixel' (default) means column,row."
+        },
+        "resampling": {
+          "help": "How to read values between pixel centres.",
+          "choiceHelp": {
+            "nearest": "Value of the pixel the point falls in.",
+            "bilinear": "Interpolated from the 4 nearest pixels.",
+            "cubic": "Interpolated from 16 nearest pixels.",
+            "cubicspline": "Smooth cubic interpolation."
+          }
+        },
+        "include-field": {
+          "help": "Which fields from the point dataset to copy alongside the sampled values. Default ALL."
+        }
+      }
+    },
+    "gdal raster polygonize": {
+      "title": "Turn raster regions into polygons",
+      "about": "Converts areas of connected pixels with the same value into vector polygons, with the value stored in a field. Typical for turning a classified map (land cover, flood extent) into shapes. Noisy rasters give many tiny polygons; run 'gdal raster sieve' first to remove them.",
+      "classic": "gdal_polygonize.py",
+      "essential": [
+        "band",
+        "attribute-name",
+        "connect-diagonal-pixels",
+        "output-layer",
+        "output-format"
+      ],
+      "args": {
+        "attribute-name": {
+          "help": "Name of the field that stores each polygon's pixel value. Default DN."
+        }
+      }
+    },
+    "gdal raster proximity": {
+      "title": "Make a distance map",
+      "about": "Computes, for every pixel, the distance to the nearest 'target' pixel (for example the nearest water or road pixel). Useful for suitability analysis or buffer zones on rasters.",
+      "classic": "gdal_proximity.py",
+      "essential": [
+        "target-values",
+        "distance-units",
+        "max-distance",
+        "fixed-value",
+        "nodata",
+        "output-data-type"
+      ],
+      "args": {
+        "max-distance": {
+          "help": "Stop measuring beyond this distance; pixels further away get the nodata value."
+        },
+        "nodata": {
+          "help": "Value written for pixels beyond the maximum distance."
+        }
+      }
+    },
+    "gdal raster reclassify": {
+      "title": "Reclassify raster values",
+      "about": "Replaces pixel values or ranges of values with new ones, according to a list of rules, for example turning elevations into height bands or merging land-cover classes. Values not covered by any rule are kept, or handled by a DEFAULT rule.",
+      "classic": null,
+      "essential": [
+        "mapping",
+        "output-data-type",
+        "output-format"
+      ]
+    },
+    "gdal raster reproject": {
+      "title": "Reproject a raster",
+      "about": "Transforms a raster into a different coordinate reference system, for example from latitude/longitude to UTM or Web Mercator. Because the pixel grid changes, every output pixel is resampled from the input. You can also set the output resolution, extent or size at the same time. To only label a raster with a CRS (no transform), use 'gdal raster edit'.",
+      "classic": "gdalwarp",
+      "essential": [
+        "output-crs",
+        "resampling",
+        "resolution",
+        "bbox",
+        "output-nodata",
+        "output-format"
+      ],
+      "args": {
+        "like": {
+          "help": "A raster whose CRS, extent, size and nodata are copied, so the output lines up pixel for pixel with it."
+        },
+        "bbox": {
+          "help": "The area the output covers, as xmin,ymin,xmax,ymax in the output CRS (or in Bounding box CRS)."
+        },
+        "size": {
+          "help": "Output width,height in pixels. Use instead of Resolution."
+        },
+        "resampling": {
+          "tip": "The default nearest is right for classified data; for elevation or imagery choose bilinear or cubic for smoother results."
+        }
+      }
+    },
+    "gdal raster resize": {
+      "title": "Resize a raster",
+      "about": "Changes a raster's number of pixels (and so the pixel size) while covering the same area. Give a size in pixels or a percentage such as 50%, or a target resolution. Values are resampled; the CRS and extent stay the same.",
+      "classic": "gdal_translate",
+      "essential": [
+        "size",
+        "resolution",
+        "resampling",
+        "output-format"
+      ],
+      "args": {
+        "size": {
+          "help": "New width,height in pixels, or percentages like 50%,50%. Use 0 for one of them to keep the aspect ratio."
+        },
+        "resampling": {
+          "choiceHelp": {
+            "average": "Best when shrinking continuous data or imagery."
+          }
+        }
+      }
+    },
+    "gdal raster rgb-to-palette": {
+      "title": "Convert RGB to a palette image",
+      "about": "Reduces a 3-band RGB image to a single band with a colour table (up to 256 colours). Files become much smaller, which suits scanned maps and graphics. Photo-like images may show banding.",
+      "classic": "rgb2pct.py",
+      "essential": [
+        "color-count",
+        "color-map",
+        "no-dither",
+        "output-format"
+      ],
+      "args": {
+        "color-map": {
+          "help": "Use the colour table from this file instead of computing an optimal one."
+        },
+        "bit-depth": {
+          "help": "Precision of the colour search: 5 bits (fast, default) or 8 bits (exact but slower).",
+          "choiceHelp": {
+            "5": "Faster, slightly less accurate colours.",
+            "8": "More accurate, slower."
+          }
+        }
+      }
+    },
+    "gdal raster roughness": {
+      "title": "Make a roughness map",
+      "about": "Computes terrain roughness from an elevation model: the largest elevation difference between each pixel and its 8 neighbours. High values mark rugged terrain, low values smooth terrain.",
+      "classic": "gdaldem",
+      "essential": [
+        "band",
+        "no-edges",
+        "output-format"
+      ]
+    },
+    "gdal raster scale": {
+      "title": "Rescale pixel values",
+      "about": "Stretches pixel values linearly from one range to another, for example 16-bit satellite values 0–4000 to 0–255 for display. Combine with Output data type UInt8 to make a viewable 8-bit image. To apply a file's stored scale/offset instead, use 'gdal raster unscale'.",
+      "classic": "gdal_translate",
+      "essential": [
+        "input-min",
+        "input-max",
+        "output-min",
+        "output-max",
+        "output-data-type",
+        "exponent"
+      ],
+      "args": {
+        "band": {
+          "help": "Only rescale this band; other bands are copied unchanged."
+        }
+      }
+    },
+    "gdal raster select": {
+      "title": "Select or reorder bands",
+      "about": "Keeps only some bands of a raster, in the order you list them, e.g. 4,3,2 to build a false-colour image from a satellite scene. Bands can be given by number or by colour name such as red. The pixel values are not changed.",
+      "classic": "gdal_translate",
+      "essential": [
+        "band",
+        "exclude",
+        "mask",
+        "output-format"
+      ],
+      "args": {
+        "band": {
+          "help": "The bands to keep, in output order: numbers starting at 1, colour names (red, green, blue), 'mask' or 'mask:<band>'."
+        },
+        "exclude": {
+          "help": "Drop the listed bands and keep all the others."
+        },
+        "mask": {
+          "help": "Which band to use as the output's mask (validity) band, or 'none' to drop it."
+        }
+      }
+    },
+    "gdal raster set-type": {
+      "title": "Change the pixel data type",
+      "about": "Converts the numbers stored in a raster to another data type, for example Float64 to Float32 to halve the size, or Float32 to Int16. Values are converted directly, not rescaled: decimals are rounded and out-of-range values are clipped. Use 'gdal raster scale' to stretch values into a new range.",
+      "classic": "gdal_translate",
+      "essential": [
+        "output-data-type",
+        "output-format",
+        "creation-option"
+      ]
+    },
+    "gdal raster sieve": {
+      "title": "Remove small patches (sieve)",
+      "about": "Removes groups of connected pixels smaller than a size threshold by merging them into their largest neighbouring group. It cleans up 'salt and pepper' noise in classified rasters, usually before polygonizing.",
+      "classic": "gdal_sieve.py",
+      "essential": [
+        "size-threshold",
+        "connect-diagonal-pixels",
+        "band",
+        "mask",
+        "output-format"
+      ],
+      "args": {
+        "mask": {
+          "help": "A raster whose first band marks which pixels are considered: zero means ignore, anything else means use."
+        }
+      }
+    },
+    "gdal raster slope": {
+      "title": "Make a slope map",
+      "about": "Computes how steep the terrain is at each pixel of an elevation model, in degrees or percent. Horizontal and vertical units must match: for a DEM in degrees with heights in metres, set a horizontal scale or reproject first.",
+      "classic": "gdaldem",
+      "essential": [
+        "unit",
+        "xscale",
+        "gradient-alg",
+        "band",
+        "no-edges",
+        "output-format"
+      ]
+    },
+    "gdal raster stack": {
+      "title": "Stack rasters as bands",
+      "about": "Puts several rasters together as separate bands of one output, for example single-band red, green and blue files into one RGB image, or a time series into one multi-band file. With a .vrt output it only references the inputs. To merge neighbouring tiles into one larger image, use 'gdal raster mosaic'.",
+      "classic": "gdalbuildvrt",
+      "essential": [
+        "band",
+        "resolution",
+        "bbox",
+        "output-format"
+      ],
+      "args": {
+        "resolution": {
+          "help": "Pixel size of the output: 'same' (default), 'highest', 'lowest', 'average', 'common', or explicit x,y."
+        },
+        "band": {
+          "help": "Which band(s) to take from each input. Default: all."
+        }
+      }
+    },
+    "gdal raster tile": {
+      "title": "Cut a raster into map tiles",
+      "about": "Cuts a raster into a folder of small image tiles (z/x/y) for web maps such as Leaflet or OpenLayers, at a range of zoom levels. It reprojects to the chosen tiling scheme and can write ready-made HTML viewers. For a single file that serves tiles, consider a COG, MBTiles or PMTiles via 'gdal raster convert'.",
+      "classic": "gdal2tiles.py",
+      "essential": [
+        "tiling-scheme",
+        "min-zoom",
+        "max-zoom",
+        "output-format",
+        "resampling",
+        "webviewer"
+      ],
+      "args": {
+        "output-format": {
+          "help": "Image format of each tile: PNG (default, supports transparency), JPEG (smaller, no transparency) or WEBP."
+        },
+        "convention": {
+          "help": "How tile rows are numbered.",
+          "choiceHelp": {
+            "xyz": "Row 0 at the top (Google/OSM/Leaflet style). Default.",
+            "tms": "Row 0 at the bottom (TMS style)."
+          }
+        },
+        "resampling": {
+          "help": "Resampling at the most detailed zoom level. Default cubic."
+        },
+        "output-nodata": {
+          "help": "Value treated as transparent in the output tiles."
+        }
+      }
+    },
+    "gdal raster tpi": {
+      "title": "Make a topographic position index",
+      "about": "Computes the Topographic Position Index from an elevation model: each pixel's height minus the average of its 8 neighbours. Positive values mark ridges and hilltops, negative values valleys, near zero flat ground or constant slopes.",
+      "classic": "gdaldem",
+      "essential": [
+        "band",
+        "no-edges",
+        "output-format"
+      ]
+    },
+    "gdal raster tri": {
+      "title": "Make a terrain ruggedness index",
+      "about": "Computes the Terrain Ruggedness Index from an elevation model: how much each pixel's height differs from its 8 neighbours. Higher values mean more rugged terrain.",
+      "classic": "gdaldem",
+      "essential": [
+        "algorithm",
+        "band",
+        "no-edges",
+        "output-format"
+      ],
+      "args": {
+        "algorithm": {
+          "help": "Which TRI formula to use.",
+          "choiceHelp": {
+            "Riley": "Square root of the sum of squared differences (Riley et al. 1999). Common for terrain studies.",
+            "Wilson": "Mean absolute difference (Wilson et al. 2007). Common for bathymetry."
+          }
+        }
+      }
+    },
+    "gdal raster unscale": {
+      "title": "Apply stored scale and offset",
+      "about": "Converts the stored integer values of a raster into real-world values using the scale and offset recorded in the file (real = stored x scale + offset). Common for satellite products and netCDF that store e.g. temperature as integers. The output is usually Float32.",
+      "classic": "gdal_translate",
+      "essential": [
+        "output-data-type",
+        "output-format"
+      ]
+    },
+    "gdal raster update": {
+      "title": "Update a raster with another",
+      "about": "Writes the pixels of the input raster into an existing output raster where they overlap, reprojecting and resampling as needed. The rest of the output is untouched, and its overviews are refreshed. Use it to patch new data into a larger mosaic.",
+      "classic": "gdalwarp",
+      "essential": [
+        "resampling",
+        "geometry",
+        "no-update-overviews"
+      ],
+      "args": {
+        "geometry": {
+          "help": "Only update pixels inside this shape (WKT or GeoJSON)."
+        }
+      }
+    },
+    "gdal raster viewshed": {
+      "title": "Compute a viewshed",
+      "about": "Works out which pixels of an elevation model can be seen from an observer point, given an eye height. The output marks visible and hidden areas. Useful for siting towers or assessing visual impact.",
+      "classic": "gdal_viewshed",
+      "essential": [
+        "position",
+        "height",
+        "target-height",
+        "max-distance",
+        "mode",
+        "output-format"
+      ],
+      "args": {
+        "position": {
+          "help": "Observer location as x,y in the DEM's CRS units."
+        },
+        "max-distance": {
+          "help": "Only compute visibility up to this distance from the observer; also limits the output extent."
+        },
+        "mode": {
+          "help": "What the output pixels contain.",
+          "choiceHelp": {
+            "normal": "Visible / not visible values.",
+            "DEM": "The minimum height a target must have at each pixel to be visible.",
+            "ground": "The height above ground that would be visible at each pixel.",
+            "cumulative": "Counts, for a grid of observers, how many can see each pixel."
+          }
+        }
+      }
+    },
+    "gdal raster zonal-stats": {
+      "title": "Summarize a raster by zones",
+      "about": "Calculates statistics of raster values (mean, sum, min, max, count…) within each zone, where zones are polygons such as districts or watersheds, or a raster of zone codes. The result is a table or layer with one row per zone.",
+      "classic": null,
+      "essential": [
+        "zones",
+        "stat",
+        "band",
+        "pixels",
+        "include-field",
+        "output-format"
+      ],
+      "args": {
+        "include-field": {
+          "help": "Fields from the zone polygons to copy to the output, such as a name or ID, so each result can be identified."
+        },
+        "weights": {
+          "help": "A raster of weights for weighted statistics (weighted_mean etc.)."
+        },
+        "strategy": {
+          "help": "How the work is organized for polygon zones; affects speed only.",
+          "choiceHelp": {
+            "feature": "Read the raster area under each polygon in turn. Good for few or small zones.",
+            "raster": "Read the raster in chunks and find the polygons in each. Good for many zones."
+          }
+        }
+      }
+    },
+    "gdal vector buffer": {
+      "title": "Buffer geometries",
+      "about": "Grows each geometry outward by a fixed distance, producing polygons: a circle around each point, a corridor around each line, or a larger polygon. A negative distance shrinks polygons. The distance is in the layer's units, so reproject data in degrees to a metric CRS first.",
+      "classic": null,
+      "essential": [
+        "distance",
+        "endcap-style",
+        "join-style",
+        "quadrant-segments",
+        "side",
+        "output-format"
+      ]
+    },
+    "gdal vector check-coverage": {
+      "title": "Check a polygon coverage",
+      "about": "Checks a layer of polygons meant to tile an area without gaps or overlaps (like parcels or counties) and outputs the places where neighbours overlap, leave narrow gaps, or have edges that do not match exactly. Fix problems with 'gdal vector clean-coverage'.",
+      "classic": null,
+      "essential": [
+        "maximum-gap-width",
+        "include-valid",
+        "geometry-field",
+        "output-format"
+      ]
+    },
+    "gdal vector check-geometry": {
+      "title": "Find invalid geometries",
+      "about": "Checks every geometry for validity problems such as self-intersecting polygons and writes the locations of the errors. Invalid geometries cause errors in overlays and some software. Fix them with 'gdal vector make-valid'.",
+      "classic": null,
+      "essential": [
+        "include-field",
+        "include-valid",
+        "geometry-field",
+        "output-format"
+      ],
+      "args": {
+        "include-field": {
+          "help": "Fields to copy from the input, such as an ID, to identify the bad features. Default NONE."
+        }
+      }
+    },
+    "gdal vector clean-coverage": {
+      "title": "Fix gaps and overlaps in polygons",
+      "about": "Adjusts a layer of neighbouring polygons so shared boundaries match exactly, assigning overlaps to one neighbour and closing small gaps. Use after 'gdal vector check-coverage' reports problems, or before simplifying a coverage.",
+      "classic": null,
+      "essential": [
+        "snapping-distance",
+        "maximum-gap-width",
+        "merge-strategy",
+        "output-format"
+      ]
+    },
+    "gdal vector clip": {
+      "title": "Clip vector data",
+      "about": "Keeps only the parts of features that fall inside a rectangle, a polygon, or the extent of another dataset. Features crossing the boundary are cut. To select whole features without cutting them, use 'gdal vector filter'.",
+      "classic": "ogr2ogr",
+      "essential": [
+        "bbox",
+        "bbox-crs",
+        "like",
+        "like-where",
+        "geometry",
+        "output-format"
+      ],
+      "args": {
+        "like": {
+          "help": "A dataset whose geometries (vector) or extent (raster) are used as the clipping shape, e.g. a study-area polygon."
+        }
+      }
+    },
+    "gdal vector combine": {
+      "title": "Combine features into multi-geometries",
+      "about": "Merges the geometries of many features into a single multi-part feature (e.g. many polygons into one MultiPolygon), optionally once per group of features sharing an attribute value. Boundaries between parts are kept; use 'gdal vector dissolve' afterwards to merge touching parts.",
+      "classic": null,
+      "essential": [
+        "group-by",
+        "keep-nested",
+        "add-extra-fields",
+        "output-format"
+      ],
+      "args": {
+        "add-extra-fields": {
+          "help": "Whether to keep fields other than the group-by fields.",
+          "choiceHelp": {
+            "no": "Only keep the group-by fields.",
+            "sometimes-identical": "Keep fields that have the same value within at least one group.",
+            "always-identical": "Keep fields that have the same value within every group."
+          }
+        }
+      }
+    },
+    "gdal vector concat": {
+      "title": "Merge vector files into one",
+      "about": "Combines features from several vector files or layers into one output: by default layers with the same name are merged, or everything can go into a single layer. Fields are unified, and data can be reprojected to a common CRS on the way. Good for joining tiles or monthly exports.",
+      "classic": "ogrmerge.py",
+      "essential": [
+        "mode",
+        "output-layer",
+        "source-layer-field-name",
+        "output-crs",
+        "output-format"
+      ],
+      "args": {
+        "mode": {
+          "help": "How input layers map to output layers.",
+          "choiceHelp": {
+            "merge-per-layer-name": "Layers with the same name are merged into one.",
+            "stack": "Each input layer becomes its own output layer.",
+            "single": "Everything goes into one output layer."
+          }
+        },
+        "output-crs": {
+          "help": "Reproject every input into this CRS so they can be merged."
+        },
+        "input-crs": {
+          "help": "Assume inputs are in this CRS, for files that lack one."
+        }
+      }
+    },
+    "gdal vector concave-hull": {
+      "title": "Concave hull around geometries",
+      "about": "Computes a polygon that wraps each feature's geometry more tightly than a convex hull, following inward bends. Good for outlining clusters of points.",
+      "classic": null,
+      "essential": [
+        "ratio",
+        "allow-holes",
+        "tight",
+        "output-format"
+      ]
+    },
+    "gdal vector convert": {
+      "title": "Convert vector data to another format",
+      "about": "Copies vector data to another format, e.g. Shapefile to GeoPackage, GeoJSON to FlatGeobuf, or a file into PostGIS. Features, attributes and CRS are kept. To reproject or filter at the same time, use 'gdal vector reproject', 'gdal vector filter' or a pipeline.",
+      "classic": "ogr2ogr",
+      "essential": [
+        "output-format",
+        "input-layer",
+        "output-layer",
+        "layer-creation-option",
+        "overwrite",
+        "append"
+      ]
+    },
+    "gdal vector convex-hull": {
+      "title": "Convex hull around geometries",
+      "about": "Replaces each geometry with its convex hull: the smallest polygon without inward bends that contains it, like a rubber band stretched around it. To get one hull around all features, combine them first with 'gdal vector combine'.",
+      "classic": null,
+      "essential": [
+        "active-layer",
+        "output-format"
+      ]
+    },
+    "gdal vector create": {
+      "title": "Create an empty vector layer",
+      "about": "Creates a new vector dataset with an empty layer of a given geometry type, CRS and fields, or copies the structure (not the features) of another dataset. Useful for templates before digitizing or appending data.",
+      "classic": null,
+      "essential": [
+        "geometry-type",
+        "crs",
+        "field",
+        "schema",
+        "output-layer",
+        "output-format"
+      ],
+      "args": {
+        "geometry-type": {
+          "help": "Geometry type of the new layer, e.g. POINT, LINESTRING, POLYGON, MULTIPOLYGON or NONE for a table."
+        },
+        "field": {
+          "help": "Add a field, written as name:type, e.g. name:String or population:Integer. Repeat for each field."
+        },
+        "fid": {
+          "help": "Name of the feature ID column, for formats that have one."
+        },
+        "schema": {
+          "help": "A JSON schema file (from 'gdal vector export-schema') defining the fields to create."
+        }
+      }
+    },
+    "gdal vector dissolve": {
+      "title": "Dissolve internal boundaries",
+      "about": "Unions the parts of each feature's geometry so overlapping or touching parts merge and internal boundaries disappear. It works feature by feature; to dissolve many features by an attribute, first run 'gdal vector combine' with Group by, then dissolve.",
+      "classic": null,
+      "essential": [
+        "active-layer",
+        "output-format"
+      ]
+    },
+    "gdal vector edit": {
+      "title": "Edit vector layer properties",
+      "about": "Changes properties of a layer without touching its features' coordinates: assign a CRS, set the declared geometry type, and add or remove dataset and layer metadata. To actually transform coordinates, use 'gdal vector reproject'.",
+      "classic": "ogr2ogr",
+      "essential": [
+        "crs",
+        "geometry-type",
+        "metadata",
+        "layer-metadata",
+        "output-format"
+      ],
+      "args": {
+        "crs": {
+          "help": "Assign this CRS without changing coordinates. Use to fix a missing or wrong CRS."
+        },
+        "geometry-type": {
+          "help": "Change the declared geometry type of the layer (features are not converted)."
+        }
+      }
+    },
+    "gdal vector explode-collections": {
+      "title": "Split multi-part features",
+      "about": "Splits each multi-part feature (MultiPolygon, MultiLineString, GeometryCollection) into separate single-part features, each with a copy of the attributes.",
+      "classic": "ogr2ogr",
+      "essential": [
+        "geometry-type",
+        "skip-on-type-mismatch",
+        "output-format"
+      ],
+      "args": {
+        "geometry-type": {
+          "help": "Convert the exploded parts to this type, e.g. POLYGON."
+        }
+      }
+    },
+    "gdal vector export-schema": {
+      "title": "Export a layer's schema",
+      "about": "Writes a JSON description of a dataset's layers and fields (names, types, widths). Use it to document data, or as a template for 'gdal vector create' or the OGR_SCHEMA open option.",
+      "classic": null,
+      "essential": [
+        "input-layer"
+      ]
+    },
+    "gdal vector filter": {
+      "title": "Filter features",
+      "about": "Keeps only the features that match an attribute condition (Where) and/or intersect a bounding box. Matching features are kept whole, not cut. To cut features at a boundary, use 'gdal vector clip'.",
+      "classic": "ogr2ogr",
+      "essential": [
+        "where",
+        "bbox",
+        "active-layer",
+        "output-format"
+      ],
+      "args": {
+        "bbox": {
+          "help": "Keep features that intersect this rectangle, xmin,ymin,xmax,ymax in the layer's CRS."
+        }
+      }
+    },
+    "gdal vector grid average": {
+      "title": "Grid points by moving average",
+      "about": "Creates a raster from scattered points where each cell is the average of the points within the search ellipse around it. Points come from a vector layer; set the value field (or use the points' Z values), the output extent and either a resolution or a size in pixels. See the other 'gdal vector grid' commands for other interpolation methods.",
+      "classic": "gdal_grid",
+      "essential": [
+        "zfield",
+        "resolution",
+        "extent",
+        "radius",
+        "min-points",
+        "nodata"
+      ]
+    },
+    "gdal vector grid average-distance": {
+      "title": "Grid points by average distance",
+      "about": "Creates a raster where each cell holds the average distance from the cell centre to the points within the search ellipse. Describes point density rather than values. Points come from a vector layer; set the value field (or use the points' Z values), the output extent and either a resolution or a size in pixels. See the other 'gdal vector grid' commands for other interpolation methods.",
+      "classic": "gdal_grid",
+      "essential": [
+        "zfield",
+        "resolution",
+        "extent",
+        "radius",
+        "min-points",
+        "nodata"
+      ]
+    },
+    "gdal vector grid average-distance-points": {
+      "title": "Grid points by distance between points",
+      "about": "Creates a raster where each cell holds the average distance between the points found within its search ellipse. Describes point spacing. Points come from a vector layer; set the value field (or use the points' Z values), the output extent and either a resolution or a size in pixels. See the other 'gdal vector grid' commands for other interpolation methods.",
+      "classic": "gdal_grid",
+      "essential": [
+        "zfield",
+        "resolution",
+        "extent",
+        "radius",
+        "min-points",
+        "nodata"
+      ]
+    },
+    "gdal vector grid count": {
+      "title": "Count points per grid cell",
+      "about": "Creates a raster where each cell holds the number of points within its search ellipse. A simple point-density map. Points come from a vector layer; set the value field (or use the points' Z values), the output extent and either a resolution or a size in pixels. See the other 'gdal vector grid' commands for other interpolation methods.",
+      "classic": "gdal_grid",
+      "essential": [
+        "zfield",
+        "resolution",
+        "extent",
+        "radius",
+        "min-points",
+        "nodata"
+      ]
+    },
+    "gdal vector grid invdist": {
+      "title": "Interpolate points by inverse distance",
+      "about": "Creates a smooth surface from scattered points using inverse distance weighting: nearby points influence a cell more than distant ones. The most common choice for interpolating measurements such as rainfall or elevation samples. Points come from a vector layer; set the value field (or use the points' Z values), the output extent and either a resolution or a size in pixels. See the other 'gdal vector grid' commands for other interpolation methods.",
+      "classic": "gdal_grid",
+      "essential": [
+        "zfield",
+        "power",
+        "resolution",
+        "extent",
+        "radius",
+        "max-points"
+      ]
+    },
+    "gdal vector grid invdistnn": {
+      "title": "Interpolate by inverse distance (nearest points)",
+      "about": "Like inverse distance weighting, but uses only the nearest points within a search radius, which is much faster on large point sets. Points come from a vector layer; set the value field (or use the points' Z values), the output extent and either a resolution or a size in pixels. See the other 'gdal vector grid' commands for other interpolation methods.",
+      "classic": "gdal_grid",
+      "essential": [
+        "zfield",
+        "power",
+        "radius",
+        "max-points",
+        "resolution",
+        "extent"
+      ]
+    },
+    "gdal vector grid linear": {
+      "title": "Interpolate points linearly (triangulation)",
+      "about": "Creates a raster by connecting the points into triangles (Delaunay triangulation) and interpolating linearly within each triangle. Exact at the points; cells outside the triangulated area get nodata. Points come from a vector layer; set the value field (or use the points' Z values), the output extent and either a resolution or a size in pixels. See the other 'gdal vector grid' commands for other interpolation methods.",
+      "classic": "gdal_grid",
+      "essential": [
+        "zfield",
+        "resolution",
+        "extent",
+        "radius",
+        "nodata",
+        "output-format"
+      ],
+      "args": {
+        "radius": {
+          "help": "Cells outside the triangulation use the nearest point if within this distance; default infinite. Set 0 to leave them as nodata."
+        }
+      }
+    },
+    "gdal vector grid maximum": {
+      "title": "Grid points by maximum value",
+      "about": "Creates a raster where each cell holds the highest value among the points in its search ellipse, e.g. the top of LiDAR returns. Points come from a vector layer; set the value field (or use the points' Z values), the output extent and either a resolution or a size in pixels. See the other 'gdal vector grid' commands for other interpolation methods.",
+      "classic": "gdal_grid",
+      "essential": [
+        "zfield",
+        "resolution",
+        "extent",
+        "radius",
+        "min-points",
+        "nodata"
+      ]
+    },
+    "gdal vector grid minimum": {
+      "title": "Grid points by minimum value",
+      "about": "Creates a raster where each cell holds the lowest value among the points in its search ellipse, e.g. ground level from LiDAR returns. Points come from a vector layer; set the value field (or use the points' Z values), the output extent and either a resolution or a size in pixels. See the other 'gdal vector grid' commands for other interpolation methods.",
+      "classic": "gdal_grid",
+      "essential": [
+        "zfield",
+        "resolution",
+        "extent",
+        "radius",
+        "min-points",
+        "nodata"
+      ]
+    },
+    "gdal vector grid nearest": {
+      "title": "Grid points by nearest neighbour",
+      "about": "Creates a raster where each cell takes the value of the closest point. Keeps original values (no averaging), giving a patchwork of areas around each point. Points come from a vector layer; set the value field (or use the points' Z values), the output extent and either a resolution or a size in pixels. See the other 'gdal vector grid' commands for other interpolation methods.",
+      "classic": "gdal_grid",
+      "essential": [
+        "zfield",
+        "resolution",
+        "extent",
+        "radius",
+        "nodata",
+        "output-format"
+      ]
+    },
+    "gdal vector grid range": {
+      "title": "Grid points by value range",
+      "about": "Creates a raster where each cell holds the difference between the highest and lowest point values in its search ellipse, a measure of local variation. Points come from a vector layer; set the value field (or use the points' Z values), the output extent and either a resolution or a size in pixels. See the other 'gdal vector grid' commands for other interpolation methods.",
+      "classic": "gdal_grid",
+      "essential": [
+        "zfield",
+        "resolution",
+        "extent",
+        "radius",
+        "min-points",
+        "nodata"
+      ]
+    },
+    "gdal vector index": {
+      "title": "Create an index of vector files",
+      "about": "Builds a layer with one polygon per input vector file (or layer), outlining its extent and storing its path. Use it to see which file covers which area, or as a MapServer tile index.",
+      "classic": "ogrtindex",
+      "essential": [
+        "recursive",
+        "filename-filter",
+        "output-crs",
+        "location-name",
+        "output-format"
+      ],
+      "args": {
+        "output-crs": {
+          "help": "Reproject all extents into this CRS."
+        }
+      }
+    },
+    "gdal vector info": {
+      "title": "Inspect vector data",
+      "about": "Prints a summary of a vector dataset: its layers, feature counts, geometry types, CRS, extent and fields. It can also list features, or run an SQL query or attribute filter and show the result. Run it first on any unfamiliar file.",
+      "classic": "ogrinfo",
+      "essential": [
+        "input-layer",
+        "summary",
+        "features",
+        "where",
+        "sql",
+        "output-format"
+      ],
+      "args": {
+        "output-format": {
+          "help": "Print a readable text report or JSON.",
+          "choiceHelp": {
+            "json": "Structured JSON for programs.",
+            "text": "Human-readable text like classic ogrinfo."
+          }
+        },
+        "limit": {
+          "help": "List at most this many features per layer (turns on List features)."
+        },
+        "fid": {
+          "help": "Show only the feature with this ID."
+        },
+        "summary": {
+          "help": "Only list layer names and geometry types."
+        },
+        "sql": {
+          "help": "Run this SQL query and report its result, e.g. SELECT COUNT(*) FROM roads."
+        }
+      }
+    },
+    "gdal vector layer-algebra": {
+      "title": "Overlay two layers",
+      "about": "Performs a geometric overlay between an input layer and a 'method' layer: intersection, union, erase, clip, identity, update or symmetric difference. Output features combine geometry and attributes from both layers, like overlay tools in desktop GIS.",
+      "classic": "ogr_layer_algebra.py",
+      "essential": [
+        "operation",
+        "method",
+        "input-layer",
+        "method-layer",
+        "input-prefix",
+        "method-prefix"
+      ],
+      "args": {
+        "method": {
+          "help": "The second vector dataset, used to intersect, clip or erase the input."
+        },
+        "geometry-type": {
+          "help": "Force the geometry type of the output layer."
+        }
+      }
+    },
+    "gdal vector make-point": {
+      "title": "Make points from coordinate fields",
+      "about": "Creates point geometries from attribute fields holding coordinates, such as longitude and latitude columns in a CSV file. Set the CRS of those coordinates so the result is placed correctly.",
+      "classic": null,
+      "essential": [
+        "x",
+        "y",
+        "z",
+        "output-crs",
+        "output-format"
+      ],
+      "args": {
+        "output-crs": {
+          "help": "The CRS the X/Y values are in, assigned to the new points, e.g. EPSG:4326 for longitude/latitude."
+        }
+      }
+    },
+    "gdal vector make-valid": {
+      "title": "Repair invalid geometries",
+      "about": "Fixes invalid geometries, such as self-intersecting or bow-tie polygons, so they can be used in overlays and other operations. The repaired shape covers the same area but may become a multi-part geometry.",
+      "classic": "ogr2ogr",
+      "essential": [
+        "method",
+        "keep-lower-dim",
+        "active-layer",
+        "output-format"
+      ],
+      "args": {
+        "method": {
+          "help": "Repair algorithm.",
+          "choiceHelp": {
+            "linework": "Rebuilds polygons from all their edges. Keeps every part of the input (default).",
+            "structure": "Rebuilds from the outer and inner rings; drops collapsed parts and usually gives cleaner results."
+          }
+        }
+      }
+    },
+    "gdal vector partition": {
+      "title": "Split vector data into files by field",
+      "about": "Splits a layer into many files according to the values of one or more fields, e.g. one file per country, optionally in Hive-style folders (country=CA/…). Also can cap features or size per file. Common for preparing GeoParquet datasets.",
+      "classic": null,
+      "essential": [
+        "field",
+        "scheme",
+        "pattern",
+        "feature-limit",
+        "max-file-size",
+        "output-format"
+      ],
+      "args": {
+        "field": {
+          "help": "The field(s) whose values decide which file a feature goes to."
+        },
+        "pattern": {
+          "help": "File name pattern for the output files; %d is replaced by a counter."
+        }
+      }
+    },
+    "gdal vector pipeline": {
+      "title": "Run a vector pipeline",
+      "about": "Chains several vector steps into one command, written as read ! step ! step ! write, e.g. read, filter, reproject, then write. Data passes between steps without temporary files.",
+      "classic": null,
+      "essential": [
+        "pipeline",
+        "output-format"
+      ],
+      "args": {
+        "pipeline": {
+          "tip": "Example: read roads.shp ! filter --where \"type='highway'\" ! reproject --output-crs=EPSG:4326 ! write highways.geojson"
+        }
+      }
+    },
+    "gdal vector rasterize": {
+      "title": "Burn vector data into a raster",
+      "about": "Converts vector features into raster pixels, writing either a fixed value or the value of an attribute into every pixel the features cover. Writes a new raster (set its resolution or size) or updates an existing one. Typical for making masks or converting zoning maps to a grid.",
+      "classic": "gdal_rasterize",
+      "essential": [
+        "burn",
+        "attribute-name",
+        "resolution",
+        "output-data-type",
+        "all-touched",
+        "nodata",
+        "init"
+      ],
+      "args": {
+        "burn": {
+          "help": "The fixed value to write into pixels covered by features, one per band. Use this or Attribute field."
+        },
+        "attribute-name": {
+          "help": "Write each feature's value from this numeric field into its pixels, instead of a fixed burn value."
+        },
+        "3d": {
+          "help": "Use each feature's Z (height) values as the burn value."
+        },
+        "crs": {
+          "help": "Assign this CRS to the output raster. It does not reproject the vectors; they should already be in this CRS."
+        },
+        "extent": {
+          "help": "Area of the output raster as xmin,ymin,xmax,ymax. Default: the extent of the features."
+        },
+        "resolution": {
+          "help": "Pixel size of the new raster as x,y in the vector's units."
+        },
+        "size": {
+          "help": "Width,height of the new raster in pixels. Use instead of Resolution."
+        },
+        "band": {
+          "help": "When updating an existing raster: which band(s) to write into."
+        }
+      }
+    },
+    "gdal vector rename-layer": {
+      "title": "Rename layers",
+      "about": "Renames a layer, or cleans up the names of all layers (ASCII only, lower case, safe for file names, limited length). Useful before writing to formats with strict naming rules.",
+      "classic": "ogr2ogr",
+      "essential": [
+        "input-layer",
+        "output-layer",
+        "lower-case",
+        "ascii",
+        "filename-compatible",
+        "max-length"
+      ],
+      "args": {
+        "max-length": {
+          "help": "Shorten layer names to at most this many characters."
+        }
+      }
+    },
+    "gdal vector reproject": {
+      "title": "Reproject vector data",
+      "about": "Transforms the coordinates of every feature into another coordinate reference system, e.g. from longitude/latitude (EPSG:4326) to UTM or Web Mercator. Attributes are unchanged. To only label data with a CRS without changing coordinates, use 'gdal vector edit'.",
+      "classic": "ogr2ogr",
+      "essential": [
+        "output-crs",
+        "input-crs",
+        "active-layer",
+        "output-format"
+      ]
+    },
+    "gdal vector segmentize": {
+      "title": "Add vertices along lines",
+      "about": "Adds vertices so no segment of a line or polygon edge is longer than a maximum length. Shapes do not change, but long straight edges then bend correctly when reprojected (e.g. long lines of latitude in a Mercator map).",
+      "classic": "ogr2ogr",
+      "essential": [
+        "max-length",
+        "active-layer",
+        "output-format"
+      ],
+      "args": {
+        "max-length": {
+          "help": "The longest allowed segment, in layer units."
+        }
+      }
+    },
+    "gdal vector select": {
+      "title": "Keep or drop fields",
+      "about": "Keeps only the listed attribute fields (or drops them, with Exclude), in the order given. Geometries are kept. Use it to slim down a dataset before sharing.",
+      "classic": "ogr2ogr",
+      "essential": [
+        "fields",
+        "exclude",
+        "ignore-missing-fields",
+        "output-format"
+      ],
+      "args": {
+        "exclude": {
+          "help": "Drop the listed fields and keep all others."
+        }
+      }
+    },
+    "gdal vector set-field-type": {
+      "title": "Change field types",
+      "about": "Changes the data type of an attribute field, e.g. from text to integer, or changes every field of one type to another (such as all Date fields to String). Values that cannot be converted become empty.",
+      "classic": "ogr2ogr",
+      "essential": [
+        "field-name",
+        "field-type",
+        "input-field-type",
+        "output-format"
+      ]
+    },
+    "gdal vector set-geom-type": {
+      "title": "Change geometry types",
+      "about": "Converts geometries to another type: single to multi (Polygon to MultiPolygon), multi to single, curves to straight lines, or adds/removes Z and M values. Often needed when a format requires a single geometry type per layer.",
+      "classic": "ogr2ogr",
+      "essential": [
+        "geometry-type",
+        "multi",
+        "single",
+        "dim",
+        "linear",
+        "output-format"
+      ],
+      "args": {
+        "geometry-type": {
+          "help": "The target geometry type, e.g. MULTIPOLYGON."
+        }
+      }
+    },
+    "gdal vector simplify": {
+      "title": "Simplify geometries",
+      "about": "Reduces the number of vertices in lines and polygons, keeping their overall shape within a tolerance distance. Makes files smaller and faster to display. Neighbouring polygons may develop small gaps or overlaps; use 'gdal vector simplify-coverage' for those.",
+      "classic": "ogr2ogr",
+      "essential": [
+        "tolerance",
+        "active-layer",
+        "output-format"
+      ]
+    },
+    "gdal vector simplify-coverage": {
+      "title": "Simplify neighbouring polygons",
+      "about": "Simplifies a layer of polygons that share boundaries (countries, parcels) so shared edges are simplified the same way, avoiding gaps and overlaps. The input should be a clean coverage.",
+      "classic": null,
+      "essential": [
+        "tolerance",
+        "preserve-boundary",
+        "output-format"
+      ]
+    },
+    "gdal vector sort": {
+      "title": "Sort features spatially",
+      "about": "Reorders features so ones close together on the map are also close together in the file. Speeds up spatial queries and streaming, especially for FlatGeobuf or GeoParquet.",
+      "classic": null,
+      "essential": [
+        "method",
+        "use-tempfile",
+        "output-format"
+      ],
+      "args": {
+        "method": {
+          "help": "Ordering method.",
+          "choiceHelp": {
+            "hilbert": "Order along a Hilbert space-filling curve (default).",
+            "strtree": "Order by a sort-tile-recursive tree."
+          }
+        }
+      }
+    },
+    "gdal vector sql": {
+      "title": "Query vector data with SQL",
+      "about": "Runs an SQL query against a dataset and writes the result, e.g. selecting columns, joining tables, aggregating, or computing new fields and geometries. SQLite dialect (with SpatiaLite) adds spatial functions like ST_Buffer.",
+      "classic": "ogr2ogr",
+      "essential": [
+        "sql",
+        "dialect",
+        "output-layer",
+        "output-format"
+      ],
+      "args": {
+        "sql": {
+          "help": "The SQL statement(s) to run. Each statement produces one output layer.",
+          "tip": "Example: SELECT name, population FROM cities WHERE population > 100000"
+        }
+      }
+    },
+    "gdal vector swap-xy": {
+      "title": "Swap X and Y coordinates",
+      "about": "Swaps the X and Y values of every coordinate. Fixes data where latitude and longitude ended up in the wrong order (e.g. points appearing in the ocean or Antarctica).",
+      "classic": null,
+      "essential": [
+        "active-layer",
+        "output-format"
+      ]
+    },
+    "gdal vector update": {
+      "title": "Update a vector dataset",
+      "about": "Updates an existing vector layer with features from another dataset, matching features by a key field. Matching features are updated and new ones added (merge), or only one of the two.",
+      "classic": "ogr2ogr",
+      "essential": [
+        "key",
+        "mode"
+      ],
+      "args": {
+        "mode": {
+          "help": "What happens to features.",
+          "choiceHelp": {
+            "merge": "Update matches and add new features.",
+            "update-only": "Only update existing features.",
+            "append-only": "Only add features not already present."
+          }
+        }
+      }
+    },
+    "gdal vsi copy": {
+      "title": "Copy files (local or cloud)",
+      "about": "Copies files or folders between local disk and remote storage reached through GDAL's virtual file systems, e.g. /vsis3/ (Amazon S3), /vsigs/ (Google Cloud) or /vsiaz/ (Azure). Works like 'cp' for any of them.",
+      "classic": null,
+      "essential": [
+        "source",
+        "destination",
+        "recursive"
+      ]
+    },
+    "gdal vsi delete": {
+      "title": "Delete files (local or cloud)",
+      "about": "Deletes a file or folder, locally or on remote storage through GDAL's virtual file systems. With Recursive, removes a folder and everything in it.",
+      "classic": null,
+      "essential": [
+        "filename",
+        "recursive"
+      ]
+    },
+    "gdal vsi list": {
+      "title": "List files (local or cloud)",
+      "about": "Lists files in a folder, a zip file, or a cloud bucket reached through GDAL's virtual file systems, like 'ls'.",
+      "classic": null,
+      "essential": [
+        "filename",
+        "recursive",
+        "long-listing",
+        "output-format"
+      ]
+    },
+    "gdal vsi move": {
+      "title": "Move or rename files (local or cloud)",
+      "about": "Moves or renames a file or folder, locally or on cloud storage through GDAL's virtual file systems.",
+      "classic": null,
+      "essential": [
+        "source",
+        "destination"
+      ]
+    },
+    "gdal vsi sozip create": {
+      "title": "Create a seek-optimized zip",
+      "about": "Creates a zip file whose large files are seek-optimized (SOZip): GDAL and other tools can read any part of a file inside it without unzipping it all. The zip stays readable by ordinary zip tools.",
+      "classic": "sozip",
+      "essential": [
+        "recursive",
+        "enable-sozip"
+      ]
+    },
+    "gdal vsi sozip list": {
+      "title": "List zip contents with SOZip info",
+      "about": "Lists the files inside a zip and shows which are seek-optimized.",
+      "classic": "sozip",
+      "essential": []
+    },
+    "gdal vsi sozip optimize": {
+      "title": "Make an existing zip seek-optimized",
+      "about": "Rewrites an ordinary zip file into a seek-optimized (SOZip) one, so large files inside it can be read without unzipping.",
+      "classic": "sozip",
+      "essential": [
+        "enable-sozip",
+        "sozip-chunk-size"
+      ]
+    },
+    "gdal vsi sozip validate": {
+      "title": "Check a seek-optimized zip",
+      "about": "Checks whether a zip file is valid and whether its seek-optimization (SOZip) data is correct.",
+      "classic": "sozip",
+      "essential": []
+    },
+    "gdal vsi sync": {
+      "title": "Synchronize folders (local or cloud)",
+      "about": "Copies only new or changed files from a source to a destination folder, like 'rsync' or 'aws s3 sync', across local disk and cloud storage.",
+      "classic": null,
+      "essential": [
+        "source",
+        "destination",
+        "recursive",
+        "strategy",
+        "num-threads"
+      ],
+      "args": {
+        "strategy": {
+          "help": "How to decide whether a file needs copying.",
+          "choiceHelp": {
+            "timestamp": "Copy if size or modification time differ (default).",
+            "ETag": "Compare cloud checksums (ETag); more reliable for cloud-to-cloud.",
+            "overwrite": "Always copy everything."
+          }
+        }
+      }
+    }
+  }
+}

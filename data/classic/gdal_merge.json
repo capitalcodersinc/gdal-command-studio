@@ -1,0 +1,355 @@
+{
+  "id": "gdal_merge.py",
+  "title": "Merge rasters into one file",
+  "category": "mosaic",
+  "summary": "Python script that mosaics several rasters into one new file, or stacks them as bands with -separate.",
+  "about": "gdal_merge.py copies a set of images into one output file. By default they are placed side by side as a mosaic, with later files drawn over earlier ones where they overlap; with -separate each input becomes its own band. It is simple to use, but it loads data in memory and does not reproject, so all inputs must already share the same coordinate system.\n\nFor large or many inputs, gdalbuildvrt followed by gdal_translate is usually faster and more flexible; gdalwarp is the choice when the inputs need reprojecting.",
+  "docs": "https://gdal.org/programs/gdal_merge.html",
+  "modern": "gdal raster mosaic",
+  "since": null,
+  "python": true,
+  "positionals": [
+    {
+      "name": "src",
+      "label": "Input rasters",
+      "kind": "input",
+      "required": true,
+      "repeat": true,
+      "placeholder": "a.tif b.tif",
+      "help": "The rasters to merge, in drawing order: later files are painted over earlier ones."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Output",
+      "options": [
+        {
+          "flag": "-o",
+          "aliases": [],
+          "label": "Output file",
+          "help": "Name of the file to create. Defaults to out.tif.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "file",
+              "type": "file",
+              "label": "Output file",
+              "placeholder": "merged.tif"
+            }
+          ],
+          "default": "out.tif",
+          "conflicts": [],
+          "example": "-o merged.tif"
+        },
+        {
+          "flag": "-of",
+          "aliases": [
+            "-f"
+          ],
+          "label": "Output format",
+          "help": "Driver for the output file. If omitted it is guessed from the output extension, falling back to GeoTIFF.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "raster"
+            }
+          ],
+          "default": "GTiff",
+          "conflicts": [],
+          "example": "-of GTiff"
+        },
+        {
+          "flag": "-co",
+          "aliases": [],
+          "label": "Creation option",
+          "help": "Format-specific setting for the output as NAME=VALUE, e.g. compression. Repeat for several.",
+          "tip": "For large mosaics add -co BIGTIFF=IF_SAFER -co TILED=YES along with compression.",
+          "essential": true,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "placeholder": "COMPRESS=DEFLATE",
+              "source": "creation"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-co COMPRESS=DEFLATE"
+        },
+        {
+          "flag": "-ot",
+          "aliases": [],
+          "label": "Output data type",
+          "help": "Pixel type of the output. Defaults to the type of the first input.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "type",
+              "type": "enum",
+              "choices": [
+                "Byte",
+                "Int8",
+                "UInt16",
+                "Int16",
+                "UInt32",
+                "Int32",
+                "UInt64",
+                "Int64",
+                "Float32",
+                "Float64",
+                "CInt16",
+                "CInt32",
+                "CFloat32",
+                "CFloat64"
+              ],
+              "choiceHelp": {
+                "Byte": "Whole numbers 0 to 255. Smallest files; standard for RGB photos and simple class maps.",
+                "Int8": "Whole numbers -128 to 127.",
+                "UInt16": "Whole numbers 0 to 65,535. Common for satellite imagery (e.g. Landsat, Sentinel-2).",
+                "Int16": "Whole numbers -32,768 to 32,767. Common for elevation in whole metres.",
+                "UInt32": "Whole numbers 0 to about 4.29 billion.",
+                "Int32": "Whole numbers from about -2.1 to +2.1 billion. Good for IDs and counts.",
+                "UInt64": "Very large non-negative whole numbers. Not all formats support it.",
+                "Int64": "Very large whole numbers. Not all formats support it.",
+                "Float32": "Decimal numbers with about 7 significant digits. The usual choice for elevation, indices like NDVI, and other measurements.",
+                "Float64": "Decimal numbers with about 15 significant digits. Doubles the file size of Float32; rarely needed.",
+                "CInt16": "Complex numbers made of two Int16 parts (radar data).",
+                "CInt32": "Complex numbers made of two Int32 parts (radar data).",
+                "CFloat32": "Complex numbers made of two Float32 parts (radar/SAR data).",
+                "CFloat64": "Complex numbers made of two Float64 parts."
+              }
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-ot Int16"
+        },
+        {
+          "flag": "-separate",
+          "aliases": [],
+          "label": "Stack as bands",
+          "help": "Puts each input into its own band of the output instead of mosaicking them.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-separate"
+        },
+        {
+          "flag": "-pct",
+          "aliases": [],
+          "label": "Keep color table",
+          "help": "Copies the color palette from the first input to the output. All inputs should use the same palette.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-pct"
+        },
+        {
+          "flag": "-createonly",
+          "aliases": [],
+          "label": "Create empty file only",
+          "help": "Creates the output with the right size and bands (filled with -init values) but does not copy any pixels.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-createonly"
+        }
+      ]
+    },
+    {
+      "title": "Size & extent",
+      "options": [
+        {
+          "flag": "-ps",
+          "aliases": [],
+          "label": "Pixel size",
+          "help": "Output pixel width and height in map units. Defaults to the pixel size of the first input.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "xsize",
+              "type": "number",
+              "label": "Pixel width",
+              "placeholder": "10"
+            },
+            {
+              "name": "ysize",
+              "type": "number",
+              "label": "Pixel height",
+              "placeholder": "10"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-ps 10 10"
+        },
+        {
+          "flag": "-tap",
+          "aliases": [],
+          "label": "Align to pixel size",
+          "help": "Snaps the output extent to whole multiples of the pixel size so it aligns with other grids. Requires -ps.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-tap"
+        },
+        {
+          "flag": "-ul_lr",
+          "aliases": [],
+          "label": "Extent",
+          "help": "Output bounds given as upper-left and lower-right corner coordinates. Defaults to the combined extent of all inputs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "ulx",
+              "type": "number",
+              "label": "Upper-left X"
+            },
+            {
+              "name": "uly",
+              "type": "number",
+              "label": "Upper-left Y"
+            },
+            {
+              "name": "lrx",
+              "type": "number",
+              "label": "Lower-right X"
+            },
+            {
+              "name": "lry",
+              "type": "number",
+              "label": "Lower-right Y"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-ul_lr 500000 4600000 510000 4590000"
+        }
+      ]
+    },
+    {
+      "title": "Nodata",
+      "options": [
+        {
+          "flag": "-n",
+          "aliases": [],
+          "label": "Ignore input value",
+          "help": "Pixels with this value in the inputs are skipped, so they do not overwrite data already copied from earlier files.",
+          "tip": "Use it when inputs have black or nodata borders that would otherwise cover neighbouring tiles.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "value",
+              "type": "number",
+              "label": "Value",
+              "placeholder": "0"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-n 0"
+        },
+        {
+          "flag": "-a_nodata",
+          "aliases": [],
+          "label": "Output nodata value",
+          "help": "Marks this value as nodata in the output file.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "value",
+              "type": "number",
+              "label": "Value",
+              "placeholder": "0"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-a_nodata 0"
+        },
+        {
+          "flag": "-init",
+          "aliases": [],
+          "label": "Initial value",
+          "help": "Fills the output with this value (or a space-separated list, one per band) before copying inputs, so areas without data get a known value.",
+          "tip": "Usually set to the same value as -a_nodata.",
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "values",
+              "type": "string",
+              "label": "Value(s)",
+              "placeholder": "0"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-init 0"
+        }
+      ]
+    },
+    {
+      "title": "Messages",
+      "options": [
+        {
+          "flag": "-q",
+          "aliases": [
+            "-quiet"
+          ],
+          "label": "Quiet",
+          "help": "Hides the progress bar.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        },
+        {
+          "flag": "-v",
+          "aliases": [],
+          "label": "Verbose",
+          "help": "Prints details about each file as it is copied.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-v"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "id": "nearblack",
+  "title": "Clean black/white collars",
+  "category": "raster",
+  "summary": "Turns the nearly-black (or white) borders around scanned or reprojected images into true black, white, or transparency.",
+  "about": "Compressed imagery (JPEG, ECW…) often has a 'collar' of almost-black pixels around the real image, with values like 1, 3 or 7 rather than a clean 0. That makes nodata and transparency fail and leaves ugly fringes in mosaics. nearblack scans inward from each edge and replaces such pixels with pure black (or white with -white), stopping when it reaches real image content.\n\nAdd -setalpha or -setmask to make the collar transparent. Without -o the input file is modified in place. Modern equivalent: `gdal raster clean-collar`.",
+  "docs": "https://gdal.org/programs/nearblack.html",
+  "modern": "gdal raster clean-collar",
+  "since": null,
+  "python": false,
+  "positionals": [
+    {
+      "name": "input_file",
+      "label": "Input raster",
+      "kind": "input",
+      "required": true,
+      "repeat": false,
+      "placeholder": "scan.tif",
+      "help": "The image to clean, normally 8-bit (Byte) bands. Modified in place unless you give -o."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Output",
+      "options": [
+        {
+          "flag": "-o",
+          "aliases": [],
+          "label": "Output file",
+          "help": "Write the result to a new file instead of modifying the input in place.",
+          "tip": "Always set this unless you have a backup - in-place edits can't be undone.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "file",
+              "type": "file",
+              "placeholder": "scan_clean.tif"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-o scan_clean.tif"
+        },
+        {
+          "flag": "-of",
+          "aliases": [],
+          "label": "Output format",
+          "help": "Which file format (GDAL driver) to write. If left out, GDAL guesses from the output file extension, falling back to GeoTIFF.",
+          "tip": "Use COG for a cloud-optimized GeoTIFF that web maps and cloud storage can read efficiently.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "raster",
+              "placeholder": "GTiff"
+            }
+          ],
+          "default": "GTiff",
+          "conflicts": [],
+          "example": "-of GTiff"
+        },
+        {
+          "flag": "-co",
+          "aliases": [],
+          "label": "Creation option",
+          "help": "A format-specific setting for the output raster, such as compression or tiling. Add one per setting.",
+          "tip": "For GeoTIFF, COMPRESS=DEFLATE (or ZSTD) plus TILED=YES gives much smaller, faster files. BIGTIFF=IF_SAFER avoids the 4 GB limit.",
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "creation",
+              "placeholder": "COMPRESS=DEFLATE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-co COMPRESS=DEFLATE"
+        },
+        {
+          "flag": "-setalpha",
+          "aliases": [],
+          "label": "Add alpha band",
+          "help": "Add (or use) an alpha band so collar pixels become transparent.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-setmask"
+          ],
+          "example": "-setalpha"
+        },
+        {
+          "flag": "-setmask",
+          "aliases": [],
+          "label": "Add mask band",
+          "help": "Write a separate mask band marking the collar as invalid. Applies to the -o file, or the input if no -o.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-setalpha"
+          ],
+          "example": "-setmask"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "--quiet"
+          ],
+          "label": "Quiet",
+          "help": "Don't print the progress bar or routine messages. Handy in scripts and batch jobs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    },
+    {
+      "title": "What counts as collar",
+      "options": [
+        {
+          "flag": "-near",
+          "aliases": [],
+          "label": "Tolerance",
+          "help": "How far from pure black (or white/your colour) a pixel may be and still count as collar. Higher catches more noise but risks eating dark image areas.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "distance",
+              "type": "number",
+              "integer": true,
+              "min": 0,
+              "placeholder": "15"
+            }
+          ],
+          "default": "15",
+          "conflicts": [],
+          "example": "-near 15"
+        },
+        {
+          "flag": "-nb",
+          "aliases": [],
+          "label": "Non-black pixels to stop",
+          "help": "How many consecutive non-collar pixels must be seen before the scan decides it has reached real image data. Higher tolerates more speckle in the collar.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "count",
+              "type": "number",
+              "integer": true,
+              "min": 0,
+              "placeholder": "2"
+            }
+          ],
+          "default": "2",
+          "conflicts": [],
+          "example": "-nb 2"
+        },
+        {
+          "flag": "-white",
+          "aliases": [],
+          "label": "Look for white",
+          "help": "Search for nearly-white (255) collars instead of black ones.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-color"
+          ],
+          "example": "-white"
+        },
+        {
+          "flag": "-color",
+          "aliases": [],
+          "label": "Custom collar colour",
+          "help": "Search for pixels near this colour, given as comma-separated band values (e.g. 0,0,0 or 255,255,255). Repeat to match several colours.",
+          "tip": null,
+          "essential": true,
+          "repeat": true,
+          "args": [
+            {
+              "name": "color",
+              "type": "string",
+              "placeholder": "0,0,0"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-white"
+          ],
+          "example": "-color 0,0,0"
+        },
+        {
+          "flag": "-alg",
+          "aliases": [],
+          "label": "Algorithm",
+          "help": "How the collar is traced.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "algorithm",
+              "type": "enum",
+              "choices": [
+                "floodfill",
+                "twopasses"
+              ],
+              "choiceHelp": {
+                "floodfill": "Flood fill from the edges; follows irregular, concave collars better. Used by default with -setalpha/-setmask.",
+                "twopasses": "Classic top-to-bottom then bottom-to-top scan of each row."
+              }
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-alg floodfill"
+        }
+      ]
+    }
+  ]
+}

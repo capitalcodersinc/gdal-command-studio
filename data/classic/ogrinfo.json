@@ -1,0 +1,572 @@
+{
+  "id": "ogrinfo",
+  "title": "Inspect vector data",
+  "category": "info",
+  "summary": "Lists the layers, fields, coordinate system, extent and feature count of a vector dataset, and can print or query its features.",
+  "about": "ogrinfo is the first thing to run on unfamiliar vector data. It tells you which layers a file or database contains, what geometry type and coordinate system each one uses, what attribute fields it has and how many features there are. With -sql it can also run queries (counts, sums, distinct values) and, with -update, even change data in place (e.g. ALTER TABLE or creating a spatial index).\n\nTip: always add -so (summary only) on a big layer, otherwise ogrinfo prints every single feature. For converting data use ogr2ogr; for rasters use gdalinfo.",
+  "docs": "https://gdal.org/programs/ogrinfo.html",
+  "modern": "gdal vector info",
+  "since": null,
+  "python": false,
+  "positionals": [
+    {
+      "name": "src",
+      "label": "Input dataset",
+      "kind": "input",
+      "required": true,
+      "repeat": false,
+      "placeholder": "data.gpkg",
+      "help": "The vector data to inspect: a file, folder, URL (/vsicurl/https://…), zip (/vsizip/data.zip) or database connection such as PG:\"dbname=gis user=me\"."
+    },
+    {
+      "name": "layers",
+      "label": "Layer names",
+      "kind": "input",
+      "required": false,
+      "repeat": true,
+      "placeholder": "roads",
+      "help": "Optional. Only report these layers (separate several with spaces). With no layer names and no -al, ogrinfo just lists the layers."
+    }
+  ],
+  "groups": [
+    {
+      "title": "What to show",
+      "options": [
+        {
+          "flag": "-so",
+          "aliases": [
+            "-summary"
+          ],
+          "label": "Summary only",
+          "help": "Show only the summary for each layer — geometry type, coordinate system, field list, feature count and extent — without listing individual features.",
+          "tip": "Use this on anything big; without it ogrinfo prints every feature.",
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-features"
+          ],
+          "example": "-so"
+        },
+        {
+          "flag": "-al",
+          "aliases": [],
+          "label": "All layers",
+          "help": "Report on every layer in the dataset, instead of naming layers one by one.",
+          "tip": "-al -so is the classic 'tell me everything about this file' combination.",
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-al"
+        },
+        {
+          "flag": "-features",
+          "aliases": [],
+          "label": "List features",
+          "help": "Print every feature (attributes and geometry). This is the default in text mode when layers are named; with -json it must be asked for.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-so"
+          ],
+          "example": "-features"
+        },
+        {
+          "flag": "-json",
+          "aliases": [],
+          "label": "JSON output",
+          "help": "Print the report as JSON instead of text, for use in scripts.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-json"
+        },
+        {
+          "flag": "-limit",
+          "aliases": [],
+          "label": "Feature limit",
+          "help": "Print at most this many features per layer.",
+          "tip": "Combine with -features or the default listing to peek at a few rows.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "count",
+              "type": "number",
+              "integer": true,
+              "min": 0,
+              "placeholder": "10"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-limit 10"
+        },
+        {
+          "flag": "-fields",
+          "aliases": [],
+          "label": "Show field values",
+          "help": "Whether the feature listing includes attribute values. NO shows geometries only.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "show",
+              "type": "enum",
+              "choices": [
+                "YES",
+                "NO"
+              ]
+            }
+          ],
+          "default": "YES",
+          "conflicts": [],
+          "example": "-fields NO"
+        },
+        {
+          "flag": "-geom",
+          "aliases": [],
+          "label": "Show geometries",
+          "help": "How geometries are printed in the feature listing.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "mode",
+              "type": "enum",
+              "choices": [
+                "YES",
+                "NO",
+                "SUMMARY",
+                "WKT",
+                "ISO_WKT"
+              ],
+              "choiceHelp": {
+                "YES": "Print full geometries (default).",
+                "NO": "Don't print geometries at all.",
+                "SUMMARY": "Print only the geometry type and number of points/rings — much shorter.",
+                "WKT": "Print geometries as classic WKT.",
+                "ISO_WKT": "Print geometries as ISO WKT (includes Z/M properly)."
+              }
+            }
+          ],
+          "default": "YES",
+          "conflicts": [],
+          "example": "-geom SUMMARY"
+        },
+        {
+          "flag": "-nocount",
+          "aliases": [],
+          "label": "Skip feature count",
+          "help": "Don't report the number of features. Faster on formats where counting means reading the whole layer.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-nocount"
+        },
+        {
+          "flag": "-noextent",
+          "aliases": [],
+          "label": "Skip extent",
+          "help": "Don't report the layer's bounding box. Faster on formats where it must be computed.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-noextent"
+        },
+        {
+          "flag": "-extent3D",
+          "aliases": [],
+          "label": "3D extent",
+          "help": "Report the layer's extent including minimum and maximum Z (height).",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-extent3D"
+        },
+        {
+          "flag": "-nogeomtype",
+          "aliases": [],
+          "label": "Skip geometry type",
+          "help": "Don't report the layer's geometry type.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-nogeomtype"
+        },
+        {
+          "flag": "-nomd",
+          "aliases": [],
+          "label": "Skip metadata",
+          "help": "Don't print metadata items.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-nomd"
+        },
+        {
+          "flag": "-listmdd",
+          "aliases": [],
+          "label": "List metadata domains",
+          "help": "List all metadata domains available on the dataset and layers.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-listmdd"
+        },
+        {
+          "flag": "-mdd",
+          "aliases": [],
+          "label": "Metadata domain",
+          "help": "Also print metadata from this domain. Use all to print every domain.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "domain",
+              "type": "string",
+              "placeholder": "all"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-mdd all"
+        },
+        {
+          "flag": "-wkt_format",
+          "aliases": [],
+          "label": "CRS WKT format",
+          "help": "Which WKT flavour is used to print the coordinate system.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "enum",
+              "choices": [
+                "WKT2",
+                "WKT2_2019",
+                "WKT2_2015",
+                "WKT1"
+              ],
+              "choiceHelp": {
+                "WKT2": "Current WKT2 (same as WKT2_2019). Default.",
+                "WKT2_2019": "WKT2 as of ISO 19162:2019.",
+                "WKT2_2015": "WKT2 as of ISO 19162:2015.",
+                "WKT1": "Legacy WKT1, as used by older software and .prj files."
+              }
+            }
+          ],
+          "default": "WKT2",
+          "conflicts": [],
+          "example": "-wkt_format WKT1"
+        },
+        {
+          "flag": "-fielddomain",
+          "aliases": [],
+          "label": "Show field domain",
+          "help": "Print the details (allowed values or ranges) of the named field domain, e.g. a coded-value domain in a File Geodatabase or GeoPackage.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "name",
+              "type": "string",
+              "placeholder": "RoadClass"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-fielddomain RoadClass"
+        }
+      ]
+    },
+    {
+      "title": "Filtering & SQL",
+      "options": [
+        {
+          "flag": "-where",
+          "aliases": [],
+          "label": "Attribute filter",
+          "help": "Only report features that match a condition, written like the part of an SQL query after WHERE.",
+          "tip": "Examples: \"type = 'school'\", \"area > 500 AND zone LIKE 'R%'\". Text values go in single quotes.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "condition",
+              "type": "string",
+              "placeholder": "population > 10000"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-where \"type = 'school'\""
+        },
+        {
+          "flag": "-sql",
+          "aliases": [],
+          "label": "SQL query",
+          "help": "Run an SQL statement and report its result as if it were a layer. Great for quick counts, sums and lists of distinct values. With -update it can also modify data.",
+          "tip": "Examples: SELECT DISTINCT type FROM roads; SELECT SUM(ST_Area(geom)) FROM parcels (with -dialect SQLITE); CREATE INDEX … or ALTER TABLE … RENAME COLUMN … with -update. Use @file.sql to read from a file.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "statement",
+              "type": "sql",
+              "placeholder": "SELECT COUNT(*) FROM roads WHERE type = 'primary'"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-rl"
+          ],
+          "example": "-sql \"SELECT COUNT(*) FROM roads\""
+        },
+        {
+          "flag": "-dialect",
+          "aliases": [],
+          "label": "SQL dialect",
+          "help": "Which SQL engine runs -sql. Databases use their own SQL by default; files use GDAL's OGR SQL.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "dialect",
+              "type": "enum",
+              "choices": [
+                "OGRSQL",
+                "SQLITE",
+                "INDIRECT_SQLITE"
+              ],
+              "choiceHelp": {
+                "OGRSQL": "GDAL's built-in SQL: simple SELECT/WHERE/ORDER BY, no spatial functions. Default for files.",
+                "SQLITE": "SQLite SQL with SpatiaLite spatial functions, usable on any format.",
+                "INDIRECT_SQLITE": "Force the SQLite dialect even for databases with their own SQL."
+              }
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-dialect SQLITE"
+        },
+        {
+          "flag": "-spat",
+          "aliases": [],
+          "label": "Bounding-box filter",
+          "help": "Only report features that touch this rectangle, in the layer's coordinate system.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "xmin",
+              "type": "number",
+              "label": "Min X (west)",
+              "placeholder": "-75.9"
+            },
+            {
+              "name": "ymin",
+              "type": "number",
+              "label": "Min Y (south)",
+              "placeholder": "45.2"
+            },
+            {
+              "name": "xmax",
+              "type": "number",
+              "label": "Max X (east)",
+              "placeholder": "-75.5"
+            },
+            {
+              "name": "ymax",
+              "type": "number",
+              "label": "Max Y (north)",
+              "placeholder": "45.5"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-spat -75.9 45.2 -75.5 45.5"
+        },
+        {
+          "flag": "-geomfield",
+          "aliases": [],
+          "label": "Filter geometry field",
+          "help": "For layers with several geometry columns, which one the -spat filter uses.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "field",
+              "type": "string",
+              "placeholder": "geom"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-geomfield footprint"
+        },
+        {
+          "flag": "-fid",
+          "aliases": [],
+          "label": "Single feature ID",
+          "help": "Report only the feature with this feature ID.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "fid",
+              "type": "number",
+              "integer": true,
+              "min": 0,
+              "placeholder": "1"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-fid 1"
+        }
+      ]
+    },
+    {
+      "title": "Opening the data",
+      "options": [
+        {
+          "flag": "-ro",
+          "aliases": [],
+          "label": "Read-only",
+          "help": "Open the dataset strictly read-only.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-update"
+          ],
+          "example": "-ro"
+        },
+        {
+          "flag": "-update",
+          "aliases": [],
+          "label": "Open for update",
+          "help": "Open the dataset in update mode, so -sql statements that change data (UPDATE, ALTER TABLE, CREATE INDEX…) can run.",
+          "tip": "Changes are written straight into the file — keep a backup.",
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-ro"
+          ],
+          "example": "-update"
+        },
+        {
+          "flag": "-oo",
+          "aliases": [],
+          "label": "Open option",
+          "help": "Format-specific setting used when opening the input, as NAME=VALUE.",
+          "tip": "CSV example: -oo X_POSSIBLE_NAMES=lon* -oo Y_POSSIBLE_NAMES=lat* to read points from coordinate columns.",
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "open",
+              "placeholder": "NAME=VALUE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-oo AUTODETECT_TYPE=YES"
+        },
+        {
+          "flag": "-if",
+          "aliases": [],
+          "label": "Input format",
+          "help": "Only try this driver (or these, if repeated) when opening the input.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "vector"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-if GPKG"
+        },
+        {
+          "flag": "-rl",
+          "aliases": [],
+          "label": "Random layer reading",
+          "help": "Read features in whatever order they appear in the file rather than layer by layer. Needed for some formats such as OSM .pbf where layers are interleaved.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-sql"
+          ],
+          "example": "-rl"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "--quiet"
+          ],
+          "label": "Quiet",
+          "help": "Print less: suppresses some informational messages.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    }
+  ]
+}

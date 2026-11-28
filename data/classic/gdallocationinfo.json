@@ -1,0 +1,289 @@
+{
+  "id": "gdallocationinfo",
+  "title": "Read pixel values at a point",
+  "category": "info",
+  "summary": "Reports the pixel values of a raster at a given location, given in pixel/line or map coordinates.",
+  "about": "gdallocationinfo answers 'what is the value here?'. Give it a raster and an X/Y position and it prints the value of every band at that spot. By default X and Y are pixel and line numbers; use -wgs84 to give longitude/latitude, -geoloc for the raster's own map coordinates, or -l_srs for any other coordinate system.\n\nIf you leave out X and Y, it reads coordinate pairs from standard input, one per line, which makes it handy for sampling many points: cat points.txt | gdallocationinfo -valonly -wgs84 dem.tif. For sampling with vector points, the modern 'gdal raster pixel-info' or QGIS are alternatives.",
+  "docs": "https://gdal.org/programs/gdallocationinfo.html",
+  "modern": "gdal raster pixel-info",
+  "since": null,
+  "python": false,
+  "positionals": [
+    {
+      "name": "src",
+      "label": "Input raster",
+      "kind": "input",
+      "required": true,
+      "repeat": false,
+      "placeholder": "dem.tif",
+      "help": "The raster to query: a file, URL with /vsicurl/, or any dataset GDAL can open."
+    },
+    {
+      "name": "x",
+      "label": "X",
+      "kind": "input",
+      "required": false,
+      "repeat": false,
+      "placeholder": "-75.69",
+      "help": "Column (pixel) number by default, or the X / longitude coordinate when -wgs84, -geoloc or -l_srs is used. Leave empty to read coordinates from standard input."
+    },
+    {
+      "name": "y",
+      "label": "Y",
+      "kind": "input",
+      "required": false,
+      "repeat": false,
+      "placeholder": "45.42",
+      "help": "Row (line) number by default, or the Y / latitude coordinate when -wgs84, -geoloc or -l_srs is used."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Location",
+      "options": [
+        {
+          "flag": "-wgs84",
+          "aliases": [],
+          "label": "Coordinates are lon/lat",
+          "help": "Treats X and Y as WGS84 longitude and latitude (in that order).",
+          "tip": "Remember longitude (X) comes first: for Ottawa use -75.69 45.42, not 45.42 -75.69.",
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-geoloc",
+            "-l_srs"
+          ],
+          "example": "-wgs84"
+        },
+        {
+          "flag": "-geoloc",
+          "aliases": [],
+          "label": "Coordinates in raster's system",
+          "help": "Treats X and Y as map coordinates in the raster's own coordinate system.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-wgs84",
+            "-l_srs"
+          ],
+          "example": "-geoloc"
+        },
+        {
+          "flag": "-l_srs",
+          "aliases": [],
+          "label": "Coordinates' system",
+          "help": "Treats X and Y as coordinates in this coordinate system; they are converted to the raster's system for you.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "label": "Coordinate system",
+              "placeholder": "EPSG:4326"
+            }
+          ],
+          "default": null,
+          "conflicts": [
+            "-wgs84",
+            "-geoloc"
+          ],
+          "example": "-l_srs EPSG:3857"
+        },
+        {
+          "flag": "-b",
+          "aliases": [],
+          "label": "Band",
+          "help": "Reports only this band. Repeat for several. By default all bands are reported.",
+          "tip": null,
+          "essential": true,
+          "repeat": true,
+          "args": [
+            {
+              "name": "band",
+              "type": "bands",
+              "label": "Band number",
+              "placeholder": "1"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-b 1"
+        },
+        {
+          "flag": "-overview",
+          "aliases": [],
+          "label": "Overview level",
+          "help": "Reads from an overview (reduced-resolution copy) instead of full resolution. 1 is the first overview.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "level",
+              "type": "number",
+              "label": "Overview level",
+              "placeholder": "1",
+              "integer": true,
+              "min": 1
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-overview 1"
+        },
+        {
+          "flag": "-r",
+          "aliases": [],
+          "label": "Interpolation",
+          "help": "How to compute the value when the point falls between pixel centres. Default is the value of the pixel containing the point.",
+          "tip": "Use bilinear for smooth sampling of elevation; keep nearest for categories.",
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "method",
+              "type": "enum",
+              "choices": [
+                "nearest",
+                "bilinear",
+                "cubic",
+                "cubicspline"
+              ],
+              "choiceHelp": {
+                "nearest": "Takes the value of the single closest input pixel. Never invents new values, so use it for categories (land cover, class codes, masks). Fastest.",
+                "bilinear": "Weighted average of the 4 surrounding pixels. Smooth result for continuous data such as elevation or temperature.",
+                "cubic": "Cubic curve through the 16 surrounding pixels. Smooth but a bit sharper than bilinear; a good default for imagery and elevation.",
+                "cubicspline": "Smoother cubic B-spline over 16 pixels. Very smooth, slightly blurry."
+              }
+            }
+          ],
+          "default": "nearest",
+          "conflicts": [],
+          "example": "-r bilinear"
+        }
+      ]
+    },
+    {
+      "title": "Output format",
+      "options": [
+        {
+          "flag": "-valonly",
+          "aliases": [],
+          "label": "Values only",
+          "help": "Prints only the pixel values, one band per line (or separated by -field_sep), without labels. Ideal for scripts.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-valonly"
+        },
+        {
+          "flag": "-xml",
+          "aliases": [],
+          "label": "XML output",
+          "help": "Formats the report as XML.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-xml"
+        },
+        {
+          "flag": "-lifonly",
+          "aliases": [],
+          "label": "Filenames only",
+          "help": "For VRT mosaics, prints only the name of the source file(s) that cover the location, not the values.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-lifonly"
+        },
+        {
+          "flag": "-E",
+          "aliases": [],
+          "label": "Echo coordinates",
+          "help": "With -valonly, also prints the input coordinates before the values on each line, so results can be matched back to points.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-E"
+        },
+        {
+          "flag": "-field_sep",
+          "aliases": [],
+          "label": "Field separator",
+          "help": "Character placed between values on one line when using -valonly (e.g. a comma for CSV output).",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "sep",
+              "type": "string",
+              "label": "Separator",
+              "placeholder": ","
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-field_sep ,"
+        },
+        {
+          "flag": "-ignore_extra_input",
+          "aliases": [],
+          "label": "Ignore extra input",
+          "help": "When reading coordinates from standard input, ignores any extra text after X and Y on each line (otherwise it is echoed in the output).",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-ignore_extra_input"
+        }
+      ]
+    },
+    {
+      "title": "Opening the input",
+      "options": [
+        {
+          "flag": "-oo",
+          "aliases": [],
+          "label": "Open option",
+          "help": "Passes a format-specific open option to the input driver, as NAME=VALUE. Repeat for several options.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "placeholder": "NAME=VALUE",
+              "source": "open"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-oo NAME=VALUE"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,409 @@
+{
+  "id": "gdal_retile.py",
+  "title": "Split into tiles & pyramids",
+  "category": "tiles",
+  "summary": "Splits one or more rasters into a grid of smaller georeferenced tile files, optionally with a downsampled pyramid.",
+  "about": "gdal_retile.py cuts large rasters (or a mosaic of several) into regular tiles of a chosen pixel size, each a normal georeferenced file. With -levels it also builds lower-resolution copies in numbered subfolders - the layout some servers (e.g. GeoServer's ImagePyramid) expect. It can also write a shapefile index of the tiles.\n\nAll inputs must share the same CRS, band count and data type. For web map tiles use gdal2tiles.py instead; for a single file with internal overviews, a COG is usually a better choice today.",
+  "docs": "https://gdal.org/programs/gdal_retile.html",
+  "modern": null,
+  "since": null,
+  "python": true,
+  "positionals": [
+    {
+      "name": "input_file",
+      "label": "Input rasters",
+      "kind": "input",
+      "required": true,
+      "repeat": true,
+      "placeholder": "big.tif",
+      "help": "One or more rasters to retile. Several files are treated as one mosaic."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Tiling",
+      "options": [
+        {
+          "flag": "-targetDir",
+          "aliases": [],
+          "label": "Target directory",
+          "help": "Folder where the tiles are written. Required; it must already exist.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "dir",
+              "type": "file",
+              "placeholder": "tiles/"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-targetDir tiles/",
+          "required": true
+        },
+        {
+          "flag": "-ps",
+          "aliases": [],
+          "label": "Tile size",
+          "help": "Width and height of each tile in pixels. Default 256 x 256.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "width",
+              "type": "number",
+              "integer": true,
+              "label": "Width",
+              "placeholder": "1024"
+            },
+            {
+              "name": "height",
+              "type": "number",
+              "integer": true,
+              "label": "Height",
+              "placeholder": "1024"
+            }
+          ],
+          "default": "256 256",
+          "conflicts": [],
+          "example": "-ps 1024 1024"
+        },
+        {
+          "flag": "-overlap",
+          "aliases": [],
+          "label": "Overlap",
+          "help": "Number of pixels each tile overlaps its neighbours. Helps avoid seams when processing tiles separately.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "pixels",
+              "type": "number",
+              "integer": true,
+              "min": 0,
+              "placeholder": "0"
+            }
+          ],
+          "default": "0",
+          "conflicts": [],
+          "example": "-overlap 0"
+        },
+        {
+          "flag": "-levels",
+          "aliases": [],
+          "label": "Pyramid levels",
+          "help": "How many lower-resolution levels to build, each half the resolution of the last, stored in subfolders 1, 2, 3…",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "count",
+              "type": "number",
+              "integer": true,
+              "min": 1,
+              "placeholder": "3"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-levels 3"
+        },
+        {
+          "flag": "-pyramidOnly",
+          "aliases": [],
+          "label": "Pyramid only",
+          "help": "Only build the lower-resolution levels, not the full-resolution tiles.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-pyramidOnly"
+        },
+        {
+          "flag": "-r",
+          "aliases": [],
+          "label": "Resampling",
+          "help": "How pixels are combined when building pyramid levels.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "method",
+              "type": "enum",
+              "choices": [
+                "near",
+                "bilinear",
+                "cubic",
+                "cubicspline",
+                "lanczos"
+              ],
+              "choiceHelp": {
+                "near": "Nearest neighbour: keeps exact values. Use for classified/categorical data.",
+                "bilinear": "Smooth blend of the 4 nearest pixels.",
+                "cubic": "Smoother blend of 16 pixels; sharper than bilinear.",
+                "cubicspline": "Very smooth; can blur fine detail.",
+                "lanczos": "Sharpest high-quality filter; slower."
+              }
+            }
+          ],
+          "default": "near",
+          "conflicts": [],
+          "example": "-r near"
+        },
+        {
+          "flag": "-useDirForEachRow",
+          "aliases": [],
+          "label": "Folder per row",
+          "help": "Put each row of tiles in its own subfolder, avoiding huge directories with tens of thousands of files.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-useDirForEachRow"
+        },
+        {
+          "flag": "-resume",
+          "aliases": [],
+          "label": "Resume",
+          "help": "Skip tiles that already exist, to continue an interrupted run.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-resume"
+        },
+        {
+          "flag": "-s_srs",
+          "aliases": [],
+          "label": "Source CRS",
+          "help": "Coordinate system of the input, if the files don't declare one.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "placeholder": "EPSG:32633"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-s_srs EPSG:32633"
+        }
+      ]
+    },
+    {
+      "title": "Tile index",
+      "options": [
+        {
+          "flag": "-tileIndex",
+          "aliases": [],
+          "label": "Tile index name",
+          "help": "Also write a shapefile with one polygon per tile, named like this (no extension needed).",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "name",
+              "type": "string",
+              "placeholder": "tile_index"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-tileIndex tile_index"
+        },
+        {
+          "flag": "-tileIndexField",
+          "aliases": [],
+          "label": "Tile index field",
+          "help": "Name of the attribute in the tile index that holds each tile's filename.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "field",
+              "type": "string",
+              "placeholder": "location"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-tileIndexField location"
+        },
+        {
+          "flag": "-csv",
+          "aliases": [],
+          "label": "CSV file",
+          "help": "Also write a CSV listing each tile's filename and georeferenced bounds.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "file",
+              "type": "file",
+              "placeholder": "tiles.csv"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-csv tiles.csv"
+        },
+        {
+          "flag": "-csvDelim",
+          "aliases": [],
+          "label": "CSV delimiter",
+          "help": "Column separator for the CSV file. Default is semicolon.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "delimiter",
+              "type": "string",
+              "placeholder": ";"
+            }
+          ],
+          "default": ";",
+          "conflicts": [],
+          "example": "-csvDelim ;"
+        }
+      ]
+    },
+    {
+      "title": "Output format",
+      "options": [
+        {
+          "flag": "-of",
+          "aliases": [
+            "-f"
+          ],
+          "label": "Output format",
+          "help": "Which file format (GDAL driver) to write. If left out, GDAL guesses from the output file extension, falling back to GeoTIFF.",
+          "tip": "Use COG for a cloud-optimized GeoTIFF that web maps and cloud storage can read efficiently.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "raster",
+              "placeholder": "GTiff"
+            }
+          ],
+          "default": "GTiff",
+          "conflicts": [],
+          "example": "-of GTiff"
+        },
+        {
+          "flag": "-ot",
+          "aliases": [],
+          "label": "Output data type",
+          "help": "The number type used to store pixel values in the output. Pick one that can hold your results without clipping or rounding.",
+          "tip": "Use Float32 when results have decimals; Byte when values are 0-255 classes or image colours.",
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "type",
+              "type": "enum",
+              "choices": [
+                "Byte",
+                "Int8",
+                "Int16",
+                "UInt16",
+                "UInt32",
+                "Int32",
+                "Float32",
+                "Float64",
+                "CInt16",
+                "CInt32",
+                "CFloat32",
+                "CFloat64"
+              ],
+              "choiceHelp": {
+                "Byte": "Whole numbers 0-255. Smallest files; right for images, masks and classes.",
+                "Int8": "Whole numbers -128 to 127.",
+                "Int16": "Whole numbers -32,768 to 32,767. Common for elevation in metres.",
+                "UInt16": "Whole numbers 0-65,535. Common for satellite imagery.",
+                "UInt32": "Whole numbers 0 to about 4.3 billion.",
+                "Int32": "Whole numbers, roughly +/-2.1 billion.",
+                "Float32": "Decimal numbers with ~7 significant digits. The usual choice for measurements.",
+                "Float64": "Decimal numbers with ~15 significant digits. Doubles file size versus Float32.",
+                "CInt16": "Complex numbers with 16-bit integer parts (radar data).",
+                "CInt32": "Complex numbers with 32-bit integer parts (radar data).",
+                "CFloat32": "Complex numbers with 32-bit float parts (radar data).",
+                "CFloat64": "Complex numbers with 64-bit float parts (radar data)."
+              }
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-ot Byte"
+        },
+        {
+          "flag": "-co",
+          "aliases": [],
+          "label": "Creation option",
+          "help": "A format-specific setting for the output raster, such as compression or tiling. Add one per setting.",
+          "tip": "For GeoTIFF, COMPRESS=DEFLATE (or ZSTD) plus TILED=YES gives much smaller, faster files. BIGTIFF=IF_SAFER avoids the 4 GB limit.",
+          "essential": true,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "creation",
+              "placeholder": "COMPRESS=DEFLATE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-co COMPRESS=DEFLATE"
+        },
+        {
+          "flag": "-q",
+          "aliases": [],
+          "label": "Quiet",
+          "help": "Don't print the progress bar or routine messages. Handy in scripts and batch jobs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        },
+        {
+          "flag": "-v",
+          "aliases": [],
+          "label": "Verbose",
+          "help": "Print the name of each tile as it is written.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-v"
+        }
+      ]
+    }
+  ]
+}

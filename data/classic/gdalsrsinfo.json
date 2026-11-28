@@ -1,0 +1,120 @@
+{
+  "id": "gdalsrsinfo",
+  "title": "Describe a coordinate system",
+  "category": "projection",
+  "summary": "Prints a coordinate system in various formats (WKT, PROJ, PROJJSON, EPSG code…), taken from a code, a string or a data file.",
+  "about": "gdalsrsinfo translates coordinate system definitions. Give it an EPSG code, a PROJ string, WKT text, a .prj file, or any raster or vector file, and it prints that coordinate system in the format you ask for. It is useful for finding out the EPSG code of a file, producing a .prj file for a shapefile, or checking that a definition is valid.\n\nIt does not change any data. To see a raster's full details use gdalinfo; to convert coordinates use gdaltransform.",
+  "docs": "https://gdal.org/programs/gdalsrsinfo.html",
+  "modern": null,
+  "since": null,
+  "python": false,
+  "positionals": [
+    {
+      "name": "srs",
+      "label": "Coordinate system or file",
+      "kind": "input",
+      "required": true,
+      "repeat": false,
+      "placeholder": "EPSG:4326",
+      "help": "An EPSG code (EPSG:32633), a PROJ string, WKT text, a .prj file, or any raster/vector file whose coordinate system you want to see."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Output",
+      "options": [
+        {
+          "flag": "-o",
+          "aliases": [],
+          "label": "Output type",
+          "help": "Which format to print the coordinate system in.",
+          "tip": "To write a .prj for a shapefile: gdalsrsinfo -o wkt_esri EPSG:26910 > file.prj",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "type",
+              "type": "enum",
+              "choices": [
+                "default",
+                "all",
+                "wkt_all",
+                "PROJJSON",
+                "proj4",
+                "epsg",
+                "wkt1",
+                "wkt_simple",
+                "wkt_noct",
+                "wkt_esri",
+                "wkt2",
+                "wkt2_2015",
+                "wkt2_2019",
+                "mapinfo",
+                "xml"
+              ],
+              "choiceHelp": {
+                "default": "PROJ string and WKT2 (the default).",
+                "all": "Every available format.",
+                "wkt_all": "Every WKT variant.",
+                "PROJJSON": "JSON encoding used by PROJ; easy for programs to read.",
+                "proj4": "Short PROJ string, e.g. +proj=utm +zone=33 +datum=WGS84.",
+                "epsg": "The matching EPSG code, if one is found.",
+                "wkt1": "Classic WKT1 as used by GDAL 2 and many older programs.",
+                "wkt_simple": "WKT1 without AUTHORITY and similar extras.",
+                "wkt_noct": "WKT1 without the extra parameters used by Esri.",
+                "wkt_esri": "Esri flavour of WKT, as found in shapefile .prj files.",
+                "wkt2": "Latest WKT2 standard.",
+                "wkt2_2015": "WKT2 as of 2015.",
+                "wkt2_2019": "WKT2 as of 2019.",
+                "mapinfo": "MapInfo coordinate system string.",
+                "xml": "GML/XML description."
+              }
+            }
+          ],
+          "default": "default",
+          "conflicts": [],
+          "example": "-o wkt_esri"
+        },
+        {
+          "flag": "--single-line",
+          "aliases": [],
+          "label": "Single line",
+          "help": "Prints WKT on one line instead of indented across many lines.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "--single-line"
+        },
+        {
+          "flag": "-e",
+          "aliases": [],
+          "label": "Find EPSG code",
+          "help": "Searches the EPSG database for code(s) matching the given coordinate system and reports them.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-e"
+        },
+        {
+          "flag": "-V",
+          "aliases": [],
+          "label": "Validate",
+          "help": "Checks the coordinate system definition against the WKT specification and reports problems.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-V"
+        }
+      ]
+    }
+  ]
+}

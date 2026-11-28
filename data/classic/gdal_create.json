@@ -1,0 +1,322 @@
+{
+  "id": "gdal_create",
+  "title": "Create an empty raster",
+  "category": "raster",
+  "summary": "Creates a new raster of a given size, CRS and extent, filled with a constant value - from scratch or from a template.",
+  "about": "gdal_create makes a blank raster: you choose the number of pixels, bands, data type, coordinate system and bounds, and optionally the value to fill each band with. It's useful as a target grid for gdal_rasterize or gdalwarp, for test data, or to copy the georeferencing of an existing file with -if.\n\nWith no -burn value, pixels are initialised to 0 (or to nodata for formats that support sparse files). Modern equivalent: `gdal raster create`.",
+  "docs": "https://gdal.org/programs/gdal_create.html",
+  "modern": "gdal raster create",
+  "since": "3.2",
+  "python": false,
+  "positionals": [
+    {
+      "name": "out_dataset",
+      "label": "Output raster",
+      "kind": "output",
+      "required": true,
+      "repeat": false,
+      "placeholder": "blank.tif",
+      "help": "The raster file to create."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Size & bands",
+      "options": [
+        {
+          "flag": "-outsize",
+          "aliases": [],
+          "label": "Size in pixels",
+          "help": "Width and height of the new raster in pixels.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "width",
+              "type": "number",
+              "integer": true,
+              "label": "Width",
+              "placeholder": "1000"
+            },
+            {
+              "name": "height",
+              "type": "number",
+              "integer": true,
+              "label": "Height",
+              "placeholder": "1000"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-outsize 1000 1000"
+        },
+        {
+          "flag": "-bands",
+          "aliases": [],
+          "label": "Number of bands",
+          "help": "How many bands to create (e.g. 3 for RGB). Default 1.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "count",
+              "type": "number",
+              "integer": true,
+              "min": 0,
+              "placeholder": "1"
+            }
+          ],
+          "default": "1",
+          "conflicts": [],
+          "example": "-bands 1"
+        },
+        {
+          "flag": "-ot",
+          "aliases": [],
+          "label": "Output data type",
+          "help": "The number type used to store pixel values in the output. Pick one that can hold your results without clipping or rounding.",
+          "tip": "Use Float32 when results have decimals; Byte when values are 0-255 classes or image colours.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "type",
+              "type": "enum",
+              "choices": [
+                "Byte",
+                "Int8",
+                "UInt16",
+                "Int16",
+                "UInt32",
+                "Int32",
+                "UInt64",
+                "Int64",
+                "Float32",
+                "Float64",
+                "CInt16",
+                "CInt32",
+                "CFloat32",
+                "CFloat64"
+              ],
+              "choiceHelp": {
+                "Byte": "Whole numbers 0-255. Smallest files; right for images, masks and classes.",
+                "Int8": "Whole numbers -128 to 127.",
+                "UInt16": "Whole numbers 0-65,535. Common for satellite imagery.",
+                "Int16": "Whole numbers -32,768 to 32,767. Common for elevation in metres.",
+                "UInt32": "Whole numbers 0 to about 4.3 billion.",
+                "Int32": "Whole numbers, roughly +/-2.1 billion.",
+                "UInt64": "Very large non-negative whole numbers.",
+                "Int64": "Very large whole numbers.",
+                "Float32": "Decimal numbers with ~7 significant digits. The usual choice for measurements.",
+                "Float64": "Decimal numbers with ~15 significant digits. Doubles file size versus Float32.",
+                "CInt16": "Complex numbers with 16-bit integer parts (radar data).",
+                "CInt32": "Complex numbers with 32-bit integer parts (radar data).",
+                "CFloat32": "Complex numbers with 32-bit float parts (radar data).",
+                "CFloat64": "Complex numbers with 64-bit float parts (radar data)."
+              }
+            }
+          ],
+          "default": "Byte",
+          "conflicts": [],
+          "example": "-ot Byte"
+        },
+        {
+          "flag": "-burn",
+          "aliases": [],
+          "label": "Fill value",
+          "help": "Value to fill a band with. Give one per band, or a single value for all bands.",
+          "tip": null,
+          "essential": true,
+          "repeat": true,
+          "args": [
+            {
+              "name": "value",
+              "type": "number",
+              "placeholder": "0"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-burn 0"
+        },
+        {
+          "flag": "-a_nodata",
+          "aliases": [],
+          "label": "Nodata value",
+          "help": "Declare this value as nodata for every band.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "value",
+              "type": "number",
+              "placeholder": "0"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-a_nodata 0"
+        }
+      ]
+    },
+    {
+      "title": "Georeferencing",
+      "options": [
+        {
+          "flag": "-a_srs",
+          "aliases": [],
+          "label": "Coordinate system",
+          "help": "The CRS to record in the new raster.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "placeholder": "EPSG:4326"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-a_srs EPSG:4326"
+        },
+        {
+          "flag": "-a_ullr",
+          "aliases": [],
+          "label": "Bounds",
+          "help": "Georeferenced corners of the raster: upper-left X and Y, then lower-right X and Y. Together with -outsize this sets the pixel size.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "ulx",
+              "type": "number",
+              "label": "Upper-left X"
+            },
+            {
+              "name": "uly",
+              "type": "number",
+              "label": "Upper-left Y"
+            },
+            {
+              "name": "lrx",
+              "type": "number",
+              "label": "Lower-right X"
+            },
+            {
+              "name": "lry",
+              "type": "number",
+              "label": "Lower-right Y"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-a_ullr -180 90 180 -90"
+        },
+        {
+          "flag": "-if",
+          "aliases": [],
+          "label": "Template raster",
+          "help": "Copy size, bands, data type, CRS, bounds and nodata from this existing raster. Any option you set explicitly overrides the template.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "file",
+              "type": "file",
+              "placeholder": "template.tif"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-if template.tif"
+        }
+      ]
+    },
+    {
+      "title": "Output format",
+      "options": [
+        {
+          "flag": "-of",
+          "aliases": [],
+          "label": "Output format",
+          "help": "Which file format (GDAL driver) to write. If left out, GDAL guesses from the output file extension, falling back to GeoTIFF.",
+          "tip": "Use COG for a cloud-optimized GeoTIFF that web maps and cloud storage can read efficiently.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "raster",
+              "placeholder": "GTiff"
+            }
+          ],
+          "default": "GTiff",
+          "conflicts": [],
+          "example": "-of GTiff"
+        },
+        {
+          "flag": "-co",
+          "aliases": [],
+          "label": "Creation option",
+          "help": "A format-specific setting for the output raster, such as compression or tiling. Add one per setting.",
+          "tip": "For GeoTIFF, COMPRESS=DEFLATE (or ZSTD) plus TILED=YES gives much smaller, faster files. BIGTIFF=IF_SAFER avoids the 4 GB limit.",
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "creation",
+              "placeholder": "COMPRESS=DEFLATE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-co COMPRESS=DEFLATE"
+        },
+        {
+          "flag": "-mo",
+          "aliases": [],
+          "label": "Metadata item",
+          "help": "Store a NAME=VALUE metadata item in the file. Repeat for several.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "item",
+              "type": "kv",
+              "placeholder": "AUTHOR=me"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-mo AUTHOR=me"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "--quiet"
+          ],
+          "label": "Quiet",
+          "help": "Don't print the progress bar or routine messages. Handy in scripts and batch jobs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,587 @@
+{
+  "id": "gdaltindex",
+  "title": "Raster tile index",
+  "category": "mosaic",
+  "summary": "Builds a vector layer with one footprint polygon per raster file, recording each file's path - a catalogue of tiles.",
+  "about": "gdaltindex scans a set of raster files (or folders) and writes a polygon outlining each one, with an attribute holding its path. The result works as a map of which file covers where, and MapServer, QGIS and GDAL's GTI driver can use it to serve the files as one seamless mosaic.\n\nSince GDAL 3.9 it can also create a GTI (GDAL Tile Index) layer: add -gti_filename or the -tr/-te/-ot style options to describe the mosaic so it opens directly as a virtual raster that scales to millions of tiles. Modern equivalent: `gdal raster index`.",
+  "docs": "https://gdal.org/programs/gdaltindex.html",
+  "modern": "gdal raster index",
+  "since": null,
+  "python": false,
+  "positionals": [
+    {
+      "name": "index_file",
+      "label": "Index file",
+      "kind": "output",
+      "required": true,
+      "repeat": false,
+      "placeholder": "index.gpkg",
+      "help": "The vector file to create, or append to if it exists. Shapefile by default; use .gpkg for GeoPackage (recommended)."
+    },
+    {
+      "name": "file_or_dir",
+      "label": "Input rasters or folders",
+      "kind": "input",
+      "required": true,
+      "repeat": true,
+      "placeholder": "tiles/*.tif",
+      "help": "The rasters to index. Give files, wildcards (*.tif) or folders; add several."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Inputs",
+      "options": [
+        {
+          "flag": "-recursive",
+          "aliases": [],
+          "label": "Search subfolders",
+          "help": "When a folder is given, also index rasters in its subfolders.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-recursive"
+        },
+        {
+          "flag": "-filename_filter",
+          "aliases": [],
+          "label": "Filename filter",
+          "help": "Only index files in the given folders whose names match this pattern, e.g. *.tif. Repeat for several patterns.",
+          "tip": null,
+          "essential": true,
+          "repeat": true,
+          "args": [
+            {
+              "name": "pattern",
+              "type": "string",
+              "placeholder": "*.tif"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-filename_filter *.tif"
+        },
+        {
+          "flag": "-min_pixel_size",
+          "aliases": [],
+          "label": "Minimum pixel size",
+          "help": "Skip rasters whose resolution (map units per pixel) is finer than this.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "size",
+              "type": "number",
+              "min": 0
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-min_pixel_size <size>"
+        },
+        {
+          "flag": "-max_pixel_size",
+          "aliases": [],
+          "label": "Maximum pixel size",
+          "help": "Skip rasters whose resolution is coarser than this.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "size",
+              "type": "number",
+              "min": 0
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-max_pixel_size <size>"
+        },
+        {
+          "flag": "-skip_different_projection",
+          "aliases": [],
+          "label": "Skip other CRSs",
+          "help": "Only add files in the same CRS as those already in the index (unless -t_srs is set).",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-skip_different_projection"
+        }
+      ]
+    },
+    {
+      "title": "Index content",
+      "options": [
+        {
+          "flag": "-tileindex",
+          "aliases": [],
+          "label": "Location field name",
+          "help": "Name of the attribute that stores each raster's path. Default \"location\".",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "field",
+              "type": "string",
+              "placeholder": "location"
+            }
+          ],
+          "default": "location",
+          "conflicts": [],
+          "example": "-tileindex location"
+        },
+        {
+          "flag": "-write_absolute_path",
+          "aliases": [],
+          "label": "Absolute paths",
+          "help": "Store full paths instead of paths as typed, so the index still works when opened from another folder.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-write_absolute_path"
+        },
+        {
+          "flag": "-t_srs",
+          "aliases": [],
+          "label": "Target CRS",
+          "help": "Reproject all footprints into this CRS, so files in different CRSs can share one index. Pair with -src_srs_name to remember each file's original CRS.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "srs",
+              "type": "crs",
+              "placeholder": "EPSG:4326"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-t_srs EPSG:4326"
+        },
+        {
+          "flag": "-src_srs_name",
+          "aliases": [],
+          "label": "Source CRS field",
+          "help": "Name of an attribute to store each raster's own CRS in. Required by MapServer when rasters have different CRSs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "field",
+              "type": "string",
+              "placeholder": "src_srs"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-src_srs_name src_srs"
+        },
+        {
+          "flag": "-src_srs_format",
+          "aliases": [],
+          "label": "Source CRS format",
+          "help": "How the CRS is written into -src_srs_name.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "enum",
+              "choices": [
+                "AUTO",
+                "WKT",
+                "EPSG",
+                "PROJ"
+              ],
+              "choiceHelp": {
+                "AUTO": "Default. EPSG code when possible, else WKT or PROJ string.",
+                "WKT": "Full WKT text.",
+                "EPSG": "EPSG:xxxx code.",
+                "PROJ": "PROJ string."
+              }
+            }
+          ],
+          "default": "AUTO",
+          "conflicts": [],
+          "example": "-src_srs_format AUTO"
+        },
+        {
+          "flag": "-fetch_md",
+          "aliases": [],
+          "label": "Copy metadata to field",
+          "help": "Read a metadata item from each raster and store it in an attribute, e.g. the acquisition date. Repeat for several.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "gdal_md_name",
+              "type": "string",
+              "label": "Metadata item",
+              "placeholder": "TIFFTAG_DATETIME"
+            },
+            {
+              "name": "fld_name",
+              "type": "string",
+              "label": "Field name",
+              "placeholder": "date"
+            },
+            {
+              "name": "fld_type",
+              "type": "enum",
+              "label": "Field type",
+              "choices": [
+                "String",
+                "Integer",
+                "Integer64",
+                "Real",
+                "Date",
+                "DateTime"
+              ]
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-fetch_md TIFFTAG_DATETIME date DateTime"
+        }
+      ]
+    },
+    {
+      "title": "Output file",
+      "options": [
+        {
+          "flag": "-of",
+          "aliases": [],
+          "label": "Output format",
+          "help": "Which vector format (OGR driver) to write. If left out, GDAL guesses from the output file extension.",
+          "tip": "GeoPackage (GPKG) is a safe modern default; use ESRI Shapefile only when another tool insists on it.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "vector",
+              "placeholder": "GPKG"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-of GPKG"
+        },
+        {
+          "flag": "-lyr_name",
+          "aliases": [],
+          "label": "Layer name",
+          "help": "Name of the layer in the index file.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "name",
+              "type": "string",
+              "placeholder": "index"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-lyr_name index"
+        },
+        {
+          "flag": "-lco",
+          "aliases": [],
+          "label": "Layer creation option",
+          "help": "A format-specific setting for the output vector layer, e.g. the geometry column name or spatial index. Add one per setting.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "layer-creation",
+              "placeholder": "SPATIAL_INDEX=YES"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-lco SPATIAL_INDEX=YES"
+        },
+        {
+          "flag": "-overwrite",
+          "aliases": [],
+          "label": "Overwrite",
+          "help": "Replace an existing index file instead of appending to it.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-overwrite"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "--quiet"
+          ],
+          "label": "Quiet",
+          "help": "Don't print the progress bar or routine messages. Handy in scripts and batch jobs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    },
+    {
+      "title": "GTI virtual mosaic (GDAL 3.9+)",
+      "options": [
+        {
+          "flag": "-gti_filename",
+          "aliases": [],
+          "label": "GTI XML file",
+          "help": "Also write a small .gti XML file that points to the index and describes the mosaic, so it opens directly as one raster.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "file",
+              "type": "file",
+              "placeholder": "mosaic.gti"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-gti_filename mosaic.gti"
+        },
+        {
+          "flag": "-tr",
+          "aliases": [],
+          "label": "Mosaic resolution",
+          "help": "Pixel size of the virtual mosaic, in index CRS units.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "xres",
+              "type": "number",
+              "label": "X resolution"
+            },
+            {
+              "name": "yres",
+              "type": "number",
+              "label": "Y resolution"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-tr 10 10"
+        },
+        {
+          "flag": "-te",
+          "aliases": [],
+          "label": "Mosaic extent",
+          "help": "Bounds of the virtual mosaic, in index CRS units.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "xmin",
+              "type": "number",
+              "label": "Min X"
+            },
+            {
+              "name": "ymin",
+              "type": "number",
+              "label": "Min Y"
+            },
+            {
+              "name": "xmax",
+              "type": "number",
+              "label": "Max X"
+            },
+            {
+              "name": "ymax",
+              "type": "number",
+              "label": "Max Y"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-te 500000 4000000 600000 4100000"
+        },
+        {
+          "flag": "-ot",
+          "aliases": [],
+          "label": "Output data type",
+          "help": "Data type of the tiles, recorded for the virtual mosaic so it doesn't need to open a tile to find out.",
+          "tip": "Use Float32 when results have decimals; Byte when values are 0-255 classes or image colours.",
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "type",
+              "type": "enum",
+              "choices": [
+                "Byte",
+                "Int8",
+                "UInt16",
+                "Int16",
+                "UInt32",
+                "Int32",
+                "UInt64",
+                "Int64",
+                "Float32",
+                "Float64",
+                "CInt16",
+                "CInt32",
+                "CFloat32",
+                "CFloat64"
+              ],
+              "choiceHelp": {
+                "Byte": "Whole numbers 0-255. Smallest files; right for images, masks and classes.",
+                "Int8": "Whole numbers -128 to 127.",
+                "UInt16": "Whole numbers 0-65,535. Common for satellite imagery.",
+                "Int16": "Whole numbers -32,768 to 32,767. Common for elevation in metres.",
+                "UInt32": "Whole numbers 0 to about 4.3 billion.",
+                "Int32": "Whole numbers, roughly +/-2.1 billion.",
+                "UInt64": "Very large non-negative whole numbers.",
+                "Int64": "Very large whole numbers.",
+                "Float32": "Decimal numbers with ~7 significant digits. The usual choice for measurements.",
+                "Float64": "Decimal numbers with ~15 significant digits. Doubles file size versus Float32.",
+                "CInt16": "Complex numbers with 16-bit integer parts (radar data).",
+                "CInt32": "Complex numbers with 32-bit integer parts (radar data).",
+                "CFloat32": "Complex numbers with 32-bit float parts (radar data).",
+                "CFloat64": "Complex numbers with 64-bit float parts (radar data)."
+              }
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-ot Byte"
+        },
+        {
+          "flag": "-bandcount",
+          "aliases": [],
+          "label": "Band count",
+          "help": "Number of bands in the tiles.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "count",
+              "type": "number",
+              "integer": true,
+              "min": 1,
+              "placeholder": "3"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-bandcount 3"
+        },
+        {
+          "flag": "-nodata",
+          "aliases": [],
+          "label": "Nodata value",
+          "help": "Nodata value of the tiles; give one per band or one for all.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "value",
+              "type": "string",
+              "placeholder": "0"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-nodata 0"
+        },
+        {
+          "flag": "-colorinterp",
+          "aliases": [],
+          "label": "Colour interpretation",
+          "help": "Role of each band; give one per band, in order.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "interp",
+              "type": "enum",
+              "choices": [
+                "red",
+                "green",
+                "blue",
+                "alpha",
+                "gray",
+                "undefined"
+              ]
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-colorinterp red -colorinterp green -colorinterp blue"
+        },
+        {
+          "flag": "-mask",
+          "aliases": [],
+          "label": "Has mask band",
+          "help": "Declare that the tiles have a mask band.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-mask"
+        },
+        {
+          "flag": "-mo",
+          "aliases": [],
+          "label": "Layer metadata item",
+          "help": "Write a NAME=VALUE metadata item on the index layer (for formats that support it, like GeoPackage). GTI uses items such as RESAMPLING=cubic.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "item",
+              "type": "kv",
+              "placeholder": "RESAMPLING=cubic"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-mo RESAMPLING=cubic"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "recipes": [
+    { "category": "Look inside a file", "title": "See a raster's size, CRS and statistics", "why": "The first thing to run on any raster you didn't make.", "cmd": "gdalinfo -stats input.tif" },
+    { "category": "Look inside a file", "title": "List the layers and fields in vector data", "why": "Shows each layer's geometry type, feature count, extent and field names.", "cmd": "ogrinfo -so -al input.gpkg" },
+    { "category": "Look inside a file", "title": "Read the value at a coordinate", "why": "Longitude and latitude in, pixel value out.", "cmd": "gdallocationinfo -wgs84 dem.tif -75.6972 45.4215" },
+    { "category": "Look inside a file", "title": "Describe a coordinate system", "why": "Prints the definition of an EPSG code in several formats.", "cmd": "gdalsrsinfo EPSG:3978" },
+    { "category": "Look inside a file", "title": "Inspect a GeoTIFF on the web without downloading it", "why": "GDAL reads just the header over HTTP.", "cmd": "gdalinfo /vsicurl/https://example.com/data/elevation.tif" },
+
+    { "category": "Convert & compress", "title": "Make a Cloud Optimized GeoTIFF", "why": "One file that web viewers and cloud tools can read in pieces.", "cmd": "gdal_translate -of COG -co COMPRESS=DEFLATE -co PREDICTOR=YES -co BIGTIFF=IF_SAFER input.tif output_cog.tif" },
+    { "category": "Convert & compress", "title": "Shrink a GeoTIFF without losing data", "why": "ZSTD with a predictor is fast and often halves the size of elevation data.", "cmd": "gdal_translate -co COMPRESS=ZSTD -co PREDICTOR=2 -co TILED=YES input.tif compressed.tif" },
+    { "category": "Convert & compress", "title": "Turn a raster into a PNG preview", "why": "Stretches the values to 0–255 so it looks right in any image viewer.", "cmd": "gdal_translate -of PNG -ot Byte -scale input.tif preview.png" },
+    { "category": "Convert & compress", "title": "Convert a shapefile to GeoPackage", "why": "One file instead of five, no 10-character field names, no 2 GB limit.", "cmd": "ogr2ogr -f GPKG output.gpkg input.shp" },
+    { "category": "Convert & compress", "title": "Export vector data as GeoJSON for the web", "why": "GeoJSON should be in longitude/latitude, so this reprojects on the way out.", "cmd": "ogr2ogr -f GeoJSON -t_srs EPSG:4326 output.geojson input.gpkg" },
+    { "category": "Convert & compress", "title": "Turn a CSV of coordinates into points", "why": "Finds the lon/lat columns and tags the result with WGS 84.", "cmd": "ogr2ogr -f GPKG points.gpkg points.csv -oo X_POSSIBLE_NAMES=lon* -oo Y_POSSIBLE_NAMES=lat* -a_srs EPSG:4326 -nln points" },
+
+    { "category": "Reproject", "title": "Reproject a raster for a web map", "why": "Web Mercator is what Leaflet, Mapbox and OpenStreetMap tiles use.", "cmd": "gdalwarp -t_srs EPSG:3857 -r bilinear dem.tif dem_3857.tif" },
+    { "category": "Reproject", "title": "Reproject to UTM on a clean 10 m grid", "why": "Aligned pixels mean rasters from different sources stack exactly.", "cmd": "gdalwarp -t_srs EPSG:32617 -tr 10 10 -tap -r cubic input.tif utm.tif" },
+    { "category": "Reproject", "title": "Reproject a vector layer", "why": "Rewrites every coordinate into the new system.", "cmd": "ogr2ogr -t_srs EPSG:3978 output.gpkg input.gpkg" },
+    { "category": "Reproject", "title": "Label a raster that has no CRS", "why": "Edits the file in place. It doesn't move any pixels.", "cmd": "gdal_edit.py -a_srs EPSG:4326 input.tif" },
+
+    { "category": "Clip & filter", "title": "Clip a raster to a polygon", "why": "Everything outside the boundary becomes nodata, and the file shrinks to fit.", "cmd": "gdalwarp -cutline boundary.gpkg -crop_to_cutline -dstnodata 0 input.tif clipped.tif" },
+    { "category": "Clip & filter", "title": "Cut a rectangle out of a raster", "why": "Corners are upper-left then lower-right, in the raster's own coordinates.", "cmd": "gdal_translate -projwin -76.0 45.5 -75.5 45.2 input.tif subset.tif" },
+    { "category": "Clip & filter", "title": "Keep some bands and reorder them", "why": "Turns band order 1-2-3 into 3-2-1, e.g. to fix BGR imagery.", "cmd": "gdal_translate -b 3 -b 2 -b 1 input.tif rgb.tif" },
+    { "category": "Clip & filter", "title": "Keep only features that match a condition", "why": "An SQL WHERE clause on the attribute table.", "cmd": "ogr2ogr -where \"population > 10000\" big_cities.gpkg cities.gpkg" },
+    { "category": "Clip & filter", "title": "Clip vector data to a bounding box", "why": "Cuts features at the box edge instead of keeping whole features.", "cmd": "ogr2ogr -spat -76.0 45.2 -75.5 45.5 -clipsrc spat_extent output.gpkg input.gpkg" },
+
+    { "category": "Mosaics & overviews", "title": "Stitch tiles into one virtual raster", "why": "A tiny .vrt file that acts like one big image. Nothing is copied.", "cmd": "gdalbuildvrt mosaic.vrt tiles/*.tif" },
+    { "category": "Mosaics & overviews", "title": "Merge tiles into a single GeoTIFF", "why": "Writes one real file from many.", "cmd": "gdal_merge.py -o merged.tif -co COMPRESS=DEFLATE tile_1.tif tile_2.tif tile_3.tif" },
+    { "category": "Mosaics & overviews", "title": "Add overviews so big rasters display fast", "why": "Builds zoomed-out copies inside the file, which GIS apps use when zoomed out.", "cmd": "gdaladdo -r average input.tif 2 4 8 16 32" },
+
+    { "category": "Terrain", "title": "Shade a DEM to show relief", "why": "Multidirectional lighting shows ridges facing any direction.", "cmd": "gdaldem hillshade -multidirectional -compute_edges dem.tif hillshade.tif" },
+    { "category": "Terrain", "title": "Work out slope in degrees", "why": "0 is flat, 90 is a cliff.", "cmd": "gdaldem slope -compute_edges dem.tif slope.tif" },
+    { "category": "Terrain", "title": "Colour a DEM by elevation", "why": "colors.txt lists elevation and RGB pairs, one per line.", "cmd": "gdaldem color-relief dem.tif colors.txt relief.tif" },
+    { "category": "Terrain", "title": "Draw contour lines every 10 m", "why": "Each line gets its height in an 'elev' field.", "cmd": "gdal_contour -a elev -i 10 dem.tif contours.gpkg" },
+
+    { "category": "Raster analysis", "title": "Calculate NDVI from two bands", "why": "Vegetation index: (NIR − red) ÷ (NIR + red).", "cmd": "gdal_calc.py -A nir.tif -B red.tif --outfile=ndvi.tif --type=Float32 --calc=\"(A.astype(float)-B)/(A+B)\"" },
+    { "category": "Raster analysis", "title": "Turn a classified raster into polygons", "why": "Joins neighbouring pixels with the same value into shapes.", "cmd": "gdal_polygonize.py landcover.tif -f GPKG landcover.gpkg" },
+    { "category": "Raster analysis", "title": "Burn polygons into a raster", "why": "Uses each polygon's 'value' field as the pixel value.", "cmd": "gdal_rasterize -a value -tr 10 10 -ot Byte -a_nodata 0 zones.gpkg zones.tif" },
+    { "category": "Raster analysis", "title": "Fill small holes in a DEM", "why": "Interpolates nodata gaps from the edges, up to 20 pixels away.", "cmd": "gdal_fillnodata.py -md 20 dem.tif dem_filled.tif" },
+
+    { "category": "Web tiles", "title": "Make map tiles and a Leaflet viewer", "why": "Writes a z/x/y folder of PNG tiles plus a web page to view them.", "cmd": "gdal2tiles.py --zoom=10-16 --processes=4 --webviewer=leaflet input.tif tiles/" },
+
+    { "category": "The new gdal command", "title": "Reproject a raster (new CLI)", "why": "The same job as gdalwarp with clearer option names.", "cmd": "gdal raster reproject --output-crs EPSG:3857 --resampling bilinear dem.tif dem_3857.tif" },
+    { "category": "The new gdal command", "title": "Convert vector data (new CLI)", "why": "The new ogr2ogr, with input before output like every other tool.", "cmd": "gdal vector convert input.shp output.gpkg" },
+    { "category": "The new gdal command", "title": "Make a COG (new CLI)", "why": "", "cmd": "gdal raster convert --output-format COG --creation-option COMPRESS=DEFLATE input.tif output_cog.tif" },
+    { "category": "The new gdal command", "title": "Clip a raster to a box (new CLI)", "why": "xmin, ymin, xmax, ymax in one comma-separated value.", "cmd": "gdal raster clip --bbox -76.0,45.2,-75.5,45.5 input.tif clipped.tif" }
+  ]
+}

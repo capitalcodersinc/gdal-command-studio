@@ -1,0 +1,358 @@
+{
+  "id": "gdalinfo",
+  "title": "Inspect a raster",
+  "category": "info",
+  "summary": "Prints a report about a raster: format, size, coordinate system, extent, bands, nodata, metadata and optional statistics.",
+  "about": "gdalinfo is the first thing to run on any raster you have not seen before. It tells you how big it is, what coordinate system it uses, where it sits on the map, how many bands it has, what data type the pixels are and which value means 'no data'. It never changes the file (except that -stats can save computed statistics in a small .aux.xml sidecar).\n\nAdd -stats to see the real value range of each band, or -json to get machine-readable output for scripts. For vector files use ogrinfo instead.",
+  "docs": "https://gdal.org/programs/gdalinfo.html",
+  "modern": "gdal raster info",
+  "since": null,
+  "python": false,
+  "positionals": [
+    {
+      "name": "dataset",
+      "label": "Input raster",
+      "kind": "input",
+      "required": true,
+      "repeat": false,
+      "placeholder": "input.tif",
+      "help": "Any raster GDAL can read: a file path, a URL prefixed with /vsicurl/, a file inside a zip with /vsizip/, or a subdataset name such as NETCDF:\"file.nc\":temperature."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Statistics",
+      "options": [
+        {
+          "flag": "-stats",
+          "aliases": [],
+          "label": "Compute statistics",
+          "help": "Reports the minimum, maximum, mean and standard deviation of every band, reading every pixel if needed. The results are saved in a .aux.xml file next to the raster so later runs are instant.",
+          "tip": "On very large files use -approx_stats instead; it is far faster and usually close enough.",
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-approx_stats"
+          ],
+          "example": "-stats"
+        },
+        {
+          "flag": "-approx_stats",
+          "aliases": [],
+          "label": "Approximate statistics",
+          "help": "Like -stats, but computes them from overviews or a sample of the image, so it is much faster on big files. Values may be slightly off.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-stats"
+          ],
+          "example": "-approx_stats"
+        },
+        {
+          "flag": "-mm",
+          "aliases": [],
+          "label": "Compute min/max",
+          "help": "Reads the whole image to report the true minimum and maximum value of each band, without saving anything.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-mm"
+        },
+        {
+          "flag": "-hist",
+          "aliases": [],
+          "label": "Histogram",
+          "help": "Prints a histogram (counts of pixels per value bucket) for every band. Computes it if not already stored.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-hist"
+        },
+        {
+          "flag": "-checksum",
+          "aliases": [],
+          "label": "Checksum",
+          "help": "Prints a checksum number for each band. Two rasters with the same checksum almost certainly have identical pixels, which is handy for checking a conversion did not change data.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-checksum"
+        }
+      ]
+    },
+    {
+      "title": "Output style",
+      "options": [
+        {
+          "flag": "-json",
+          "aliases": [],
+          "label": "JSON output",
+          "help": "Prints the report as JSON instead of plain text, ready to be read by scripts and other programs.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-json"
+        },
+        {
+          "flag": "-proj4",
+          "aliases": [],
+          "label": "Show PROJ string",
+          "help": "Also prints the coordinate system as a short PROJ string (e.g. +proj=utm +zone=33 ...), which is easier to read than WKT.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-proj4"
+        },
+        {
+          "flag": "-wkt_format",
+          "aliases": [],
+          "label": "WKT flavour",
+          "help": "Chooses which version of the WKT text format is used to print the coordinate system.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "enum",
+              "choices": [
+                "WKT1",
+                "WKT1_ESRI",
+                "WKT2",
+                "WKT2_2015",
+                "WKT2_2018",
+                "WKT2_2019"
+              ],
+              "choiceHelp": {
+                "WKT1": "The classic, widely understood format. Loses some detail for modern datums.",
+                "WKT1_ESRI": "The variant used by Esri software (.prj files).",
+                "WKT2": "The current standard (same as WKT2_2019). The default.",
+                "WKT2_2015": "First WKT2 revision.",
+                "WKT2_2018": "Draft name for WKT2_2019.",
+                "WKT2_2019": "Current WKT2 revision."
+              }
+            }
+          ],
+          "default": "WKT2",
+          "conflicts": [],
+          "example": "-wkt_format WKT1"
+        }
+      ]
+    },
+    {
+      "title": "What to show",
+      "options": [
+        {
+          "flag": "-nomd",
+          "aliases": [],
+          "label": "Hide metadata",
+          "help": "Leaves out the metadata section, which can be very long for some formats.",
+          "tip": null,
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-nomd"
+        },
+        {
+          "flag": "-nogcp",
+          "aliases": [],
+          "label": "Hide GCPs",
+          "help": "Leaves out the list of ground control points, which can be long for raw satellite scenes.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-nogcp"
+        },
+        {
+          "flag": "-norat",
+          "aliases": [],
+          "label": "Hide attribute table",
+          "help": "Leaves out the raster attribute table (the table describing classes in some categorical rasters).",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-norat"
+        },
+        {
+          "flag": "-noct",
+          "aliases": [],
+          "label": "Hide color table",
+          "help": "Leaves out the color palette, which lists up to 256 entries for paletted images.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-noct"
+        },
+        {
+          "flag": "-nofl",
+          "aliases": [],
+          "label": "Hide file list",
+          "help": "Only shows the first file instead of every file that makes up the dataset (useful for VRTs or tile indexes with thousands of files).",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-nofl"
+        },
+        {
+          "flag": "-nonodata",
+          "aliases": [],
+          "label": "Hide nodata",
+          "help": "Does not print nodata values. Also hides mask information.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-nonodata"
+        },
+        {
+          "flag": "-nomask",
+          "aliases": [],
+          "label": "Hide mask info",
+          "help": "Does not print mask band information.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-nomask"
+        },
+        {
+          "flag": "-listmdd",
+          "aliases": [],
+          "label": "List metadata domains",
+          "help": "Lists the names of all metadata domains the file contains (e.g. IMAGE_STRUCTURE, RPC, SUBDATASETS), so you know what to ask for with -mdd.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-listmdd"
+        },
+        {
+          "flag": "-mdd",
+          "aliases": [],
+          "label": "Metadata domain",
+          "help": "Also prints the metadata in the named domain. Use 'all' to print every domain.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "domain",
+              "type": "string",
+              "label": "Domain name",
+              "placeholder": "all"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-mdd all"
+        }
+      ]
+    },
+    {
+      "title": "Opening the input",
+      "options": [
+        {
+          "flag": "-sd",
+          "aliases": [],
+          "label": "Subdataset number",
+          "help": "For files that contain several datasets (NetCDF, HDF, GeoPackage rasters…), reports on the nth subdataset instead of the container. Counting starts at 1.",
+          "tip": "Run gdalinfo without -sd first to see the SUBDATASETS list and their numbers.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "n",
+              "type": "number",
+              "label": "Subdataset index",
+              "placeholder": "1",
+              "integer": true,
+              "min": 1
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-sd 1"
+        },
+        {
+          "flag": "-oo",
+          "aliases": [],
+          "label": "Open option",
+          "help": "Passes a format-specific open option to the input driver, as NAME=VALUE. Repeat for several options.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "placeholder": "NAME=VALUE",
+              "source": "open"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-oo NUM_THREADS=ALL_CPUS"
+        },
+        {
+          "flag": "-if",
+          "aliases": [],
+          "label": "Input format",
+          "help": "Limits which format drivers GDAL tries when opening the input. Only needed when a file is ambiguous or detected as the wrong format. Repeat to allow several.",
+          "tip": null,
+          "essential": false,
+          "repeat": true,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "raster"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-if GTiff"
+        }
+      ]
+    }
+  ]
+}

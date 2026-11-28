@@ -1,0 +1,551 @@
+{
+  "id": "gdaldem",
+  "title": "Terrain analysis (hillshade, slope…)",
+  "category": "terrain",
+  "summary": "Turns an elevation model (DEM) into hillshade, slope, aspect, colour relief, or roughness rasters.",
+  "about": "gdaldem is the Swiss-army knife for elevation data. Give it a DEM (a raster where each pixel is a height) and pick a mode: hillshade for a 3D-looking shaded relief, slope or aspect for steepness and facing direction, color-relief to paint heights with a colour ramp, or TRI/TPI/roughness for terrain-texture indices.\n\nFor good results your DEM's horizontal and vertical units should match (both metres). If the DEM is in degrees (EPSG:4326), either reproject it first with gdalwarp or set a scale (-s 111120, or -s 370400 for feet). Modern equivalents are `gdal raster hillshade`, `slope`, `aspect`, `color-map`, `tri`, `tpi` and `roughness`.",
+  "docs": "https://gdal.org/programs/gdaldem.html",
+  "modern": "gdal raster hillshade",
+  "since": null,
+  "python": false,
+  "positionals": [
+    {
+      "name": "mode",
+      "label": "Mode",
+      "kind": "enum",
+      "required": true,
+      "repeat": false,
+      "placeholder": "hillshade",
+      "help": "What to compute from the elevation model. The other options shown depend on this choice.",
+      "choices": [
+        "hillshade",
+        "slope",
+        "aspect",
+        "color-relief",
+        "TRI",
+        "TPI",
+        "roughness"
+      ],
+      "choiceHelp": {
+        "hillshade": "Shaded relief: a greyscale image that looks like the terrain is lit by the sun. The classic map background.",
+        "slope": "Steepness of each pixel, in degrees (or percent with -p).",
+        "aspect": "The compass direction each slope faces, 0-360 degrees (0 = north, 90 = east).",
+        "color-relief": "Colour the DEM using a text file that maps elevations to colours. Needs the colour file positional.",
+        "TRI": "Terrain Ruggedness Index: how much a pixel differs from its 8 neighbours. Higher = more rugged.",
+        "TPI": "Topographic Position Index: pixel height minus the mean of its neighbours. Positive = ridges and hilltops, negative = valleys.",
+        "roughness": "Largest height difference within each 3x3 window. A simple measure of how bumpy the ground is."
+      }
+    },
+    {
+      "name": "input_dem",
+      "label": "Input DEM",
+      "kind": "input",
+      "required": true,
+      "repeat": false,
+      "placeholder": "dem.tif",
+      "help": "The elevation raster to process, e.g. a GeoTIFF of SRTM, LiDAR or Copernicus heights. Only one band is used."
+    },
+    {
+      "name": "color_text_file",
+      "label": "Colour file",
+      "kind": "input",
+      "required": false,
+      "repeat": false,
+      "placeholder": "colors.txt",
+      "help": "Only for color-relief: a text file with one line per stop, 'elevation R G B [A]', e.g. '1000 0 128 0'. You can also use percentages ('50% 255 255 0') and the word 'nv' for nodata. Leave empty for every other mode.",
+      "modes": [
+        "color-relief"
+      ]
+    },
+    {
+      "name": "output",
+      "label": "Output raster",
+      "kind": "output",
+      "required": true,
+      "repeat": false,
+      "placeholder": "hillshade.tif",
+      "help": "The raster file to create with the result."
+    }
+  ],
+  "groups": [
+    {
+      "title": "Lighting (hillshade)",
+      "options": [
+        {
+          "flag": "-z",
+          "aliases": [],
+          "label": "Vertical exaggeration",
+          "help": "Multiplies the heights before shading. Values above 1 make relief more dramatic; useful for flat landscapes.",
+          "tip": "Try 2-5 for gentle terrain. For DEMs in degrees, fix the units with -s instead of cranking -z.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "factor",
+              "type": "number",
+              "min": 0,
+              "step": 0.5,
+              "placeholder": "2"
+            }
+          ],
+          "default": "1",
+          "conflicts": [],
+          "example": "-z 2",
+          "modes": [
+            "hillshade"
+          ]
+        },
+        {
+          "flag": "-az",
+          "aliases": [],
+          "label": "Light direction (azimuth)",
+          "help": "The compass direction the light comes from, in degrees. 315 (north-west) is the cartographic convention and looks most natural.",
+          "tip": "Light from the south (around 135) often makes terrain look inverted - valleys appear as ridges.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "azimuth",
+              "type": "number",
+              "min": 0,
+              "max": 360,
+              "placeholder": "315"
+            }
+          ],
+          "default": "315",
+          "conflicts": [],
+          "example": "-az 315",
+          "modes": [
+            "hillshade"
+          ]
+        },
+        {
+          "flag": "-alt",
+          "aliases": [],
+          "label": "Light altitude",
+          "help": "How high the light is above the horizon, in degrees. Lower values give longer, more dramatic shadows; 90 is directly overhead.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "altitude",
+              "type": "number",
+              "min": 0,
+              "max": 90,
+              "placeholder": "45"
+            }
+          ],
+          "default": "45",
+          "conflicts": [],
+          "example": "-alt 45",
+          "modes": [
+            "hillshade"
+          ]
+        },
+        {
+          "flag": "-combined",
+          "aliases": [],
+          "label": "Combined shading",
+          "help": "Blends the hillshade with slope so steep areas are darker regardless of light direction. Gives a softer, more even look.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-multidirectional",
+            "-igor"
+          ],
+          "example": "-combined",
+          "modes": [
+            "hillshade"
+          ]
+        },
+        {
+          "flag": "-multidirectional",
+          "aliases": [],
+          "label": "Multidirectional shading",
+          "help": "Lights the terrain from four directions at once (225, 270, 315, 360 degrees) and blends them. Shows detail on all slopes, not just those facing the light.",
+          "tip": "Great for detailed maps; -az is ignored in this mode.",
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-combined",
+            "-igor"
+          ],
+          "example": "-multidirectional",
+          "modes": [
+            "hillshade"
+          ]
+        },
+        {
+          "flag": "-igor",
+          "aliases": [],
+          "label": "Igor shading",
+          "help": "A soft shading style (from Igor Gerasimov's method) that only darkens slopes facing away from the light. Good as a subtle layer under other map features.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-combined",
+            "-multidirectional"
+          ],
+          "example": "-igor",
+          "modes": [
+            "hillshade"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Units & algorithm",
+      "options": [
+        {
+          "flag": "-s",
+          "aliases": [],
+          "label": "Vertical-to-horizontal scale",
+          "help": "Ratio of horizontal units to vertical units. Needed when the DEM is in degrees but heights are in metres, otherwise the output is nearly flat or nearly black.",
+          "tip": "Use 111120 for a lat/long DEM with heights in metres, 370400 for heights in feet. Leave at 1 when both are metres.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "scale",
+              "type": "number",
+              "min": 0,
+              "placeholder": "111120"
+            }
+          ],
+          "default": "1",
+          "conflicts": [],
+          "example": "-s 111120",
+          "modes": [
+            "hillshade",
+            "slope",
+            "aspect"
+          ]
+        },
+        {
+          "flag": "-xscale",
+          "aliases": [],
+          "label": "Horizontal X scale",
+          "help": "Like -s, but only for the east-west direction. Use with -yscale when the two pixel directions need different scaling.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "scale",
+              "type": "number",
+              "min": 0
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-xscale <scale>",
+          "modes": [
+            "hillshade",
+            "slope",
+            "aspect"
+          ]
+        },
+        {
+          "flag": "-yscale",
+          "aliases": [],
+          "label": "Horizontal Y scale",
+          "help": "Like -s, but only for the north-south direction.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "scale",
+              "type": "number",
+              "min": 0
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-yscale <scale>",
+          "modes": [
+            "hillshade",
+            "slope",
+            "aspect"
+          ]
+        },
+        {
+          "flag": "-alg",
+          "aliases": [],
+          "label": "Slope algorithm",
+          "help": "How the gradient is estimated from the 3x3 neighbourhood. Horn is smoother and suits rough terrain; ZevenbergenThorne is sharper and suits smooth landscapes.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "algorithm",
+              "type": "enum",
+              "choices": [
+                "Horn",
+                "ZevenbergenThorne"
+              ],
+              "choiceHelp": {
+                "Horn": "Default. Weighted average; less sensitive to noise.",
+                "ZevenbergenThorne": "Uses only the 4 direct neighbours; better for smooth terrain."
+              }
+            }
+          ],
+          "default": "Horn",
+          "conflicts": [],
+          "example": "-alg Horn",
+          "modes": [
+            "hillshade",
+            "slope",
+            "aspect"
+          ]
+        },
+        {
+          "flag": "-alg",
+          "aliases": [],
+          "label": "TRI algorithm",
+          "help": "Which formula to use for the Terrain Ruggedness Index.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "algorithm",
+              "type": "enum",
+              "choices": [
+                "Riley",
+                "Wilson"
+              ],
+              "choiceHelp": {
+                "Riley": "Default since GDAL 3.3. Square root of summed squared differences - intended for terrestrial terrain.",
+                "Wilson": "Mean absolute difference to neighbours - intended for bathymetry."
+              }
+            }
+          ],
+          "default": "Riley",
+          "conflicts": [],
+          "example": "-alg Riley",
+          "modes": [
+            "TRI"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Slope & aspect output",
+      "options": [
+        {
+          "flag": "-p",
+          "aliases": [],
+          "label": "Slope as percent",
+          "help": "Write slope as a percentage (rise over run x 100) instead of degrees. 45 degrees = 100%.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-p",
+          "modes": [
+            "slope"
+          ]
+        },
+        {
+          "flag": "-trigonometric",
+          "aliases": [],
+          "label": "Trigonometric angles",
+          "help": "Write aspect as a math angle (0 = east, counter-clockwise) instead of a compass bearing (0 = north, clockwise).",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-trigonometric",
+          "modes": [
+            "aspect"
+          ]
+        },
+        {
+          "flag": "-zero_for_flat",
+          "aliases": [],
+          "label": "Zero for flat areas",
+          "help": "Give perfectly flat pixels an aspect of 0 instead of the nodata value -9999.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-zero_for_flat",
+          "modes": [
+            "aspect"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Colour relief",
+      "options": [
+        {
+          "flag": "-alpha",
+          "aliases": [],
+          "label": "Add alpha channel",
+          "help": "Adds a transparency band so you can make some elevations see-through by giving them an alpha value in the colour file.",
+          "tip": "Use 'nv 0 0 0 0' in the colour file to make nodata pixels transparent.",
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-alpha",
+          "modes": [
+            "color-relief"
+          ]
+        },
+        {
+          "flag": "-exact_color_entry",
+          "aliases": [],
+          "label": "Exact colours only",
+          "help": "Only colour pixels whose value exactly matches an entry in the colour file; everything else becomes black (or transparent). Good for classified rasters.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-nearest_color_entry"
+          ],
+          "example": "-exact_color_entry",
+          "modes": [
+            "color-relief"
+          ]
+        },
+        {
+          "flag": "-nearest_color_entry",
+          "aliases": [],
+          "label": "Nearest colour (no blending)",
+          "help": "Give each pixel the colour of the closest entry in the colour file instead of blending between entries. Produces stepped, posterised bands.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [
+            "-exact_color_entry"
+          ],
+          "example": "-nearest_color_entry",
+          "modes": [
+            "color-relief"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Input & edges",
+      "options": [
+        {
+          "flag": "-b",
+          "aliases": [],
+          "label": "Input band",
+          "help": "Which band of the input holds the elevations. Usually 1.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [
+            {
+              "name": "band",
+              "type": "bands",
+              "placeholder": "1"
+            }
+          ],
+          "default": "1",
+          "conflicts": [],
+          "example": "-b 1"
+        },
+        {
+          "flag": "-compute_edges",
+          "aliases": [],
+          "label": "Compute edges",
+          "help": "Also calculate the outermost row/column of pixels and pixels next to nodata. Without it, those come out as nodata, leaving a thin empty border.",
+          "tip": "Turn this on when making tiles or mosaics, otherwise you'll see seams along tile edges.",
+          "essential": true,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-compute_edges"
+        }
+      ]
+    },
+    {
+      "title": "Output",
+      "options": [
+        {
+          "flag": "-of",
+          "aliases": [],
+          "label": "Output format",
+          "help": "Which file format (GDAL driver) to write. If left out, GDAL guesses from the output file extension, falling back to GeoTIFF.",
+          "tip": "Use COG for a cloud-optimized GeoTIFF that web maps and cloud storage can read efficiently.",
+          "essential": true,
+          "repeat": false,
+          "args": [
+            {
+              "name": "format",
+              "type": "driver",
+              "scope": "raster",
+              "placeholder": "GTiff"
+            }
+          ],
+          "default": "GTiff",
+          "conflicts": [],
+          "example": "-of GTiff"
+        },
+        {
+          "flag": "-co",
+          "aliases": [],
+          "label": "Creation option",
+          "help": "A format-specific setting for the output raster, such as compression or tiling. Add one per setting.",
+          "tip": "For GeoTIFF, COMPRESS=DEFLATE (or ZSTD) plus TILED=YES gives much smaller, faster files. BIGTIFF=IF_SAFER avoids the 4 GB limit.",
+          "essential": true,
+          "repeat": true,
+          "args": [
+            {
+              "name": "option",
+              "type": "kv",
+              "source": "creation",
+              "placeholder": "COMPRESS=DEFLATE"
+            }
+          ],
+          "default": null,
+          "conflicts": [],
+          "example": "-co COMPRESS=DEFLATE"
+        },
+        {
+          "flag": "-q",
+          "aliases": [
+            "--quiet"
+          ],
+          "label": "Quiet",
+          "help": "Don't print the progress bar or routine messages. Handy in scripts and batch jobs.",
+          "tip": null,
+          "essential": false,
+          "repeat": false,
+          "args": [],
+          "default": null,
+          "conflicts": [],
+          "example": "-q"
+        }
+      ]
+    }
+  ]
+}
