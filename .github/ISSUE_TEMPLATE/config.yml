@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: GDAL itself (bugs, questions about how a tool works)
+    url: https://gdal.org/en/latest/community/index.html
+    about: For problems with GDAL rather than this website, ask the GDAL community.

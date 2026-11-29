@@ -6,14 +6,14 @@ Live at **[capitalcoders.ca/gdal](https://capitalcoders.ca/gdal/)**.
 
 [GDAL](https://gdal.org) is the engine underneath almost every piece of GIS software, but its command-line tools have thousands of options and a steep learning curve. This is a free, open-source visual builder for them:
 
-- **476 tested examples.** Every tool has worked examples, each one run against real GDAL before it went in.
+- **476 tested examples.** Every tool has worked examples, each one run with GDAL 3.13 when it was written, and parsed and round-tripped by the test suite.
 - **Every common tool, explained.** 32 classic utilities (`gdal_translate`, `gdalwarp`, `ogr2ogr`, `gdaldem`, `gdal_calc.py` …), option by option, written for people who have never used GDAL.
 - **The whole new `gdal` CLI.** All 116 commands from GDAL 3.11+ (`gdal raster reproject`, `gdal vector clip` …), generated from GDAL's own machine-readable usage, so nothing is missing or out of date.
 - **Smart pickers.** Search 200+ coordinate systems by name or EPSG code, choose from 213 formats, and get the real creation, layer and open options for the format you're writing (worked out from your output file's extension).
 - **Read any command.** Paste a command you found online and it opens in the form with each part explained.
 - **Shareable.** The URL is the command, so a link opens the form filled in.
 - **bash, PowerShell or Windows cmd.** Quoting and line continuations are correct for each shell.
-- **Private by design.** Static HTML and JavaScript. Nothing is uploaded, and nothing runs on a server.
+- **Private by design.** Static HTML and JavaScript, with no accounts, tracking or server code. Your commands and file names never leave your browser. (The page's fonts come from Google Fonts.)
 
 ## Run it locally
 
@@ -37,10 +37,13 @@ SITE_URL=https://example.org/gdal/ node scripts/build_pages.mjs
 
 If the path isn't `/gdal/`, also change the `ErrorDocument` line in `site.htaccess`.
 
+The `.htaccess` at the top of the repo is only for capitalcoders.ca, where the whole repo is uploaded and `site/` is served at `/gdal/`. If you upload just the contents of `site/`, you don't need it.
+
 ## How it's put together
 
 ```
 scripts/build_pages.mjs  builds site/: one real HTML page per tool, guide and index + sitemap
+site/                 the built site (committed, so a clone is ready to upload)
 assets/style.css      all styling (light + dark)
 assets/js/data.js     loads the catalogs, normalises classic + modern tools into one model
 assets/js/command.js  form state → tokens → shell text, and the command parser
@@ -54,7 +57,8 @@ data/modern.json      generated: every `gdal` subcommand and argument
 data/drivers.json     generated: every format with its creation/layer/open options
 data/crs.json         generated: coordinate systems, names from the PROJ database
 scripts/build_catalog.py  regenerates the three generated files from your local GDAL
-tests/run.mjs         checks every recipe parses and round-trips, and links resolve
+tests/run.mjs         checks every example and recipe parses and round-trips, and links resolve
+scripts/brand/        source for the icons, social image and launch video
 ```
 
 ### Updating for a new GDAL release
@@ -67,10 +71,18 @@ node scripts/build_pages.mjs
 
 ## Contributing
 
-The most useful contributions are better explanations. See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/catalog-schema.md](docs/catalog-schema.md).
+The most useful contributions are better explanations. Found something wrong or confusing? [Open an issue](https://github.com/capitalcodersinc/gdal-command-studio/issues). To fix it yourself, see [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/catalog-schema.md](docs/catalog-schema.md).
+
+Please follow the [code of conduct](CODE_OF_CONDUCT.md). Report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+## Credits
+
+- `data/modern.json` and `data/drivers.json` are generated from the output of [GDAL](https://gdal.org) (MIT licence).
+- Coordinate system names in `data/crs.json` come from the [PROJ](https://proj.org) database, which includes the [EPSG Geodetic Parameter Dataset](https://epsg.org) © IOGP, used under the [EPSG terms of use](https://epsg.org/terms-of-use.html).
+- The fonts in `scripts/brand/launch/fonts/` (Barlow and Martian Mono) are under the SIL Open Font License; see the `OFL.txt` there.
 
 GDAL Command Studio is an independent project. It isn't affiliated with or endorsed by the GDAL project or OSGeo. GDAL is © its contributors, under the MIT licence.

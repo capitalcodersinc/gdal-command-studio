@@ -1,0 +1,22 @@
+name: Wrong or unclear explanation
+description: An option's help text is wrong, confusing or missing something useful
+labels: [docs]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: Link to the tool page, e.g. https://capitalcoders.ca/gdal/gdalwarp/
+    validations:
+      required: true
+  - type: input
+    id: option
+    attributes:
+      label: Option
+      placeholder: -te
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong, and what should it say?
+    validations:
+      required: true
