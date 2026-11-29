@@ -35,11 +35,7 @@ The build assumes https://capitalcoders.ca/gdal/. For another address, set `SITE
 SITE_URL=https://example.org/gdal/ node scripts/build_pages.mjs
 ```
 
-If the path isn't `/gdal/`, also change the `ErrorDocument` line in `.htaccess`.
-
-### Search engines
-
-Each tool and guide has its own URL (`/gdal/gdalwarp/`, `/gdal/gdal-raster-reproject/`, `/gdal/how-to/clip-a-raster-to-a-polygon/`). Its content is in the HTML, with its own title, description, canonical link and schema.org data. Submit `sitemap.xml` in Google Search Console, and add `Sitemap: https://capitalcoders.ca/gdal/sitemap.xml` to the domain's root `robots.txt`. Old `#/tool/…` links redirect to the new pages.
+If the path isn't `/gdal/`, also change the `ErrorDocument` line in `site.htaccess`.
 
 ## How it's put together
 
